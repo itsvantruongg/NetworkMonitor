@@ -1,78 +1,74 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using ScottPlot.WinForms;
 
 namespace NetworkMonitor
 {
+    // Giao dien chinh: toan bo 4 tab nam trong Form1 (Form1.Designer.cs).
+    // Form1 chi lo doc input, goi Service va do ket qua len control;
+    // logic do dac nam trong Services/.
     public partial class Form1 : Form
     {
-        // Total accumulated usage
-        private double _accumulatedDownloadBytes = 0;
-        private double _accumulatedUploadBytes = 0;
-
-        // Tab 2: Process Monitor (Kernel ETW)
-        private readonly ProcessNetworkMonitor _processMonitor = new();
-        private System.Windows.Forms.Timer _etwRefreshTimer = new();
-
-        // Tab 3: Active Connections
-        private System.Windows.Forms.Timer _connRefreshTimer = new();
-        private List<NetworkConnectionItem> _cachedConnections = new();
-
-        // Tab 4: Port Scanner
-        private CancellationTokenSource? _scanCts;
-
-        // Bandwidth & Main Timer
-        private readonly BandwidthMonitor _bandwidthMonitor = new();
-        private readonly System.Windows.Forms.Timer _monitorTimer = new();
+        // Tab 1 - Tong quan
         private const int MaxHistoryPoints = 60;
-        private double[] _plotDataDown = new double[MaxHistoryPoints];
-        private double[] _plotDataUp = new double[MaxHistoryPoints];
+        private const string PingHost = "8.8.8.8";
+        private readonly BandwidthMonitor _bandwidthMonitor = new();
+        private readonly double[] _plotDataDown = new double[MaxHistoryPoints];
+        private readonly double[] _plotDataUp = new double[MaxHistoryPoints];
+        private bool _pingInFlight;
+
+        // Tab 2 - Thong ke
+        private readonly StatisticsService _stats = new();
+
+        // Tab 3 - Ket noi
+        private List<NetworkConnectionItem> _cachedConnections = new();
+        private bool _loadingConnections;
+
+        // Tab 4 - Quet Port
+        private const int ScanThreadCount = 50;
+        private CancellationTokenSource? _scanCts;
 
         public Form1()
         {
             InitializeComponent();
-            SetupScottPlot();
-
-            _monitorTimer.Interval = 1000;
-            _monitorTimer.Tick += OnMonitorTick;
-
-            _connRefreshTimer.Interval = 3000;
-            _connRefreshTimer.Tick += async (s, e) =>
-            {
-                if (_chkAutoRefreshConns.Checked && _tabControl.SelectedTab == _tabConnections)
-                {
-                    await LoadConnectionsAsync();
-                }
-            };
-
-            _etwRefreshTimer.Interval = 1000;
-            _etwRefreshTimer.Tick += (s, e) =>
-            {
-                if (_processMonitor.IsRunning && _tabControl.SelectedTab == _tabProcessMonitor)
-                {
-                    RefreshProcessGrid();
-                }
-            };
         }
 
-        #region Tab 1: Dashboard Setup
-
-        private void BtnRefreshAdapters_Click(object? sender, EventArgs e)
+        private async void Form1_Load(object? sender, EventArgs e)
         {
+            SetupPlot();
             LoadAdapters();
+            _monitorTimer.Start();
+            _refreshTimer.Start();
+            _lblPublicIp.Text = await NetworkInfoService.GetPublicIpAsync();
         }
 
-        private void SetupScottPlot()
+        private async void TabControl_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            _plotDataDown = new double[MaxHistoryPoints];
-            _plotDataUp = new double[MaxHistoryPoints];
+            if (_tabControl.SelectedTab == _tabStatistics)
+                RefreshStatistics();
+            else if (_tabControl.SelectedTab == _tabConnections)
+                await LoadConnectionsAsync();
+        }
 
+        private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            _monitorTimer.Stop();
+            _refreshTimer.Stop();
+            _scanCts?.Cancel();
+            _bandwidthMonitor.Dispose();
+        }
+
+        #region Tab 1: Tong quan (Dashboard)
+
+        private void SetupPlot()
+        {
             _plotSpeed.Plot.Clear();
             var sigDown = _plotSpeed.Plot.Add.Signal(_plotDataDown);
             sigDown.LegendText = "Download (KB/s)";
@@ -89,65 +85,178 @@ namespace NetworkMonitor
             _plotSpeed.Refresh();
         }
 
+        private void LoadAdapters()
+        {
+            var adapters = NetworkInfoService.GetAllAdapters();
+            _cboAdapters.Items.Clear();
+            foreach (var ad in adapters)
+                _cboAdapters.Items.Add(ad);
+
+            // Mac dinh chon card ma Windows dung de ra Internet (tranh chon nham card ao/VPN).
+            string? routeIp = NetworkInfoService.GetDefaultRouteIp();
+            var selected = adapters.FirstOrDefault(a => a.IpAddress == routeIp)
+                           ?? adapters.FirstOrDefault(a => a.Status == OperationalStatus.Up && a.IpAddress != "N/A")
+                           ?? adapters.FirstOrDefault();
+
+            if (selected != null)
+                _cboAdapters.SelectedItem = selected;
+        }
+
+        private void BtnRefreshAdapters_Click(object? sender, EventArgs e)
+        {
+            LoadAdapters();
+        }
+
+        private void CboAdapters_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (_cboAdapters.SelectedItem is not NetworkAdapterItem item) return;
+
+            _lblIp.Text = item.IpAddress;
+            _lblSubnet.Text = item.SubnetMask;
+            _lblGateway.Text = item.Gateway;
+            _lblDns.Text = item.Dns;
+            _lblMac.Text = item.MacAddress;
+            _lblSpeed.Text = FormatHelper.FormatBits(item.SpeedBits);
+
+            _bandwidthMonitor.Initialize(item.Id);
+            _lblSource.Text = _bandwidthMonitor.Source;
+
+            Array.Clear(_plotDataDown);
+            Array.Clear(_plotDataUp);
+
+            // So lieu thong ke cu thuoc card khac nen xoa di
+            _stats.Reset();
+            if (_tabControl.SelectedTab == _tabStatistics)
+                RefreshStatistics();
+        }
+
+        private async void MonitorTimer_Tick(object? sender, EventArgs e)
+        {
+            var reading = _bandwidthMonitor.Read();
+
+            _lblDownloadRate.Text = $"{FormatHelper.FormatSpeed(reading.DownloadBps)} ({FormatHelper.FormatBits(reading.DownloadBps * 8)})";
+            _lblUploadRate.Text = $"{FormatHelper.FormatSpeed(reading.UploadBps)} ({FormatHelper.FormatBits(reading.UploadBps * 8)})";
+            _lblTotalUsage.Text = $"↓ {FormatHelper.FormatSize(reading.TotalDownloadedBytes)} | ↑ {FormatHelper.FormatSize(reading.TotalUploadedBytes)}";
+            _lblSource.Text = _bandwidthMonitor.Source;
+
+            // Day mang du lieu bieu do sang trai 1 o, them diem moi vao cuoi
+            Array.Copy(_plotDataDown, 1, _plotDataDown, 0, MaxHistoryPoints - 1);
+            Array.Copy(_plotDataUp, 1, _plotDataUp, 0, MaxHistoryPoints - 1);
+            _plotDataDown[^1] = reading.DownloadBps / 1024.0;
+            _plotDataUp[^1] = reading.UploadBps / 1024.0;
+
+            double maxVal = Math.Max(100, Math.Max(_plotDataDown.Max(), _plotDataUp.Max()) * 1.25);
+            _plotSpeed.Plot.Axes.SetLimits(0, MaxHistoryPoints, 0, maxVal);
+            _plotSpeed.Refresh();
+
+            // Day mau sang Tab Thong ke
+            _stats.AddBandwidth(reading);
+            if (_tabControl.SelectedTab == _tabStatistics)
+                RefreshStatistics();
+
+            // Moi giay ping 1 lan; neu lan truoc chua xong thi bo qua de khong chong cheo.
+            if (_pingInFlight) return;
+            _pingInFlight = true;
+            try
+            {
+                long ping = await NetworkInfoService.PingHostAsync(PingHost, 1000);
+                if (IsDisposed) return;
+                _lblPing.Text = ping >= 0 ? $"{ping} ms" : "Timeout";
+                _lblPing.ForeColor = ping switch
+                {
+                    < 0 => Color.Red,
+                    <= 50 => Color.FromArgb(16, 137, 62),
+                    <= 150 => Color.DarkOrange,
+                    _ => Color.Red
+                };
+                _stats.AddPing(ping);
+            }
+            finally
+            {
+                _pingInFlight = false;
+            }
+        }
+
         #endregion
 
-        #region Tab 2: Process Monitor (Kernel ETW)
+        #region Tab 2: Thong ke (Statistics)
 
-        private void BtnExportProcesses_Click(object? sender, EventArgs e)
+        private void BtnReset_Click(object? sender, EventArgs e)
         {
-            ExportGridToCsv(_dgvProcesses, "process_network_usage.csv");
+            _stats.Reset();
+            RefreshStatistics();
         }
 
-        private void BtnToggleEtw_Click(object? sender, EventArgs e)
+        private void BtnExportStats_Click(object? sender, EventArgs e)
         {
-            if (_processMonitor.IsRunning)
-            {
-                _processMonitor.Stop();
-                _etwRefreshTimer.Stop();
-                _lblEtwStatus.Text = "Trang thai: Da dung giam sat ETW";
-                _lblEtwStatus.ForeColor = Color.Black;
-                _btnToggleEtw.Text = "Khoi dong ETW";
-            }
-            else
-            {
-                bool ok = _processMonitor.Start();
-                if (ok)
-                {
-                    _etwRefreshTimer.Start();
-                    _lblEtwStatus.Text = "Trang thai: Dang lang nghe Windows Kernel ETW";
-                    _lblEtwStatus.ForeColor = Color.FromArgb(16, 137, 62);
-                    _btnToggleEtw.Text = "Dung ETW";
-                }
-                else
-                {
-                    _lblEtwStatus.Text = "Trang thai: Can quyen Administrator de doc Kernel ETW!";
-                    _lblEtwStatus.ForeColor = Color.Red;
-                    MessageBox.Show("Khong the khoi dong ETW Kernel Session.\nVui long chay ung dung voi quyen Run as Administrator.", "Thong bao", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
-            }
+            CsvExporter.ExportWithDialog(_dgvSummary, "network_statistics.csv");
         }
 
-        private void RefreshProcessGrid()
+        private void RefreshStatistics()
         {
-            var list = _processMonitor.GetProcessUsages();
-            _dgvProcesses.Rows.Clear();
+            var s = _stats.GetSummary();
 
-            foreach (var p in list)
+            _dgvSummary.Rows.Clear();
+            _dgvSummary.Rows.Add("Thoi gian theo doi", $"{s.Duration:hh\\:mm\\:ss} ({s.SampleCount} mau)");
+            _dgvSummary.Rows.Add("Download trung binh", FormatHelper.FormatSpeed(s.DownloadAvg));
+            _dgvSummary.Rows.Add("Download cao nhat", FormatHelper.FormatSpeed(s.DownloadMax));
+            _dgvSummary.Rows.Add("Upload trung binh", FormatHelper.FormatSpeed(s.UploadAvg));
+            _dgvSummary.Rows.Add("Upload cao nhat", FormatHelper.FormatSpeed(s.UploadMax));
+            _dgvSummary.Rows.Add("Tong Download", FormatHelper.FormatSize(s.TotalDownloaded));
+            _dgvSummary.Rows.Add("Tong Upload", FormatHelper.FormatSize(s.TotalUploaded));
+            _dgvSummary.Rows.Add("Ping da gui / nhan", $"{s.PingSent} / {s.PingReceived}");
+            _dgvSummary.Rows.Add("Ty le mat goi", $"{s.PacketLossPercent:F1} %");
+            _dgvSummary.Rows.Add("Ping thap nhat", s.PingMin.HasValue ? $"{s.PingMin} ms" : "-");
+            _dgvSummary.Rows.Add("Ping trung binh", s.PingAvg.HasValue ? $"{s.PingAvg:F1} ms" : "-");
+            _dgvSummary.Rows.Add("Ping cao nhat", s.PingMax.HasValue ? $"{s.PingMax} ms" : "-");
+            _dgvSummary.Rows.Add("Jitter (do dao dong ping)", s.Jitter.HasValue ? $"{s.Jitter:F1} ms" : "-");
+
+            // Bieu do bang thong ca phien (1 diem / giay)
+            _plotBandwidth.Plot.Clear();
+            if (_stats.Bandwidth.Count > 0)
             {
-                _dgvProcesses.Rows.Add(
-                    p.ProcessId,
-                    p.ProcessName,
-                    $"{p.DownloadSpeedBps / 1024.0:F2}",
-                    $"{p.UploadSpeedBps / 1024.0:F2}",
-                    $"{p.TotalBytesDownloaded / (1024.0 * 1024.0):F2}",
-                    $"{p.TotalBytesUploaded / (1024.0 * 1024.0):F2}"
-                );
+                var down = _plotBandwidth.Plot.Add.Signal(_stats.Bandwidth.Select(b => b.DownloadBps / 1024.0).ToArray());
+                down.LegendText = "Download (KB/s)";
+                down.Color = ScottPlot.Color.FromHex("#0078D7");
+                var up = _plotBandwidth.Plot.Add.Signal(_stats.Bandwidth.Select(b => b.UploadBps / 1024.0).ToArray());
+                up.LegendText = "Upload (KB/s)";
+                up.Color = ScottPlot.Color.FromHex("#107C41");
+                _plotBandwidth.Plot.ShowLegend(ScottPlot.Alignment.UpperRight);
             }
+            _plotBandwidth.Plot.XLabel("Giay");
+            _plotBandwidth.Plot.YLabel("KB/s");
+            _plotBandwidth.Plot.Axes.AutoScale();
+            _plotBandwidth.Refresh();
+
+            // Bieu do do tre: chi ve cac lan ping thanh cong; lan mat goi tinh trong bang tren
+            _plotPing.Plot.Clear();
+            var okIndexes = Enumerable.Range(0, _stats.Pings.Count).Where(i => _stats.Pings[i] >= 0).ToArray();
+            if (okIndexes.Length > 0)
+            {
+                var line = _plotPing.Plot.Add.Scatter(
+                    okIndexes.Select(i => (double)i).ToArray(),
+                    okIndexes.Select(i => (double)_stats.Pings[i]).ToArray());
+                line.LegendText = "Ping 8.8.8.8 (ms)";
+                line.Color = ScottPlot.Color.FromHex("#C25E00");
+                line.MarkerSize = 3;
+                _plotPing.Plot.ShowLegend(ScottPlot.Alignment.UpperRight);
+            }
+            _plotPing.Plot.XLabel("Lan ping");
+            _plotPing.Plot.YLabel("ms");
+            _plotPing.Plot.Axes.AutoScale();
+            _plotPing.Refresh();
         }
 
         #endregion
 
-        #region Tab 3: Connections
+        #region Tab 3: Ket noi (Connections)
+
+        private async void RefreshTimer_Tick(object? sender, EventArgs e)
+        {
+            // Chi tu lam moi khi tab dang hien va nguoi dung bat che do tu dong
+            if (_chkAutoRefreshConns.Checked && _tabControl.SelectedTab == _tabConnections)
+                await LoadConnectionsAsync();
+        }
 
         private async void BtnRefreshConns_Click(object? sender, EventArgs e)
         {
@@ -161,56 +270,77 @@ namespace NetworkMonitor
 
         private void BtnExportConns_Click(object? sender, EventArgs e)
         {
-            ExportGridToCsv(_dgvConnections, "active_connections.csv");
+            CsvExporter.ExportWithDialog(_dgvConnections, "active_connections.csv");
         }
 
         private async Task LoadConnectionsAsync()
         {
+            if (_loadingConnections) return;
+            _loadingConnections = true;
             _btnRefreshConns.Enabled = false;
             try
             {
-                var conns = await Task.Run(() => ProcessConnectionHelper.GetAllConnections());
-                _cachedConnections = conns;
+                _cachedConnections = await Task.Run(ConnectionTracker.GetAllConnections);
                 FilterConnections();
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                _lblTotalConnections.Text = $"Loi doc bang ket noi: {ex.Message}";
             }
             finally
             {
                 _btnRefreshConns.Enabled = true;
+                _loadingConnections = false;
             }
         }
 
         private void FilterConnections()
         {
-            string keyword = _txtFilterConn.Text.Trim().ToLowerInvariant();
-            _dgvConnections.Rows.Clear();
+            string keyword = _txtFilterConn.Text.Trim();
 
             var filtered = _cachedConnections
-                .Where(c => string.IsNullOrEmpty(keyword) ||
-                            c.ProcessName.ToLowerInvariant().Contains(keyword) ||
-                            c.RemoteAddress.Contains(keyword) ||
-                            c.LocalAddress.Contains(keyword) ||
-                            c.Protocol.ToLowerInvariant().Contains(keyword) ||
-                            c.State.ToLowerInvariant().Contains(keyword))
+                .Where(c => keyword.Length == 0 ||
+                            c.ProcessName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                            c.RemoteAddress.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                            c.LocalAddress.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                            c.Protocol.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                            c.State.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                            c.LocalPort.ToString() == keyword ||
+                            c.RemotePort.ToString() == keyword)
                 .ToList();
 
+            // Giu vi tri cuon khi lam moi de nguoi dung khong bi nhay ve dau bang
+            int firstRow = _dgvConnections.FirstDisplayedScrollingRowIndex;
+
+            _dgvConnections.SuspendLayout();
+            _dgvConnections.Rows.Clear();
             foreach (var c in filtered)
             {
                 _dgvConnections.Rows.Add(
                     c.Protocol,
                     c.ProcessName,
                     c.ProcessId,
-                    $"{c.LocalAddress}:{c.LocalPort}",
-                    c.RemotePort > 0 ? $"{c.RemoteAddress}:{c.RemotePort}" : c.RemoteAddress,
-                    c.State
-                );
+                    FormatEndpoint(c.LocalAddress, c.LocalPort),
+                    c.RemoteAddress == "*" ? "*" : FormatEndpoint(c.RemoteAddress, c.RemotePort),
+                    c.State);
             }
+            _dgvConnections.ResumeLayout();
+
+            if (firstRow >= 0 && firstRow < _dgvConnections.Rows.Count)
+                _dgvConnections.FirstDisplayedScrollingRowIndex = firstRow;
 
             _lblTotalConnections.Text = $"Tong so ket noi: {filtered.Count} / {_cachedConnections.Count}";
         }
 
+        // IPv6 duoc dat trong ngoac vuong theo quy uoc: [::1]:443
+        private static string FormatEndpoint(string address, int port)
+        {
+            return address.Contains(':') ? $"[{address}]:{port}" : $"{address}:{port}";
+        }
+
         #endregion
 
-        #region Tab 4: Port Scanner
+        #region Tab 4: Quet Port (Port Scanner)
 
         private void BtnStopScan_Click(object? sender, EventArgs e)
         {
@@ -219,7 +349,7 @@ namespace NetworkMonitor
 
         private void BtnExportPortResults_Click(object? sender, EventArgs e)
         {
-            ExportGridToCsv(_dgvPortResults, "port_scan_results.csv");
+            CsvExporter.ExportWithDialog(_dgvPortResults, "port_scan_results.csv");
         }
 
         private async void BtnStartScan_Click(object? sender, EventArgs e)
@@ -233,9 +363,21 @@ namespace NetworkMonitor
 
             int start = (int)_numStartPort.Value;
             int end = (int)_numEndPort.Value;
+            int timeoutMs = (int)_numTimeout.Value;
             if (start > end)
             {
                 MessageBox.Show("Port bat dau phai nho hon hoac bang Port ket thuc.", "Thong bao", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            IPAddress ip;
+            try
+            {
+                ip = await PortScanner.ResolveAsync(host);
+            }
+            catch (SocketException ex)
+            {
+                _lblScanStatus.Text = $"Khong phan giai duoc '{host}': {ex.Message}";
                 return;
             }
 
@@ -250,262 +392,54 @@ namespace NetworkMonitor
             _pbScanProgress.Maximum = total;
             _pbScanProgress.Value = 0;
 
-            int scannedCount = 0;
-            int openCount = 0;
+            int scanned = 0, open = 0, closed = 0, filtered = 0;
+            string Summary() => $"{ip} - Quet: {scanned}/{total} | Mo: {open} | Dong: {closed} | Bi loc: {filtered}";
 
-            var ports = Enumerable.Range(start, total).ToList();
-            var parallelOptions = new ParallelOptions
+            // Ham nay chay tren cac Thread quet (khong phai UI thread)
+            void OnResult(PortScanItem result)
             {
-                MaxDegreeOfParallelism = 40,
-                CancellationToken = ct
-            };
+                int current = Interlocked.Increment(ref scanned);
+                switch (result.Status)
+                {
+                    case PortStatus.Open: Interlocked.Increment(ref open); break;
+                    case PortStatus.Closed: Interlocked.Increment(ref closed); break;
+                    default: Interlocked.Increment(ref filtered); break;
+                }
+
+                bool updateProgress = current % 10 == 0 || current == total;
+                if (result.Status != PortStatus.Open && !updateProgress) return;
+                if (IsDisposed || !IsHandleCreated) return;
+
+                BeginInvoke(() =>
+                {
+                    if (result.Status == PortStatus.Open)
+                        _dgvPortResults.Rows.Add(result.Port, result.Service, result.Status.ToString(), $"{result.LatencyMs} ms");
+                    if (updateProgress)
+                    {
+                        _pbScanProgress.Value = Math.Min(current, total);
+                        _lblScanStatus.Text = Summary();
+                    }
+                });
+            }
 
             try
             {
-                await Task.Run(() =>
-                {
-                    Parallel.ForEach(ports, parallelOptions, port =>
-                    {
-                        if (ct.IsCancellationRequested) return;
-
-                        var result = PortScanner.ScanPortAsync(host, port, 600, ct).GetAwaiter().GetResult();
-                        int current = Interlocked.Increment(ref scannedCount);
-
-                        if (result.Status == "Open")
-                        {
-                            Interlocked.Increment(ref openCount);
-                            this.Invoke((MethodInvoker)(() =>
-                            {
-                                _dgvPortResults.Rows.Add(result.Port, result.Service, result.Status, $"{result.LatencyMs} ms");
-                            }));
-                        }
-
-                        if (current % 10 == 0 || current == total)
-                        {
-                            this.Invoke((MethodInvoker)(() =>
-                            {
-                                _pbScanProgress.Value = Math.Min(current, total);
-                                _lblScanStatus.Text = $"Quet: {current}/{total} (Mo: {openCount})";
-                            }));
-                        }
-                    });
-                }, ct);
-
-                _lblScanStatus.Text = $"Hoan tat! Phat hien {openCount} port mo.";
+                await Task.Run(() => PortScanner.Scan(ip, start, end, timeoutMs, ScanThreadCount, OnResult, ct), ct);
+                _lblScanStatus.Text = "Hoan tat! " + Summary();
             }
             catch (OperationCanceledException)
             {
-                _lblScanStatus.Text = $"Da dung quet. Phat hien {openCount} port mo.";
-            }
-            catch (Exception ex)
-            {
-                _lblScanStatus.Text = $"Loi: {ex.Message}";
+                _lblScanStatus.Text = "Da dung quet. " + Summary();
             }
             finally
             {
                 _btnStartScan.Enabled = true;
                 _btnStopScan.Enabled = false;
-                _scanCts?.Dispose();
+                _scanCts.Dispose();
                 _scanCts = null;
             }
         }
 
         #endregion
-
-        #region Logic & Event Handlers
-
-        private async void Form1_Load(object? sender, EventArgs e)
-        {
-            LoadAdapters();
-            _monitorTimer.Start();
-            _connRefreshTimer.Start();
-
-            // Background load public IP
-            _ = Task.Run(async () =>
-            {
-                string pubIp = await NetworkService.GetPublicIpAsync();
-                this.Invoke((MethodInvoker)(() => _lblPublicIp.Text = pubIp));
-            });
-
-            // Initial ETW start attempt
-            BtnToggleEtw_Click(this, EventArgs.Empty);
-
-            await LoadConnectionsAsync();
-        }
-
-        private void LoadAdapters()
-        {
-            var adapters = NetworkService.GetAllAdapters();
-            _cboAdapters.Items.Clear();
-
-            foreach (var ad in adapters)
-            {
-                _cboAdapters.Items.Add(ad);
-            }
-
-            var active = adapters.FirstOrDefault(a => a.Status == System.Net.NetworkInformation.OperationalStatus.Up && a.IpAddress != "N/A")
-                         ?? adapters.FirstOrDefault();
-
-            if (active != null)
-            {
-                _cboAdapters.SelectedItem = active;
-            }
-        }
-
-        private void CboAdapters_SelectedIndexChanged(object? sender, EventArgs e)
-        {
-            if (_cboAdapters.SelectedItem is NetworkAdapterItem item)
-            {
-                _lblIp.Text = item.IpAddress;
-                _lblSubnet.Text = item.SubnetMask;
-                _lblGateway.Text = item.Gateway;
-                _lblDns.Text = item.Dns;
-                _lblMac.Text = item.MacAddress;
-
-                string speedStr = item.SpeedBits switch
-                {
-                    >= 1_000_000_000 => $"{item.SpeedBits / 1_000_000_000.0:F1} Gbps",
-                    >= 1_000_000 => $"{item.SpeedBits / 1_000_000.0:F0} Mbps",
-                    _ => $"{item.SpeedBits} bps"
-                };
-                _lblSpeed.Text = speedStr;
-
-                _bandwidthMonitor.Initialize(item.Description, item.Name);
-            }
-        }
-
-        private int _tickCount = 0;
-
-        private async void OnMonitorTick(object? sender, EventArgs e)
-        {
-            _tickCount++;
-
-            // 1. Read Speed from BandwidthMonitor
-            var (downBps, upBps) = _bandwidthMonitor.GetSpeed();
-
-            // Accumulate total usage
-            _accumulatedDownloadBytes += downBps;
-            _accumulatedUploadBytes += upBps;
-
-            _lblDownloadRate.Text = FormatSpeed(downBps);
-            _lblUploadRate.Text = FormatSpeed(upBps);
-            _lblTotalUsage.Text = $"↓ {FormatSize(_accumulatedDownloadBytes)} | ↑ {FormatSize(_accumulatedUploadBytes)}";
-
-            double downKbps = downBps / 1024.0;
-            double upKbps = upBps / 1024.0;
-
-            // Shift plot arrays left
-            for (int i = 0; i < MaxHistoryPoints - 1; i++)
-            {
-                _plotDataDown[i] = _plotDataDown[i + 1];
-                _plotDataUp[i] = _plotDataUp[i + 1];
-            }
-            _plotDataDown[MaxHistoryPoints - 1] = downKbps;
-            _plotDataUp[MaxHistoryPoints - 1] = upKbps;
-
-            // Auto-scale Y axis
-            double maxVal = Math.Max(100, Math.Max(_plotDataDown.Max(), _plotDataUp.Max()) * 1.25);
-            _plotSpeed.Plot.Axes.SetLimits(0, MaxHistoryPoints, 0, maxVal);
-            _plotSpeed.Refresh();
-
-            // 2. Ping Google DNS (8.8.8.8) every 3 ticks
-            if (_tickCount % 3 == 0)
-            {
-                long ping = await NetworkService.PingHostAsync("8.8.8.8", 1000);
-                _lblPing.Text = ping >= 0 ? $"{ping} ms" : "Timeout";
-                _lblPing.ForeColor = ping switch
-                {
-                    < 0 => Color.Red,
-                    <= 50 => Color.FromArgb(16, 137, 62),
-                    <= 150 => Color.DarkOrange,
-                    _ => Color.Red
-                };
-            }
-        }
-
-        private static string FormatSpeed(double bytesPerSec)
-        {
-            return bytesPerSec switch
-            {
-                >= 1024 * 1024 => $"{bytesPerSec / (1024 * 1024):F2} MB/s",
-                >= 1024 => $"{bytesPerSec / 1024:F2} KB/s",
-                _ => $"{bytesPerSec:F0} B/s"
-            };
-        }
-
-        private static string FormatSize(double bytes)
-        {
-            return bytes switch
-            {
-                >= 1024 * 1024 * 1024 => $"{bytes / (1024 * 1024 * 1024):F2} GB",
-                >= 1024 * 1024 => $"{bytes / (1024 * 1024):F2} MB",
-                >= 1024 => $"{bytes / 1024:F2} KB",
-                _ => $"{bytes:F0} B"
-            };
-        }
-
-        private void ExportGridToCsv(DataGridView dgv, string defaultFileName)
-        {
-            using var sfd = new SaveFileDialog
-            {
-                Filter = "CSV File (*.csv)|*.csv",
-                FileName = defaultFileName
-            };
-
-            if (sfd.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    NetworkService.ExportToCsv(dgv, sfd.FileName);
-                    MessageBox.Show("Xuat file CSV thanh cong!", "Thong bao", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Loi khi xuat file: {ex.Message}", "Loi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-        }
-
-        private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
-        {
-            _monitorTimer.Stop();
-            _connRefreshTimer.Stop();
-            _etwRefreshTimer.Stop();
-            _bandwidthMonitor.Dispose();
-            _processMonitor.Dispose();
-            _scanCts?.Cancel();
-        }
-
-        #endregion
-
-        private void _dgvConnections_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void _lblTotalConnections_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void _lblFilterConn_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void _chkAutoRefreshConns_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void _lblPing_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void _lblScanStatus_Click(object sender, EventArgs e)
-        {
-
-        }
     }
 }

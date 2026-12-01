@@ -1,25 +1,20 @@
-using System.Drawing;
-using System.Windows.Forms;
-
 namespace NetworkMonitor
 {
     partial class Form1
     {
         private System.ComponentModel.IContainer components = null!;
 
-        // Tabs
         private TabControl _tabControl = null!;
         private TabPage _tabDashboard = null!;
-        private TabPage _tabProcessMonitor = null!;
+        private TabPage _tabStatistics = null!;
         private TabPage _tabConnections = null!;
         private TabPage _tabPortScanner = null!;
 
-        // Tab 1: Dashboard
+        // ===== Tong quan (Dashboard) =====
         private Panel _pnlDashboardTop = null!;
         private Label _lblAdapterPrompt = null!;
         private ComboBox _cboAdapters = null!;
         private Button _btnRefreshAdapters = null!;
-
         private TableLayoutPanel _tblStatsCards = null!;
         private Panel _cardDown = null!;
         private Label _lblDownTitle = null!;
@@ -33,7 +28,6 @@ namespace NetworkMonitor
         private Panel _cardPing = null!;
         private Label _lblPingTitle = null!;
         private Label _lblPing = null!;
-
         private SplitContainer _splitDashboard = null!;
         private GroupBox _grpAdapterInfo = null!;
         private TableLayoutPanel _tblAdapterInfo = null!;
@@ -51,24 +45,29 @@ namespace NetworkMonitor
         private Label _lblSpeed = null!;
         private Label _lblPublicIpTitle = null!;
         private Label _lblPublicIp = null!;
-
+        private Label _lblSourceTitle = null!;
+        private Label _lblSource = null!;
         private GroupBox _grpBandwidthChart = null!;
         private ScottPlot.WinForms.FormsPlot _plotSpeed = null!;
+        private System.Windows.Forms.Timer _monitorTimer = null!;
 
-        // Tab 2: Process Monitor (Kernel ETW)
-        private Panel _pnlProcessTop = null!;
-        private Label _lblEtwStatus = null!;
-        private Button _btnToggleEtw = null!;
-        private Button _btnExportProcesses = null!;
-        private DataGridView _dgvProcesses = null!;
-        private DataGridViewTextBoxColumn _colProcPid = null!;
-        private DataGridViewTextBoxColumn _colProcName = null!;
-        private DataGridViewTextBoxColumn _colProcDownSpeed = null!;
-        private DataGridViewTextBoxColumn _colProcUpSpeed = null!;
-        private DataGridViewTextBoxColumn _colProcTotalDown = null!;
-        private DataGridViewTextBoxColumn _colProcTotalUp = null!;
+        // ===== Thong ke (Statistics) =====
+        private Panel _pnlStatsTop = null!;
+        private Label _lblStatsInfo = null!;
+        private Button _btnReset = null!;
+        private Button _btnExportStats = null!;
+        private SplitContainer _splitStats = null!;
+        private GroupBox _grpSummary = null!;
+        private DataGridView _dgvSummary = null!;
+        private DataGridViewTextBoxColumn _colStatName = null!;
+        private DataGridViewTextBoxColumn _colStatValue = null!;
+        private TableLayoutPanel _tblCharts = null!;
+        private GroupBox _grpBandwidthHistory = null!;
+        private ScottPlot.WinForms.FormsPlot _plotBandwidth = null!;
+        private GroupBox _grpPingHistory = null!;
+        private ScottPlot.WinForms.FormsPlot _plotPing = null!;
 
-        // Tab 3: Connections
+        // ===== Ket noi TCP/UDP (Connections) =====
         private Panel _pnlConnTop = null!;
         private Button _btnRefreshConns = null!;
         private CheckBox _chkAutoRefreshConns = null!;
@@ -83,8 +82,9 @@ namespace NetworkMonitor
         private DataGridViewTextBoxColumn _colConnLocal = null!;
         private DataGridViewTextBoxColumn _colConnRemote = null!;
         private DataGridViewTextBoxColumn _colConnState = null!;
+        private System.Windows.Forms.Timer _refreshTimer = null!;
 
-        // Tab 4: Port Scanner
+        // ===== Quet Port (Port Scanner) =====
         private Panel _pnlScanTop = null!;
         private Label _lblScanTarget = null!;
         private TextBox _txtScanTarget = null!;
@@ -92,6 +92,8 @@ namespace NetworkMonitor
         private NumericUpDown _numStartPort = null!;
         private Label _lblEndPort = null!;
         private NumericUpDown _numEndPort = null!;
+        private Label _lblTimeout = null!;
+        private NumericUpDown _numTimeout = null!;
         private Button _btnStartScan = null!;
         private Button _btnStopScan = null!;
         private Button _btnExportPortResults = null!;
@@ -114,6 +116,7 @@ namespace NetworkMonitor
 
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             _tabControl = new TabControl();
             _tabDashboard = new TabPage();
             _splitDashboard = new SplitContainer();
@@ -133,6 +136,8 @@ namespace NetworkMonitor
             _lblSpeed = new Label();
             _lblPublicIpTitle = new Label();
             _lblPublicIp = new Label();
+            _lblSourceTitle = new Label();
+            _lblSource = new Label();
             _grpBandwidthChart = new GroupBox();
             _plotSpeed = new ScottPlot.WinForms.FormsPlot();
             _tblStatsCards = new TableLayoutPanel();
@@ -152,18 +157,21 @@ namespace NetworkMonitor
             _lblAdapterPrompt = new Label();
             _cboAdapters = new ComboBox();
             _btnRefreshAdapters = new Button();
-            _tabProcessMonitor = new TabPage();
-            _dgvProcesses = new DataGridView();
-            _colProcPid = new DataGridViewTextBoxColumn();
-            _colProcName = new DataGridViewTextBoxColumn();
-            _colProcDownSpeed = new DataGridViewTextBoxColumn();
-            _colProcUpSpeed = new DataGridViewTextBoxColumn();
-            _colProcTotalDown = new DataGridViewTextBoxColumn();
-            _colProcTotalUp = new DataGridViewTextBoxColumn();
-            _pnlProcessTop = new Panel();
-            _lblEtwStatus = new Label();
-            _btnToggleEtw = new Button();
-            _btnExportProcesses = new Button();
+            _tabStatistics = new TabPage();
+            _splitStats = new SplitContainer();
+            _grpSummary = new GroupBox();
+            _dgvSummary = new DataGridView();
+            _colStatName = new DataGridViewTextBoxColumn();
+            _colStatValue = new DataGridViewTextBoxColumn();
+            _tblCharts = new TableLayoutPanel();
+            _grpBandwidthHistory = new GroupBox();
+            _plotBandwidth = new ScottPlot.WinForms.FormsPlot();
+            _grpPingHistory = new GroupBox();
+            _plotPing = new ScottPlot.WinForms.FormsPlot();
+            _pnlStatsTop = new Panel();
+            _lblStatsInfo = new Label();
+            _btnReset = new Button();
+            _btnExportStats = new Button();
             _tabConnections = new TabPage();
             _dgvConnections = new DataGridView();
             _colConnProtocol = new DataGridViewTextBoxColumn();
@@ -192,11 +200,15 @@ namespace NetworkMonitor
             _numStartPort = new NumericUpDown();
             _lblEndPort = new Label();
             _numEndPort = new NumericUpDown();
+            _lblTimeout = new Label();
+            _numTimeout = new NumericUpDown();
             _btnStartScan = new Button();
             _btnStopScan = new Button();
             _btnExportPortResults = new Button();
             _pbScanProgress = new ProgressBar();
             _lblScanStatus = new Label();
+            _monitorTimer = new System.Windows.Forms.Timer(components);
+            _refreshTimer = new System.Windows.Forms.Timer(components);
             _tabControl.SuspendLayout();
             _tabDashboard.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)_splitDashboard).BeginInit();
@@ -212,9 +224,17 @@ namespace NetworkMonitor
             _cardTotal.SuspendLayout();
             _cardPing.SuspendLayout();
             _pnlDashboardTop.SuspendLayout();
-            _tabProcessMonitor.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)_dgvProcesses).BeginInit();
-            _pnlProcessTop.SuspendLayout();
+            _tabStatistics.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)_splitStats).BeginInit();
+            _splitStats.Panel1.SuspendLayout();
+            _splitStats.Panel2.SuspendLayout();
+            _splitStats.SuspendLayout();
+            _grpSummary.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)_dgvSummary).BeginInit();
+            _tblCharts.SuspendLayout();
+            _grpBandwidthHistory.SuspendLayout();
+            _grpPingHistory.SuspendLayout();
+            _pnlStatsTop.SuspendLayout();
             _tabConnections.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)_dgvConnections).BeginInit();
             _pnlConnTop.SuspendLayout();
@@ -223,12 +243,13 @@ namespace NetworkMonitor
             _pnlScanTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)_numStartPort).BeginInit();
             ((System.ComponentModel.ISupportInitialize)_numEndPort).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)_numTimeout).BeginInit();
             SuspendLayout();
             // 
             // _tabControl
             // 
             _tabControl.Controls.Add(_tabDashboard);
-            _tabControl.Controls.Add(_tabProcessMonitor);
+            _tabControl.Controls.Add(_tabStatistics);
             _tabControl.Controls.Add(_tabConnections);
             _tabControl.Controls.Add(_tabPortScanner);
             _tabControl.Dock = DockStyle.Fill;
@@ -238,6 +259,7 @@ namespace NetworkMonitor
             _tabControl.SelectedIndex = 0;
             _tabControl.Size = new Size(1200, 737);
             _tabControl.TabIndex = 0;
+            _tabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
             // 
             // _tabDashboard
             // 
@@ -299,17 +321,20 @@ namespace NetworkMonitor
             _tblAdapterInfo.Controls.Add(_lblSpeed, 1, 5);
             _tblAdapterInfo.Controls.Add(_lblPublicIpTitle, 0, 6);
             _tblAdapterInfo.Controls.Add(_lblPublicIp, 1, 6);
+            _tblAdapterInfo.Controls.Add(_lblSourceTitle, 0, 7);
+            _tblAdapterInfo.Controls.Add(_lblSource, 1, 7);
             _tblAdapterInfo.Dock = DockStyle.Fill;
             _tblAdapterInfo.Location = new Point(10, 32);
             _tblAdapterInfo.Name = "_tblAdapterInfo";
-            _tblAdapterInfo.RowCount = 7;
-            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28F));
-            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28F));
-            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28F));
-            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28F));
-            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28F));
-            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28F));
-            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28F));
+            _tblAdapterInfo.RowCount = 8;
+            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
+            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
+            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
+            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
+            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
+            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
+            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
+            _tblAdapterInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
             _tblAdapterInfo.Size = new Size(366, 522);
             _tblAdapterInfo.TabIndex = 0;
             // 
@@ -319,7 +344,7 @@ namespace NetworkMonitor
             _lblIpTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             _lblIpTitle.Location = new Point(3, 0);
             _lblIpTitle.Name = "_lblIpTitle";
-            _lblIpTitle.Size = new Size(104, 74);
+            _lblIpTitle.Size = new Size(104, 65);
             _lblIpTitle.TabIndex = 0;
             _lblIpTitle.Text = "IPv4 Local:";
             _lblIpTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -329,7 +354,7 @@ namespace NetworkMonitor
             _lblIp.Dock = DockStyle.Fill;
             _lblIp.Location = new Point(113, 0);
             _lblIp.Name = "_lblIp";
-            _lblIp.Size = new Size(250, 74);
+            _lblIp.Size = new Size(250, 65);
             _lblIp.TabIndex = 1;
             _lblIp.Text = "-";
             _lblIp.TextAlign = ContentAlignment.MiddleLeft;
@@ -338,9 +363,9 @@ namespace NetworkMonitor
             // 
             _lblSubnetTitle.Dock = DockStyle.Fill;
             _lblSubnetTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            _lblSubnetTitle.Location = new Point(3, 74);
+            _lblSubnetTitle.Location = new Point(3, 65);
             _lblSubnetTitle.Name = "_lblSubnetTitle";
-            _lblSubnetTitle.Size = new Size(104, 74);
+            _lblSubnetTitle.Size = new Size(104, 65);
             _lblSubnetTitle.TabIndex = 2;
             _lblSubnetTitle.Text = "Subnet Mask:";
             _lblSubnetTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -348,9 +373,9 @@ namespace NetworkMonitor
             // _lblSubnet
             // 
             _lblSubnet.Dock = DockStyle.Fill;
-            _lblSubnet.Location = new Point(113, 74);
+            _lblSubnet.Location = new Point(113, 65);
             _lblSubnet.Name = "_lblSubnet";
-            _lblSubnet.Size = new Size(250, 74);
+            _lblSubnet.Size = new Size(250, 65);
             _lblSubnet.TabIndex = 3;
             _lblSubnet.Text = "-";
             _lblSubnet.TextAlign = ContentAlignment.MiddleLeft;
@@ -359,9 +384,9 @@ namespace NetworkMonitor
             // 
             _lblGatewayTitle.Dock = DockStyle.Fill;
             _lblGatewayTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            _lblGatewayTitle.Location = new Point(3, 148);
+            _lblGatewayTitle.Location = new Point(3, 130);
             _lblGatewayTitle.Name = "_lblGatewayTitle";
-            _lblGatewayTitle.Size = new Size(104, 74);
+            _lblGatewayTitle.Size = new Size(104, 65);
             _lblGatewayTitle.TabIndex = 4;
             _lblGatewayTitle.Text = "Gateway:";
             _lblGatewayTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -369,9 +394,9 @@ namespace NetworkMonitor
             // _lblGateway
             // 
             _lblGateway.Dock = DockStyle.Fill;
-            _lblGateway.Location = new Point(113, 148);
+            _lblGateway.Location = new Point(113, 130);
             _lblGateway.Name = "_lblGateway";
-            _lblGateway.Size = new Size(250, 74);
+            _lblGateway.Size = new Size(250, 65);
             _lblGateway.TabIndex = 5;
             _lblGateway.Text = "-";
             _lblGateway.TextAlign = ContentAlignment.MiddleLeft;
@@ -380,9 +405,9 @@ namespace NetworkMonitor
             // 
             _lblDnsTitle.Dock = DockStyle.Fill;
             _lblDnsTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            _lblDnsTitle.Location = new Point(3, 222);
+            _lblDnsTitle.Location = new Point(3, 195);
             _lblDnsTitle.Name = "_lblDnsTitle";
-            _lblDnsTitle.Size = new Size(104, 74);
+            _lblDnsTitle.Size = new Size(104, 65);
             _lblDnsTitle.TabIndex = 6;
             _lblDnsTitle.Text = "DNS Server:";
             _lblDnsTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -390,9 +415,9 @@ namespace NetworkMonitor
             // _lblDns
             // 
             _lblDns.Dock = DockStyle.Fill;
-            _lblDns.Location = new Point(113, 222);
+            _lblDns.Location = new Point(113, 195);
             _lblDns.Name = "_lblDns";
-            _lblDns.Size = new Size(250, 74);
+            _lblDns.Size = new Size(250, 65);
             _lblDns.TabIndex = 7;
             _lblDns.Text = "-";
             _lblDns.TextAlign = ContentAlignment.MiddleLeft;
@@ -401,9 +426,9 @@ namespace NetworkMonitor
             // 
             _lblMacTitle.Dock = DockStyle.Fill;
             _lblMacTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            _lblMacTitle.Location = new Point(3, 296);
+            _lblMacTitle.Location = new Point(3, 260);
             _lblMacTitle.Name = "_lblMacTitle";
-            _lblMacTitle.Size = new Size(104, 74);
+            _lblMacTitle.Size = new Size(104, 65);
             _lblMacTitle.TabIndex = 8;
             _lblMacTitle.Text = "MAC Address:";
             _lblMacTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -411,9 +436,9 @@ namespace NetworkMonitor
             // _lblMac
             // 
             _lblMac.Dock = DockStyle.Fill;
-            _lblMac.Location = new Point(113, 296);
+            _lblMac.Location = new Point(113, 260);
             _lblMac.Name = "_lblMac";
-            _lblMac.Size = new Size(250, 74);
+            _lblMac.Size = new Size(250, 65);
             _lblMac.TabIndex = 9;
             _lblMac.Text = "-";
             _lblMac.TextAlign = ContentAlignment.MiddleLeft;
@@ -422,9 +447,9 @@ namespace NetworkMonitor
             // 
             _lblSpeedTitle.Dock = DockStyle.Fill;
             _lblSpeedTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            _lblSpeedTitle.Location = new Point(3, 370);
+            _lblSpeedTitle.Location = new Point(3, 325);
             _lblSpeedTitle.Name = "_lblSpeedTitle";
-            _lblSpeedTitle.Size = new Size(104, 74);
+            _lblSpeedTitle.Size = new Size(104, 65);
             _lblSpeedTitle.TabIndex = 10;
             _lblSpeedTitle.Text = "Toc do Link:";
             _lblSpeedTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -432,9 +457,9 @@ namespace NetworkMonitor
             // _lblSpeed
             // 
             _lblSpeed.Dock = DockStyle.Fill;
-            _lblSpeed.Location = new Point(113, 370);
+            _lblSpeed.Location = new Point(113, 325);
             _lblSpeed.Name = "_lblSpeed";
-            _lblSpeed.Size = new Size(250, 74);
+            _lblSpeed.Size = new Size(250, 65);
             _lblSpeed.TabIndex = 11;
             _lblSpeed.Text = "-";
             _lblSpeed.TextAlign = ContentAlignment.MiddleLeft;
@@ -443,9 +468,9 @@ namespace NetworkMonitor
             // 
             _lblPublicIpTitle.Dock = DockStyle.Fill;
             _lblPublicIpTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            _lblPublicIpTitle.Location = new Point(3, 444);
+            _lblPublicIpTitle.Location = new Point(3, 390);
             _lblPublicIpTitle.Name = "_lblPublicIpTitle";
-            _lblPublicIpTitle.Size = new Size(104, 78);
+            _lblPublicIpTitle.Size = new Size(104, 65);
             _lblPublicIpTitle.TabIndex = 12;
             _lblPublicIpTitle.Text = "IP Public:";
             _lblPublicIpTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -453,12 +478,34 @@ namespace NetworkMonitor
             // _lblPublicIp
             // 
             _lblPublicIp.Dock = DockStyle.Fill;
-            _lblPublicIp.Location = new Point(113, 444);
+            _lblPublicIp.Location = new Point(113, 390);
             _lblPublicIp.Name = "_lblPublicIp";
-            _lblPublicIp.Size = new Size(250, 78);
+            _lblPublicIp.Size = new Size(250, 65);
             _lblPublicIp.TabIndex = 13;
             _lblPublicIp.Text = "-";
             _lblPublicIp.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // _lblSourceTitle
+            // 
+            _lblSourceTitle.Dock = DockStyle.Fill;
+            _lblSourceTitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            _lblSourceTitle.Location = new Point(3, 455);
+            _lblSourceTitle.Name = "_lblSourceTitle";
+            _lblSourceTitle.Size = new Size(104, 67);
+            _lblSourceTitle.TabIndex = 14;
+            _lblSourceTitle.Text = "Nguon do:";
+            _lblSourceTitle.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // _lblSource
+            // 
+            _lblSource.Dock = DockStyle.Fill;
+            _lblSource.ForeColor = Color.DimGray;
+            _lblSource.Location = new Point(113, 455);
+            _lblSource.Name = "_lblSource";
+            _lblSource.Size = new Size(250, 67);
+            _lblSource.TabIndex = 15;
+            _lblSource.Text = "-";
+            _lblSource.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // _grpBandwidthChart
             // 
@@ -523,7 +570,7 @@ namespace NetworkMonitor
             _lblDownloadRate.Padding = new Padding(5, 0, 0, 0);
             _lblDownloadRate.Size = new Size(283, 39);
             _lblDownloadRate.TabIndex = 0;
-            _lblDownloadRate.Text = "0.00 KB/s";
+            _lblDownloadRate.Text = "0 B/s";
             _lblDownloadRate.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // _lblDownTitle
@@ -561,7 +608,7 @@ namespace NetworkMonitor
             _lblUploadRate.Padding = new Padding(5, 0, 0, 0);
             _lblUploadRate.Size = new Size(283, 39);
             _lblUploadRate.TabIndex = 0;
-            _lblUploadRate.Text = "0.00 KB/s";
+            _lblUploadRate.Text = "0 B/s";
             _lblUploadRate.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // _lblUpTitle
@@ -599,7 +646,7 @@ namespace NetworkMonitor
             _lblTotalUsage.Padding = new Padding(5, 0, 0, 0);
             _lblTotalUsage.Size = new Size(283, 39);
             _lblTotalUsage.TabIndex = 0;
-            _lblTotalUsage.Text = "↓ 0 MB | ↑ 0 MB";
+            _lblTotalUsage.Text = "↓ 0 B | ↑ 0 B";
             _lblTotalUsage.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // _lblTotalTitle
@@ -612,7 +659,7 @@ namespace NetworkMonitor
             _lblTotalTitle.Padding = new Padding(5, 4, 0, 0);
             _lblTotalTitle.Size = new Size(283, 31);
             _lblTotalTitle.TabIndex = 1;
-            _lblTotalTitle.Text = "Tong luu luong (Tu luc bat)";
+            _lblTotalTitle.Text = "Tong luu luong (tu luc chon card)";
             // 
             // _cardPing
             // 
@@ -639,7 +686,6 @@ namespace NetworkMonitor
             _lblPing.TabIndex = 0;
             _lblPing.Text = "-- ms";
             _lblPing.TextAlign = ContentAlignment.MiddleLeft;
-            _lblPing.Click += _lblPing_Click;
             // 
             // _lblPingTitle
             // 
@@ -694,124 +740,176 @@ namespace NetworkMonitor
             _btnRefreshAdapters.UseVisualStyleBackColor = true;
             _btnRefreshAdapters.Click += BtnRefreshAdapters_Click;
             // 
-            // _tabProcessMonitor
+            // _tabStatistics
             // 
-            _tabProcessMonitor.BackColor = Color.White;
-            _tabProcessMonitor.Controls.Add(_dgvProcesses);
-            _tabProcessMonitor.Controls.Add(_pnlProcessTop);
-            _tabProcessMonitor.Location = new Point(4, 36);
-            _tabProcessMonitor.Name = "_tabProcessMonitor";
-            _tabProcessMonitor.Size = new Size(1192, 697);
-            _tabProcessMonitor.TabIndex = 1;
-            _tabProcessMonitor.Text = "Tien trinh Kernel (Process Monitor)";
+            _tabStatistics.BackColor = Color.White;
+            _tabStatistics.Controls.Add(_splitStats);
+            _tabStatistics.Controls.Add(_pnlStatsTop);
+            _tabStatistics.Location = new Point(4, 36);
+            _tabStatistics.Name = "_tabStatistics";
+            _tabStatistics.Size = new Size(1192, 697);
+            _tabStatistics.TabIndex = 1;
+            _tabStatistics.Text = "Thong ke (Statistics)";
             // 
-            // _dgvProcesses
+            // _splitStats
             // 
-            _dgvProcesses.AllowUserToAddRows = false;
-            _dgvProcesses.AllowUserToDeleteRows = false;
-            _dgvProcesses.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            _dgvProcesses.BackgroundColor = Color.White;
-            _dgvProcesses.BorderStyle = BorderStyle.None;
-            _dgvProcesses.ColumnHeadersHeight = 29;
-            _dgvProcesses.Columns.AddRange(new DataGridViewColumn[] { _colProcPid, _colProcName, _colProcDownSpeed, _colProcUpSpeed, _colProcTotalDown, _colProcTotalUp });
-            _dgvProcesses.Dock = DockStyle.Fill;
-            _dgvProcesses.Location = new Point(0, 45);
-            _dgvProcesses.Name = "_dgvProcesses";
-            _dgvProcesses.ReadOnly = true;
-            _dgvProcesses.RowHeadersVisible = false;
-            _dgvProcesses.RowHeadersWidth = 51;
-            _dgvProcesses.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            _dgvProcesses.Size = new Size(1192, 652);
-            _dgvProcesses.TabIndex = 0;
+            _splitStats.Dock = DockStyle.Fill;
+            _splitStats.Location = new Point(0, 48);
+            _splitStats.Name = "_splitStats";
             // 
-            // _colProcPid
+            // _splitStats.Panel1
             // 
-            _colProcPid.FillWeight = 40F;
-            _colProcPid.HeaderText = "PID";
-            _colProcPid.MinimumWidth = 6;
-            _colProcPid.Name = "_colProcPid";
-            _colProcPid.ReadOnly = true;
+            _splitStats.Panel1.Controls.Add(_grpSummary);
             // 
-            // _colProcName
+            // _splitStats.Panel2
             // 
-            _colProcName.HeaderText = "Tien trinh (Process)";
-            _colProcName.MinimumWidth = 6;
-            _colProcName.Name = "_colProcName";
-            _colProcName.ReadOnly = true;
+            _splitStats.Panel2.Controls.Add(_tblCharts);
+            _splitStats.Size = new Size(1192, 649);
+            _splitStats.SplitterDistance = 386;
+            _splitStats.TabIndex = 1;
             // 
-            // _colProcDownSpeed
+            // _grpSummary
             // 
-            _colProcDownSpeed.FillWeight = 70F;
-            _colProcDownSpeed.HeaderText = "Download (KB/s)";
-            _colProcDownSpeed.MinimumWidth = 6;
-            _colProcDownSpeed.Name = "_colProcDownSpeed";
-            _colProcDownSpeed.ReadOnly = true;
+            _grpSummary.Controls.Add(_dgvSummary);
+            _grpSummary.Dock = DockStyle.Fill;
+            _grpSummary.Location = new Point(0, 0);
+            _grpSummary.Name = "_grpSummary";
+            _grpSummary.Padding = new Padding(10);
+            _grpSummary.Size = new Size(386, 649);
+            _grpSummary.TabIndex = 0;
+            _grpSummary.TabStop = false;
+            _grpSummary.Text = "Bang chi so";
             // 
-            // _colProcUpSpeed
+            // _dgvSummary
             // 
-            _colProcUpSpeed.FillWeight = 70F;
-            _colProcUpSpeed.HeaderText = "Upload (KB/s)";
-            _colProcUpSpeed.MinimumWidth = 6;
-            _colProcUpSpeed.Name = "_colProcUpSpeed";
-            _colProcUpSpeed.ReadOnly = true;
+            _dgvSummary.AllowUserToAddRows = false;
+            _dgvSummary.AllowUserToDeleteRows = false;
+            _dgvSummary.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            _dgvSummary.BackgroundColor = Color.White;
+            _dgvSummary.BorderStyle = BorderStyle.None;
+            _dgvSummary.ColumnHeadersHeight = 29;
+            _dgvSummary.Columns.AddRange(new DataGridViewColumn[] { _colStatName, _colStatValue });
+            _dgvSummary.Dock = DockStyle.Fill;
+            _dgvSummary.Location = new Point(10, 32);
+            _dgvSummary.Name = "_dgvSummary";
+            _dgvSummary.ReadOnly = true;
+            _dgvSummary.RowHeadersVisible = false;
+            _dgvSummary.RowHeadersWidth = 51;
+            _dgvSummary.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            _dgvSummary.Size = new Size(366, 607);
+            _dgvSummary.TabIndex = 0;
             // 
-            // _colProcTotalDown
+            // _colStatName
             // 
-            _colProcTotalDown.FillWeight = 70F;
-            _colProcTotalDown.HeaderText = "Tong Download (MB)";
-            _colProcTotalDown.MinimumWidth = 6;
-            _colProcTotalDown.Name = "_colProcTotalDown";
-            _colProcTotalDown.ReadOnly = true;
+            _colStatName.FillWeight = 55F;
+            _colStatName.HeaderText = "Chi so";
+            _colStatName.MinimumWidth = 6;
+            _colStatName.Name = "_colStatName";
+            _colStatName.ReadOnly = true;
             // 
-            // _colProcTotalUp
+            // _colStatValue
             // 
-            _colProcTotalUp.FillWeight = 70F;
-            _colProcTotalUp.HeaderText = "Tong Upload (MB)";
-            _colProcTotalUp.MinimumWidth = 6;
-            _colProcTotalUp.Name = "_colProcTotalUp";
-            _colProcTotalUp.ReadOnly = true;
+            _colStatValue.FillWeight = 45F;
+            _colStatValue.HeaderText = "Gia tri";
+            _colStatValue.MinimumWidth = 6;
+            _colStatValue.Name = "_colStatValue";
+            _colStatValue.ReadOnly = true;
             // 
-            // _pnlProcessTop
+            // _tblCharts
             // 
-            _pnlProcessTop.Controls.Add(_lblEtwStatus);
-            _pnlProcessTop.Controls.Add(_btnToggleEtw);
-            _pnlProcessTop.Controls.Add(_btnExportProcesses);
-            _pnlProcessTop.Dock = DockStyle.Top;
-            _pnlProcessTop.Location = new Point(0, 0);
-            _pnlProcessTop.Name = "_pnlProcessTop";
-            _pnlProcessTop.Padding = new Padding(10);
-            _pnlProcessTop.Size = new Size(1192, 45);
-            _pnlProcessTop.TabIndex = 1;
+            _tblCharts.ColumnCount = 1;
+            _tblCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _tblCharts.Controls.Add(_grpBandwidthHistory, 0, 0);
+            _tblCharts.Controls.Add(_grpPingHistory, 0, 1);
+            _tblCharts.Dock = DockStyle.Fill;
+            _tblCharts.Location = new Point(0, 0);
+            _tblCharts.Name = "_tblCharts";
+            _tblCharts.RowCount = 2;
+            _tblCharts.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            _tblCharts.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            _tblCharts.Size = new Size(802, 649);
+            _tblCharts.TabIndex = 0;
             // 
-            // _lblEtwStatus
+            // _grpBandwidthHistory
             // 
-            _lblEtwStatus.AutoSize = true;
-            _lblEtwStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            _lblEtwStatus.Location = new Point(10, 14);
-            _lblEtwStatus.Name = "_lblEtwStatus";
-            _lblEtwStatus.Size = new Size(198, 20);
-            _lblEtwStatus.TabIndex = 0;
-            _lblEtwStatus.Text = "Trang thai: Dang khoi tao...";
+            _grpBandwidthHistory.Controls.Add(_plotBandwidth);
+            _grpBandwidthHistory.Dock = DockStyle.Fill;
+            _grpBandwidthHistory.Location = new Point(3, 3);
+            _grpBandwidthHistory.Name = "_grpBandwidthHistory";
+            _grpBandwidthHistory.Padding = new Padding(10);
+            _grpBandwidthHistory.Size = new Size(796, 318);
+            _grpBandwidthHistory.TabIndex = 0;
+            _grpBandwidthHistory.TabStop = false;
+            _grpBandwidthHistory.Text = "Bang thong ca phien (KB/s)";
             // 
-            // _btnToggleEtw
+            // _plotBandwidth
             // 
-            _btnToggleEtw.Location = new Point(225, 5);
-            _btnToggleEtw.Name = "_btnToggleEtw";
-            _btnToggleEtw.Size = new Size(130, 36);
-            _btnToggleEtw.TabIndex = 1;
-            _btnToggleEtw.Text = "Khoi dong ETW";
-            _btnToggleEtw.UseVisualStyleBackColor = true;
-            _btnToggleEtw.Click += BtnToggleEtw_Click;
+            _plotBandwidth.Dock = DockStyle.Fill;
+            _plotBandwidth.Location = new Point(10, 32);
+            _plotBandwidth.Name = "_plotBandwidth";
+            _plotBandwidth.Size = new Size(776, 276);
+            _plotBandwidth.TabIndex = 0;
             // 
-            // _btnExportProcesses
+            // _grpPingHistory
             // 
-            _btnExportProcesses.Location = new Point(361, 5);
-            _btnExportProcesses.Name = "_btnExportProcesses";
-            _btnExportProcesses.Size = new Size(110, 36);
-            _btnExportProcesses.TabIndex = 2;
-            _btnExportProcesses.Text = "Xuat file CSV";
-            _btnExportProcesses.UseVisualStyleBackColor = true;
-            _btnExportProcesses.Click += BtnExportProcesses_Click;
+            _grpPingHistory.Controls.Add(_plotPing);
+            _grpPingHistory.Dock = DockStyle.Fill;
+            _grpPingHistory.Location = new Point(3, 327);
+            _grpPingHistory.Name = "_grpPingHistory";
+            _grpPingHistory.Padding = new Padding(10);
+            _grpPingHistory.Size = new Size(796, 319);
+            _grpPingHistory.TabIndex = 1;
+            _grpPingHistory.TabStop = false;
+            _grpPingHistory.Text = "Do tre Ping theo thoi gian (ms)";
+            // 
+            // _plotPing
+            // 
+            _plotPing.Dock = DockStyle.Fill;
+            _plotPing.Location = new Point(10, 32);
+            _plotPing.Name = "_plotPing";
+            _plotPing.Size = new Size(776, 277);
+            _plotPing.TabIndex = 0;
+            // 
+            // _pnlStatsTop
+            // 
+            _pnlStatsTop.Controls.Add(_lblStatsInfo);
+            _pnlStatsTop.Controls.Add(_btnReset);
+            _pnlStatsTop.Controls.Add(_btnExportStats);
+            _pnlStatsTop.Dock = DockStyle.Top;
+            _pnlStatsTop.Location = new Point(0, 0);
+            _pnlStatsTop.Name = "_pnlStatsTop";
+            _pnlStatsTop.Padding = new Padding(10);
+            _pnlStatsTop.Size = new Size(1192, 48);
+            _pnlStatsTop.TabIndex = 0;
+            // 
+            // _lblStatsInfo
+            // 
+            _lblStatsInfo.AutoSize = true;
+            _lblStatsInfo.Location = new Point(10, 14);
+            _lblStatsInfo.Name = "_lblStatsInfo";
+            _lblStatsInfo.Size = new Size(529, 21);
+            _lblStatsInfo.TabIndex = 0;
+            _lblStatsInfo.Text = "Thong ke cua card mang dang chon o tab Tong quan (toi da 1 gio gan nhat)";
+            // 
+            // _btnReset
+            // 
+            _btnReset.Location = new Point(930, 9);
+            _btnReset.Name = "_btnReset";
+            _btnReset.Size = new Size(110, 30);
+            _btnReset.TabIndex = 1;
+            _btnReset.Text = "Xoa thong ke";
+            _btnReset.UseVisualStyleBackColor = true;
+            _btnReset.Click += BtnReset_Click;
+            // 
+            // _btnExportStats
+            // 
+            _btnExportStats.Location = new Point(1074, 9);
+            _btnExportStats.Name = "_btnExportStats";
+            _btnExportStats.Size = new Size(110, 30);
+            _btnExportStats.TabIndex = 2;
+            _btnExportStats.Text = "Xuat file CSV";
+            _btnExportStats.UseVisualStyleBackColor = true;
+            _btnExportStats.Click += BtnExportStats_Click;
             // 
             // _tabConnections
             // 
@@ -927,7 +1025,6 @@ namespace NetworkMonitor
             _chkAutoRefreshConns.TabIndex = 1;
             _chkAutoRefreshConns.Text = "Tu dong (3s)";
             _chkAutoRefreshConns.UseVisualStyleBackColor = true;
-            _chkAutoRefreshConns.CheckedChanged += _chkAutoRefreshConns_CheckedChanged;
             // 
             // _lblFilterConn
             // 
@@ -937,11 +1034,10 @@ namespace NetworkMonitor
             _lblFilterConn.Size = new Size(37, 21);
             _lblFilterConn.TabIndex = 2;
             _lblFilterConn.Text = "Loc:";
-            _lblFilterConn.Click += _lblFilterConn_Click;
             // 
             // _txtFilterConn
             // 
-            _txtFilterConn.Location = new Point(278, 10);
+            _txtFilterConn.Location = new Point(278, 7);
             _txtFilterConn.Name = "_txtFilterConn";
             _txtFilterConn.Size = new Size(180, 29);
             _txtFilterConn.TabIndex = 3;
@@ -949,7 +1045,8 @@ namespace NetworkMonitor
             // 
             // _btnExportConns
             // 
-            _btnExportConns.Location = new Point(464, 10);
+            _btnExportConns.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _btnExportConns.Location = new Point(1074, 8);
             _btnExportConns.Name = "_btnExportConns";
             _btnExportConns.Size = new Size(110, 28);
             _btnExportConns.TabIndex = 4;
@@ -960,12 +1057,11 @@ namespace NetworkMonitor
             // _lblTotalConnections
             // 
             _lblTotalConnections.AutoSize = true;
-            _lblTotalConnections.Location = new Point(580, 14);
+            _lblTotalConnections.Location = new Point(464, 10);
             _lblTotalConnections.Name = "_lblTotalConnections";
             _lblTotalConnections.Size = new Size(130, 21);
             _lblTotalConnections.TabIndex = 5;
             _lblTotalConnections.Text = "Tong so ket noi: 0";
-            _lblTotalConnections.Click += _lblTotalConnections_Click;
             // 
             // _tabPortScanner
             // 
@@ -1024,7 +1120,7 @@ namespace NetworkMonitor
             // _colScanLatency
             // 
             _colScanLatency.FillWeight = 50F;
-            _colScanLatency.HeaderText = "Do tre (ms)";
+            _colScanLatency.HeaderText = "Do tre ket noi (ms)";
             _colScanLatency.MinimumWidth = 6;
             _colScanLatency.Name = "_colScanLatency";
             _colScanLatency.ReadOnly = true;
@@ -1037,6 +1133,8 @@ namespace NetworkMonitor
             _pnlScanTop.Controls.Add(_numStartPort);
             _pnlScanTop.Controls.Add(_lblEndPort);
             _pnlScanTop.Controls.Add(_numEndPort);
+            _pnlScanTop.Controls.Add(_lblTimeout);
+            _pnlScanTop.Controls.Add(_numTimeout);
             _pnlScanTop.Controls.Add(_btnStartScan);
             _pnlScanTop.Controls.Add(_btnStopScan);
             _pnlScanTop.Controls.Add(_btnExportPortResults);
@@ -1104,9 +1202,29 @@ namespace NetworkMonitor
             _numEndPort.TabIndex = 5;
             _numEndPort.Value = new decimal(new int[] { 1024, 0, 0, 0 });
             // 
+            // _lblTimeout
+            // 
+            _lblTimeout.AutoSize = true;
+            _lblTimeout.Location = new Point(586, 15);
+            _lblTimeout.Name = "_lblTimeout";
+            _lblTimeout.Size = new Size(105, 21);
+            _lblTimeout.TabIndex = 11;
+            _lblTimeout.Text = "Timeout (ms):";
+            // 
+            // _numTimeout
+            // 
+            _numTimeout.Increment = new decimal(new int[] { 100, 0, 0, 0 });
+            _numTimeout.Location = new Point(697, 12);
+            _numTimeout.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
+            _numTimeout.Minimum = new decimal(new int[] { 100, 0, 0, 0 });
+            _numTimeout.Name = "_numTimeout";
+            _numTimeout.Size = new Size(80, 29);
+            _numTimeout.TabIndex = 12;
+            _numTimeout.Value = new decimal(new int[] { 1500, 0, 0, 0 });
+            // 
             // _btnStartScan
             // 
-            _btnStartScan.Location = new Point(582, 12);
+            _btnStartScan.Location = new Point(863, 8);
             _btnStartScan.Name = "_btnStartScan";
             _btnStartScan.Size = new Size(105, 29);
             _btnStartScan.TabIndex = 6;
@@ -1117,7 +1235,7 @@ namespace NetworkMonitor
             // _btnStopScan
             // 
             _btnStopScan.Enabled = false;
-            _btnStopScan.Location = new Point(693, 11);
+            _btnStopScan.Location = new Point(974, 8);
             _btnStopScan.Name = "_btnStopScan";
             _btnStopScan.Size = new Size(114, 30);
             _btnStopScan.TabIndex = 7;
@@ -1127,7 +1245,7 @@ namespace NetworkMonitor
             // 
             // _btnExportPortResults
             // 
-            _btnExportPortResults.Location = new Point(813, 11);
+            _btnExportPortResults.Location = new Point(1094, 8);
             _btnExportPortResults.Name = "_btnExportPortResults";
             _btnExportPortResults.Size = new Size(90, 28);
             _btnExportPortResults.TabIndex = 8;
@@ -1150,7 +1268,16 @@ namespace NetworkMonitor
             _lblScanStatus.Size = new Size(108, 21);
             _lblScanStatus.TabIndex = 10;
             _lblScanStatus.Text = "San sang quet";
-            _lblScanStatus.Click += _lblScanStatus_Click;
+            // 
+            // _monitorTimer
+            // 
+            _monitorTimer.Interval = 1000;
+            _monitorTimer.Tick += MonitorTimer_Tick;
+            // 
+            // _refreshTimer
+            // 
+            _refreshTimer.Interval = 3000;
+            _refreshTimer.Tick += RefreshTimer_Tick;
             // 
             // Form1
             // 
@@ -1183,10 +1310,18 @@ namespace NetworkMonitor
             _cardPing.ResumeLayout(false);
             _pnlDashboardTop.ResumeLayout(false);
             _pnlDashboardTop.PerformLayout();
-            _tabProcessMonitor.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)_dgvProcesses).EndInit();
-            _pnlProcessTop.ResumeLayout(false);
-            _pnlProcessTop.PerformLayout();
+            _tabStatistics.ResumeLayout(false);
+            _splitStats.Panel1.ResumeLayout(false);
+            _splitStats.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)_splitStats).EndInit();
+            _splitStats.ResumeLayout(false);
+            _grpSummary.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)_dgvSummary).EndInit();
+            _tblCharts.ResumeLayout(false);
+            _grpBandwidthHistory.ResumeLayout(false);
+            _grpPingHistory.ResumeLayout(false);
+            _pnlStatsTop.ResumeLayout(false);
+            _pnlStatsTop.PerformLayout();
             _tabConnections.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)_dgvConnections).EndInit();
             _pnlConnTop.ResumeLayout(false);
@@ -1197,6 +1332,7 @@ namespace NetworkMonitor
             _pnlScanTop.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)_numStartPort).EndInit();
             ((System.ComponentModel.ISupportInitialize)_numEndPort).EndInit();
+            ((System.ComponentModel.ISupportInitialize)_numTimeout).EndInit();
             ResumeLayout(false);
         }
     }

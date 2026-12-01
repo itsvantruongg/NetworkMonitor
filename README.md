@@ -1,91 +1,102 @@
 # Network Monitor Tool - Ung Dung Giam Sat Mang
 
-De tai: Xay dung ung dung giam sat mang (Network Monitor Tool)
-Ngon ngu & Nen tang: C# (.NET 8.0) - Windows Forms
+De tai 7: Xay dung ung dung giam sat mang (Network Monitor Tool)
+- Mo ta: Theo doi IP, port, bang thong, toc do truyen du lieu.
+- Cong nghe: Socket, Thread, PerformanceCounter (C#).
+- Mo rong: Giao dien thong ke, bieu do.
+
+Ngon ngu & Nen tang: C# (.NET 8.0) - Windows Forms. Ung dung chay doc lap tren may local, **khong can quyen Administrator**.
+
+Phan cong nhom va checklist kiem thu: xem [docs/PHAN_CONG.md](docs/PHAN_CONG.md).
 
 ---
 
-## 1. Gioi thieu tong quan
+## 1. Doi chieu voi de tai
 
-Network Monitor Tool la ung dung desktop tren he dieu hanh Windows, cung cap kha nang theo doi va phan tich luu luong mang theo thoi gian thuc. Ung dung giup nguoi dung quan ly chi tiet card mang, bang thong truyen tai, thong ke ket noi TCP/UDP, theo doi luu luong cua tung tien trinh he thong bang Kernel ETW, va tich hop cong cu quet cong (Port Scanner) da luong.
+| Yeu cau de tai | Duoc dap ung o dau |
+|---|---|
+| Theo doi IP | Tab Tong quan (IPv4, Subnet, Gateway, DNS, IP Public), Tab Ket noi (IP cuc bo / tu xa cua tung ket noi, IPv4 + IPv6) |
+| Theo doi port | Tab Ket noi (port cua tung ket noi TCP/UDP), Tab Quet Port |
+| Bang thong, toc do truyen du lieu | Tab Tong quan (toc do Download/Upload, tong luu luong, toc do link) |
+| PerformanceCounter | `Services/BandwidthMonitor.cs` - bo dem "Network Interface / Bytes Received/sec, Bytes Sent/sec" |
+| Socket | `Services/PortScanner.cs` - moi port mo 1 `System.Net.Sockets.Socket` de ket noi |
+| Thread | `Services/PortScanner.cs` - quet bang nhieu `System.Threading.Thread` song song |
+| Giao dien thong ke, bieu do | Tab Thong ke (bang chi so + 2 bieu do lich su), bieu do 60 giay o Tab Tong quan (ScottPlot) |
 
 ---
 
-## 2. Danh sach cac tinh nang chinh
+## 2. Cac tinh nang
 
 ### Tab 1: Tong quan (Dashboard)
-- Doc va hien thi thong so Card mang duoc chon: Ten card, IPv4 Local, Subnet Mask, Default Gateway, DNS Server, Dia chi MAC va Toc do duong truyen (Link Speed).
-- Do toc do mang thoi gian thuc: Toc do Tai xuong (Download) va Toc do Tai len (Upload) bang `PerformanceCounter` (ho tro co che fallback qua `GetIPStatistics`).
-- Bieu do bang thong truc quan: Ve bieu do song cuon lien tuc 60 giay qua thu vien `ScottPlot.WinForms`.
-- Cong don dung luong su dung: Tich luy tong so dung luong da Download va Upload ke tu khi mo ung dung (tu dong chuyen doi don vi B, KB, MB, GB).
-- Do tre Internet & IP Public: Ping dinh ky den Google DNS (8.8.8.8) de danh gia do on dinh ket noi va lay dia chi IP Public tu dong.
+- Chon card mang; mac dinh chon card ma Windows dung de ra Internet (tranh chon nham card ao / VPN).
+- Hien thi IPv4, Subnet Mask, Gateway, DNS, MAC, toc do link, IP Public.
+- Do toc do Download/Upload moi giay bang `PerformanceCounter`. Neu card khong co bo dem tuong ung thi dung bo dem `GetIPStatistics()`. Dong "Nguon do" cho biet dang dung cach nao.
+- Toc do hien thi ca theo byte (KB/s, MB/s) va bit (Kbps, Mbps) de so sanh voi Task Manager va toc do link.
+- Tong luu luong tu luc chon card: lay tu bo dem byte tich luy cua he thong (khong cong don theo timer nen khong bi sai so).
+- Ping 8.8.8.8 moi giay, bieu do bang thong 60 giay.
 
-### Tab 2: Tien trinh Kernel (Process Network Monitor)
-- Su dung co che Event Tracing for Windows (Kernel ETW) thong qua thu vien `Microsoft.Diagnostics.Tracing.TraceEvent`.
-- Bat truc tiep cac su kien gui/nhan goi tin tu nhan he dieu hanh Windows (`TcpIpRecv`, `TcpIpSend`, `UdpIpRecv`, `UdpIpSend`) cho ca IPv4 va IPv6.
-- Tinh toan toc do Download/Upload (KB/s) va tong dung luong truyen tai (MB) rieng biet cua tung Process ID (PID).
-- Ho tro xuat danh sach tien trinh ra file `.csv`.
+### Tab 2: Thong ke (Statistics)
+- Bang chi so trong phien (toi da 1 gio gan nhat): Download/Upload trung binh va cao nhat, tong luu luong, so ping gui/nhan, ty le mat goi, ping thap nhat / trung binh / cao nhat, jitter.
+- Bieu do bang thong ca phien va bieu do do tre ping.
+- Xoa thong ke, xuat bang chi so ra CSV. Doi card mang o Tab Tong quan thi thong ke tu xoa.
 
-### Tab 3: Ket noi TCP/UDP (Active Connections)
-- Doc toan bo bang ket noi mang dang hoat dong tu Windows API qua P/Invoke (`GetExtendedTcpTable`, `GetExtendedUdpTable`).
-- Hien thi chi tiet: Giao thuc (TCP / UDP), Tên tien trinh (`ProcessName`), `PID`, Dia chi cuc bo (`LocalAddress:Port`), Dia chi tu xa (`RemoteAddress:Port`), va Trang thai (`ESTABLISHED`, `LISTEN`, `TIME_WAIT`...).
-- Tim kiem va loc nhanh theo ten ung dung, IP hoac giao thuc.
-- Che do tu dong lam moi (Auto-refresh) moi 3 giay.
-- Ho tro xuat danh sach ket noi ra file `.csv`.
+### Tab 3: Ket noi TCP/UDP (Connections)
+- Doc bang ket noi cua Windows qua `GetExtendedTcpTable` / `GetExtendedUdpTable` (iphlpapi.dll), ca IPv4 va IPv6 - tuong duong `netstat -ano`.
+- Hien thi giao thuc, tien trinh, PID, dia chi:port cuc bo / tu xa, trang thai TCP. UDP khong co trang thai nen hien "-".
+- Loc theo ten tien trinh, IP, port, giao thuc, trang thai. Tu lam moi moi 3 giay (giu vi tri cuon). Xuat CSV.
 
 ### Tab 4: Quet Port (Port Scanner)
-- Quet kiem tra mo/dong cac cong tren may cuc bo hoac bat ky IP/Domain nao.
-- Ap dung ky thuat da luong (`Parallel.ForEach` ket hop `TcpClient`/`Socket`) giup tang toc do quet toi da ma khong gay treo giao dien UI.
-- Tu dong nhan dien 24 dich vu pho bien (HTTP, HTTPS, SSH, FTP, MySQL, MSSQL, RDP, Redis, MongoDB...).
-- Dieu khien tien trinh: Co thanh tien trinh (`ProgressBar`), thong bao so luong port mo, nut huy quet tuc thi qua `CancellationTokenSource`.
-- Ho tro xuat ket qua quet port ra file `.csv`.
+- Quet dai port TCP tren 1 host/IP bang `Socket` va 50 `Thread`.
+- Phan loai: **Open** (co dich vu nghe), **Closed** (may dich tu choi), **Filtered** (khong phan hoi trong thoi gian cho - thuong do tuong lua).
+- Ten mien duoc phan giai 1 lan truoc khi quet nen do tre ket noi khong bi cong thoi gian DNS.
+- Cho chinh timeout, thanh tien trinh, nut dung quet, xuat CSV.
+- **Chi quet may cua minh hoac may duoc phep quet.**
 
 ---
 
-## 3. Cong nghe va Thu vien su dung
-
-- **Nen tang:** .NET 8.0 Windows Desktop (net8.0-windows).
-- **Giao dien:** Windows Forms.
-- **Do luu luong:** `System.Diagnostics.PerformanceCounter`, `System.Net.NetworkInformation`.
-- **Mang & Socket:** `System.Net.Sockets.TcpClient`, `System.Net.Sockets.Socket`.
-- **Ve do thi:** `ScottPlot.WinForms` (v5.1.59).
-- **Giam sat Kernel:** `Microsoft.Diagnostics.Tracing.TraceEvent` (v4.0.0).
-- **Windows API P/Invoke:** `iphlpapi.dll` (`GetExtendedTcpTable`, `GetExtendedUdpTable`).
-
----
-
-## 4. Cau truc thu muc ma nguon
+## 3. Cau truc ma nguon
 
 ```
 NetworkMonitor/
-├── .gitignore                   # Bo qua cac thu muc build (bin, obj, .vs)
-├── README.md                    # Tai lieu huong dan va mo ta du an
-├── app.manifest                 # Cau hinh yeu cau quyen Administrator cho Kernel ETW
-├── NetworkMonitor.csproj        # File cau hinh project .NET 8 va cac PackageReference
-├── NetworkMonitor.sln           # Solution Visual Studio
-├── Program.cs                   # Diem khoi dau cua ung dung
-├── Form1.cs                     # Giao dien va xu ly su kien chinh (4 Tabs)
-├── Form1.Designer.cs            # Khoi tao cac thanh phan co ban cua Form
-├── Form1.resx                   # Resource cua Form
-├── BandwidthMonitor.cs          # Logic do toc do mang qua PerformanceCounter va IPStats
-├── NetworkService.cs            # Doc adapter, ping, P/Invoke TCP/UDP, Port Scanner, xuat CSV
-└── ProcessNetworkMonitor.cs     # Lang nghe phien Kernel ETW tinh luu luong tung PID
+├── Program.cs                  # Diem khoi dau
+├── Form1.Designer.cs           # Toan bo giao dien 4 tab (keo tha tren Visual Studio)
+├── Form1.cs                    # Xu ly su kien cua 4 tab (chia theo #region), goi Services
+├── app.manifest                # asInvoker (khong can Admin)
+├── Models/
+│   └── NetworkModels.cs        # Cac lop du lieu dung chung
+├── Shared/
+│   ├── FormatHelper.cs         # Dinh dang B/KB/MB, bps/Mbps
+│   └── CsvExporter.cs          # Xuat DataGridView ra CSV
+├── Services/                   # Logic nghiep vu, khong phu thuoc giao dien
+│   ├── NetworkInfoService.cs   # Card mang, ping, IP public
+│   ├── BandwidthMonitor.cs     # PerformanceCounter + IPStatistics
+│   ├── StatisticsService.cs    # Luu lich su, tinh trung binh / max / mat goi / jitter
+│   ├── ConnectionTracker.cs    # P/Invoke bang TCP/UDP
+│   └── PortScanner.cs          # Socket + Thread
+└── docs/
+    └── PHAN_CONG.md            # Phan cong nhom + checklist kiem thu
 ```
 
 ---
 
-## 5. Huong dan cai dat va Chay ung dung
+## 4. Cong nghe va thu vien
 
-### Yeu cau he thong
-- He dieu hanh: Windows 10 hoac Windows 11.
-- Cai dat .NET 8.0 SDK (hoac Visual Studio 2022 ban moi nhat co .NET desktop development workload).
+- .NET 8.0 Windows Desktop (net8.0-windows), Windows Forms.
+- `System.Diagnostics.PerformanceCounter`, `System.Net.NetworkInformation`.
+- `System.Net.Sockets.Socket`, `System.Threading.Thread`.
+- `iphlpapi.dll` (`GetExtendedTcpTable`, `GetExtendedUdpTable`) qua P/Invoke.
+- `ScottPlot.WinForms` 5.1.59 de ve bieu do.
 
-### Luu y ve quyen Administrator
-Do ung dung co chuc nang doc luu luong mang tung tien trinh tu tang Kernel (Module 4), file `app.manifest` da duoc cau hinh yeu cau quyen Administrator. Khi khoi chay, Windows se hien thi hop thoai UAC xac nhan:
-- **Chay tu Visual Studio:** Mo Visual Studio bang lua chon **Run as Administrator**, sau do mo solution `NetworkMonitor.sln` va nhan **F5**.
-- **Chay truc tiep:** Vao thu muc `bin/Debug/net8.0-windows/` va chay file `NetworkMonitor.exe` (chon Yes khi Windows hoi quyen Admin).
-- **Chay bang PowerShell:**
-  ```powershell
-  Start-Process ".\bin\Debug\net8.0-windows\NetworkMonitor.exe" -Verb RunAs
-  ```
+---
 
+## 5. Cai dat va chay
+
+Yeu cau: Windows 10/11, .NET 8.0 SDK (hoac Visual Studio 2022 co workload .NET desktop development).
+
+```powershell
+dotnet run
+```
+
+Hoac mo `NetworkMonitor.sln` bang Visual Studio va nhan F5.
+
+Ghi chu: `dotnet build` se bao 6 canh bao NU1701 do ScottPlot keo theo goi OpenTK/SkiaSharp viet cho .NET Framework; ung dung van chay binh thuong.

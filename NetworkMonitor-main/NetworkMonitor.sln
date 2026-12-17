@@ -1,0 +1,31 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12430.235 oobstable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetworkMonitor.Server", "Server\NetworkMonitor.Server.csproj", "{6C8E6D9A-E7BC-4E1E-A7F4-12A1F8B52A11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetworkMonitor.Client", "Client\NetworkMonitor.Client.csproj", "{2A23CB7B-EC9D-49F8-B7DC-2DFBB4B1E041}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6C8E6D9A-E7BC-4E1E-A7F4-12A1F8B52A11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C8E6D9A-E7BC-4E1E-A7F4-12A1F8B52A11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C8E6D9A-E7BC-4E1E-A7F4-12A1F8B52A11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C8E6D9A-E7BC-4E1E-A7F4-12A1F8B52A11}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2A23CB7B-EC9D-49F8-B7DC-2DFBB4B1E041}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2A23CB7B-EC9D-49F8-B7DC-2DFBB4B1E041}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2A23CB7B-EC9D-49F8-B7DC-2DFBB4B1E041}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2A23CB7B-EC9D-49F8-B7DC-2DFBB4B1E041}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		        SolutionGuid = {98143F29-03B6-4F80-8DB9-76AEEB5DB8F2}
+		SolutionGuid = {0C3D91D3-EEA6-4CAD-A80B-BE47A1E2DD8D}
+	EndGlobalSection
+EndGlobal

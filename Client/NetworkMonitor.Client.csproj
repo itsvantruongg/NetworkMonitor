@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWindowsForms>true</UseWindowsForms>
@@ -10,13 +10,13 @@
     <RootNamespace>NetworkMonitor</RootNamespace>
   </PropertyGroup>
 
-  <!-- Client liên kết trực tiếp LoginDialog và các model/giao thức dùng chung. -->
   <ItemGroup>
-    <Compile Include="../Shared/LoginDialog.cs" Link="Common/LoginDialog.cs" />
+    <InternalsVisibleTo Include="NetworkMonitor.Checks" />
     <Compile Include="../Models/NetworkModels.cs" Link="Common/Models/NetworkModels.cs" />
     <Compile Include="../Shared/FormatHelper.cs" Link="Common/FormatHelper.cs" />
+    <Compile Include="../Shared/DeviceCertificate.cs" Link="Common/DeviceCertificate.cs" />
+    <Compile Include="../Shared/SecureChannel.cs" Link="Common/SecureChannel.cs" />
     <Compile Include="../Shared/NetworkProtocol.cs" Link="Common/NetworkProtocol.cs" />
-    <Compile Include="../Shared/ClientIdentity.cs" Link="Common/ClientIdentity.cs" />
     <Compile Include="../Services/NetworkInfoService.cs" Link="Common/NetworkInfoService.cs" />
     <Compile Include="../Services/BandwidthMonitor.cs" Link="Services/BandwidthMonitor.cs" />
     <Compile Include="../Services/ConnectionTracker.cs" Link="Services/ConnectionTracker.cs" />
@@ -25,5 +25,13 @@
   <ItemGroup>
     <PackageReference Include="ScottPlot.WinForms" Version="5.1.59" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="ClientForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="ClientForm.Designer.cs"><DependentUpon>ClientForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="ClientForm.resx"><DependentUpon>ClientForm.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="LoginDialog.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="LoginDialog.Designer.cs"><DependentUpon>LoginDialog.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="LoginDialog.resx"><DependentUpon>LoginDialog.cs</DependentUpon></EmbeddedResource>
   </ItemGroup>
 </Project>

@@ -47,9 +47,9 @@ namespace NetworkMonitor
                         using var p = Process.GetProcessById(pid);
                         name = p.ProcessName;
                     }
-                    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+                    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception or NotSupportedException)
                     {
-                        name = "Unknown"; // tien trinh vua thoat
+                        name = "Unknown"; // tien trinh vua thoat hoac khong du quyen doc
                     }
                 }
                 procNames[pid] = name;

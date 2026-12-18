@@ -1,4 +1,22 @@
 ## Build & Output directories
+*.nminvite
+/artifacts/
+/Checks/
+/TestResults/
+/Samples/
+/Tests/
+*.pfx
+*.p12
+*.pem
+*.key
+*.pdb
+*.dat
+*.csv
+allowed.json
+.env
+.env.*
+*.secrets.json
+*.pubxml.user
 [Bb]in/
 [Oo]bj/
 [Ll]og/
@@ -10,6 +28,14 @@
 *.userosscache
 *.sln.docstates
 *.suo
+
+## Designer artifacts for code-only parts of ServerForm
+/Server/ServerForm.Hotspot.resx
+/Server/ServerForm.Security.resx
+/Server/ServerForm.Monitoring.resx
+/Server/ServerForm.Statistics.resx
+/Server/ServerForm.Activity.resx
+/Server/ServerForm.Pairing.resx
 
 ## OS generated files
 Thumbs.db

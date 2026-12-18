@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <Version>1.1.2</Version>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>../app.manifest</ApplicationManifest>
+    <AssemblyName>NetworkMonitor.Server</AssemblyName>
+    <RootNamespace>NetworkMonitor</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Models/NetworkModels.cs" Link="Common/Models/NetworkModels.cs" />
+    <Compile Include="../Shared/FormatHelper.cs" Link="Common/FormatHelper.cs" />
+    <Compile Include="../Shared/DeviceCertificate.cs" Link="Common/DeviceCertificate.cs" />
+    <Compile Include="../Shared/Pairing.cs" Link="Common/Pairing.cs" />
+    <Compile Include="../Shared/AdapterSampler.cs" Link="Common/AdapterSampler.cs" />
+    <Compile Include="../Shared/BandwidthChart.cs" Link="Common/BandwidthChart.cs" />
+    <Compile Include="../Shared/MonitorTable.cs" Link="Common/MonitorTable.cs" />
+    <Compile Include="../Shared/LocalActivity.cs" Link="Common/LocalActivity.cs" />
+    <Compile Include="../Shared/SecureChannel.cs" Link="Common/SecureChannel.cs" />
+    <Compile Include="../Shared/NetworkProtocol.cs" Link="Common/NetworkProtocol.cs" />
+    <Compile Include="../Services/NetworkInfoService.cs" Link="Common/NetworkInfoService.cs" />
+    <Compile Include="../Services/PortScanner.cs" Link="Services/PortScanner.cs" />
+    <Compile Include="../Services/ConnectionTracker.cs" Link="Services/ConnectionTracker.cs" />
+    <Compile Include="../Services/StatisticsService.cs" Link="Services/StatisticsService.cs" />
+    <Compile Include="../Shared/CsvExporter.cs" Link="Services/CsvExporter.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ScottPlot.WinForms" Version="5.1.59" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="ServerForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="ServerForm.Designer.cs"><DependentUpon>ServerForm.cs</DependentUpon></Compile>
+    <Compile Update="ServerForm.Hotspot.cs;ServerForm.Security.cs;ServerForm.Monitoring.cs;ServerForm.Statistics.cs;ServerForm.Pairing.cs;ServerForm.Activity.cs">
+      <DependentUpon>ServerForm.cs</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <!-- Các tab dùng chung ServerForm.resx. Bỏ qua tài nguyên do Designer tạo khi mở nhầm file xử lý. -->
+    <EmbeddedResource Remove="ServerForm.Hotspot.resx;ServerForm.Security.resx;ServerForm.Monitoring.resx;ServerForm.Statistics.resx;ServerForm.Pairing.resx;ServerForm.Activity.resx" />
+    <EmbeddedResource Update="ServerForm.resx"><DependentUpon>ServerForm.cs</DependentUpon></EmbeddedResource>
+  </ItemGroup>
+</Project>

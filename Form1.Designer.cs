@@ -745,9 +745,9 @@ namespace NetworkMonitor
             _tabStatistics.BackColor = Color.White;
             _tabStatistics.Controls.Add(_splitStats);
             _tabStatistics.Controls.Add(_pnlStatsTop);
-            _tabStatistics.Location = new Point(4, 36);
+            _tabStatistics.Location = new Point(4, 35);
             _tabStatistics.Name = "_tabStatistics";
-            _tabStatistics.Size = new Size(1192, 697);
+            _tabStatistics.Size = new Size(1192, 698);
             _tabStatistics.TabIndex = 1;
             _tabStatistics.Text = "Thong ke (Statistics)";
             // 
@@ -764,7 +764,7 @@ namespace NetworkMonitor
             // _splitStats.Panel2
             // 
             _splitStats.Panel2.Controls.Add(_tblCharts);
-            _splitStats.Size = new Size(1192, 649);
+            _splitStats.Size = new Size(1192, 650);
             _splitStats.SplitterDistance = 386;
             _splitStats.TabIndex = 1;
             // 
@@ -775,7 +775,7 @@ namespace NetworkMonitor
             _grpSummary.Location = new Point(0, 0);
             _grpSummary.Name = "_grpSummary";
             _grpSummary.Padding = new Padding(10);
-            _grpSummary.Size = new Size(386, 649);
+            _grpSummary.Size = new Size(386, 650);
             _grpSummary.TabIndex = 0;
             _grpSummary.TabStop = false;
             _grpSummary.Text = "Bang chi so";
@@ -796,7 +796,7 @@ namespace NetworkMonitor
             _dgvSummary.RowHeadersVisible = false;
             _dgvSummary.RowHeadersWidth = 51;
             _dgvSummary.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            _dgvSummary.Size = new Size(366, 607);
+            _dgvSummary.Size = new Size(366, 608);
             _dgvSummary.TabIndex = 0;
             // 
             // _colStatName
@@ -827,7 +827,7 @@ namespace NetworkMonitor
             _tblCharts.RowCount = 2;
             _tblCharts.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             _tblCharts.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            _tblCharts.Size = new Size(802, 649);
+            _tblCharts.Size = new Size(802, 650);
             _tblCharts.TabIndex = 0;
             // 
             // _grpBandwidthHistory
@@ -837,7 +837,7 @@ namespace NetworkMonitor
             _grpBandwidthHistory.Location = new Point(3, 3);
             _grpBandwidthHistory.Name = "_grpBandwidthHistory";
             _grpBandwidthHistory.Padding = new Padding(10);
-            _grpBandwidthHistory.Size = new Size(796, 318);
+            _grpBandwidthHistory.Size = new Size(796, 319);
             _grpBandwidthHistory.TabIndex = 0;
             _grpBandwidthHistory.TabStop = false;
             _grpBandwidthHistory.Text = "Bang thong ca phien (KB/s)";
@@ -847,14 +847,14 @@ namespace NetworkMonitor
             _plotBandwidth.Dock = DockStyle.Fill;
             _plotBandwidth.Location = new Point(10, 32);
             _plotBandwidth.Name = "_plotBandwidth";
-            _plotBandwidth.Size = new Size(776, 276);
+            _plotBandwidth.Size = new Size(776, 277);
             _plotBandwidth.TabIndex = 0;
             // 
             // _grpPingHistory
             // 
             _grpPingHistory.Controls.Add(_plotPing);
             _grpPingHistory.Dock = DockStyle.Fill;
-            _grpPingHistory.Location = new Point(3, 327);
+            _grpPingHistory.Location = new Point(3, 328);
             _grpPingHistory.Name = "_grpPingHistory";
             _grpPingHistory.Padding = new Padding(10);
             _grpPingHistory.Size = new Size(796, 319);
@@ -1068,9 +1068,9 @@ namespace NetworkMonitor
             _tabPortScanner.BackColor = Color.White;
             _tabPortScanner.Controls.Add(_dgvPortResults);
             _tabPortScanner.Controls.Add(_pnlScanTop);
-            _tabPortScanner.Location = new Point(4, 36);
+            _tabPortScanner.Location = new Point(4, 35);
             _tabPortScanner.Name = "_tabPortScanner";
-            _tabPortScanner.Size = new Size(1192, 697);
+            _tabPortScanner.Size = new Size(1192, 698);
             _tabPortScanner.TabIndex = 3;
             _tabPortScanner.Text = "Quet Port (Port Scanner)";
             // 
@@ -1090,7 +1090,7 @@ namespace NetworkMonitor
             _dgvPortResults.RowHeadersVisible = false;
             _dgvPortResults.RowHeadersWidth = 51;
             _dgvPortResults.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            _dgvPortResults.Size = new Size(1192, 612);
+            _dgvPortResults.Size = new Size(1192, 613);
             _dgvPortResults.TabIndex = 0;
             // 
             // _colScanPort

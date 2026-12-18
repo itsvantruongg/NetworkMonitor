@@ -72,9 +72,13 @@ public sealed class ClientConnectionService
                         statusChanged($"Đã kết nối Server {address}.");
                         reportingChanged(true);
                         using var connectionCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        using var writeLock = new SemaphoreSlim(1, 1);
                         int disconnectedByServer = 0;
                         Task receiveTask = ReceiveCommandsAsync(
                             reader,
+                            writer,
+                            writeLock,
+                            _clientId,
                             message =>
                             {
                                 Interlocked.Exchange(ref disconnectedByServer, 1);
@@ -94,7 +98,7 @@ public sealed class ClientConnectionService
                                     ClientId = _clientId,
                                     Telemetry = telemetryProvider()
                                 };
-                                await writer.WriteLineAsync(NetworkProtocol.Serialize(packet));
+                                await WritePacketAsync(writer, writeLock, packet, connectionCts.Token);
                                 await Task.Delay(1000, connectionCts.Token);
                             }
                         }
@@ -145,8 +149,28 @@ public sealed class ClientConnectionService
         }
     }
 
+    private static async Task WritePacketAsync(
+        StreamWriter writer,
+        SemaphoreSlim writeLock,
+        NetworkPacket packet,
+        CancellationToken cancellationToken)
+    {
+        await writeLock.WaitAsync(cancellationToken);
+        try
+        {
+            await writer.WriteLineAsync(NetworkProtocol.Serialize(packet));
+        }
+        finally
+        {
+            writeLock.Release();
+        }
+    }
+
     private static async Task ReceiveCommandsAsync(
         StreamReader reader,
+        StreamWriter writer,
+        SemaphoreSlim writeLock,
+        string clientId,
         Action<string> serverDisconnected,
         CancellationToken cancellationToken)
     {
@@ -159,9 +183,25 @@ public sealed class ClientConnectionService
                 NetworkPacket? packet = NetworkProtocol.Deserialize(line);
                 if (packet?.Type == "Disconnect")
                 {
-                    serverDisconnected(string.IsNullOrWhiteSpace(packet.Message)
+                    string message = string.IsNullOrWhiteSpace(packet.Message)
                         ? "Phiên Client đã bị ngắt bởi quản trị viên Server."
-                        : packet.Message);
+                        : packet.Message;
+
+                    // Xác nhận lệnh ngắt với Server trước khi Client đóng socket.
+                    // Ghi có khóa đồng bộ để không đè lên gói Telemetry đang gửi.
+                    try
+                    {
+                        await WritePacketAsync(writer, writeLock, new NetworkPacket
+                        {
+                            Type = "DisconnectAck",
+                            ClientId = clientId
+                        }, CancellationToken.None);
+                    }
+                    catch (IOException) { }
+                    catch (ObjectDisposedException) { }
+                    catch (SocketException) { }
+
+                    serverDisconnected(message);
                     break;
                 }
             }
@@ -169,5 +209,6 @@ public sealed class ClientConnectionService
         catch (OperationCanceledException) { }
         catch (IOException) { }
         catch (ObjectDisposedException) { }
+        catch (SocketException) { }
     }
 }

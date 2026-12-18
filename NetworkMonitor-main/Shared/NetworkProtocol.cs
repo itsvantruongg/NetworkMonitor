@@ -7,7 +7,7 @@ namespace NetworkMonitor;
 /// <summary>DTO dùng chung cho giao thức TCP giữa Client và Server.</summary>
 public sealed class NetworkPacket
 {
-    public string Type { get; set; } = string.Empty; // Hello, Welcome, Telemetry, Disconnect, Rejected
+    public string Type { get; set; } = string.Empty; // Hello, Welcome, Telemetry, Disconnect, DisconnectAck, Rejected
     public string ClientId { get; set; } = string.Empty;
     public string MachineName { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
@@ -31,6 +31,9 @@ public sealed class ClientTelemetry
     public long PingMs { get; set; } = -1;
     public DateTime PingTimestamp { get; set; } = DateTime.MinValue;
     public List<NetworkConnectionItem> Connections { get; set; } = new();
+    // Cổng TCP LISTEN được đọc trực tiếp trên máy Client.
+    // Null: chưa có dữ liệu; danh sách rỗng: đã đọc và không có cổng LISTEN.
+    public List<int>? TcpListeningPorts { get; set; }
 }
 
 public sealed record DiscoveredServer(IPEndPoint Endpoint, string ServerInstanceId);

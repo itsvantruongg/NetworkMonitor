@@ -16,7 +16,7 @@ public sealed class LoginDialog : Form
 
     public LoginDialog(string? defaultName = null, string? defaultServer = null)
     {
-        Text = "Đăng nhập - Hệ thống Giám sát Mạng";
+        Text = "Kết nối - Hệ thống Giám sát Mạng";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -76,7 +76,7 @@ public sealed class LoginDialog : Form
 
         var login = new Button
         {
-            Text = "Đăng nhập",
+            Text = "Kết nối",
             Location = new Point(145, 180),
             Size = new Size(105, 32),
             BackColor = Color.FromArgb(0, 120, 215),

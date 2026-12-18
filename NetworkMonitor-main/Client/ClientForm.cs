@@ -39,6 +39,7 @@ public sealed class ClientForm : Form
     private int _adapterRefreshCountdown;
     private ClientTelemetry _latestTelemetry = new();
     private List<NetworkConnectionItem> _connections = new();
+    private bool _connectionsInitialized;
     private long _pingMs = -1;
     private DateTime _pingTimestamp = DateTime.MinValue;
     private int _pingCountdown;
@@ -94,48 +95,38 @@ public sealed class ClientForm : Form
             Margin = new Padding(0)
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+        // Bỏ tiêu đề lớn của Client; hàng đầu chỉ giữ trạng thái kết nối và nút Thoát.
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 150));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         Controls.Add(root);
 
-        // Header dùng layout 2 cột, nút đăng nhập lại tự co giãn theo chiều rộng.
+        // Không hiển thị tiêu đề trong nội dung Client; giữ trạng thái kết nối
+        // ở bên trái và nút Thoát ở bên phải trên cùng một hàng.
         var header = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 2,
-            RowCount = 2,
+            RowCount = 1,
             Margin = new Padding(0),
             Padding = new Padding(0)
         };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 78));
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22));
-        header.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
-        header.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+        header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var title = new Label
-        {
-            Text = "NETWORK MONITOR  /  CLIENT",
-            Font = new Font("Segoe UI", 15, FontStyle.Bold),
-            ForeColor = Color.FromArgb(30, 41, 59),
-            Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleLeft,
-            AutoEllipsis = true,
-            Margin = new Padding(0)
-        };
         _lblStatus.Text = "Đang khởi tạo...";
         _lblStatus.Dock = DockStyle.Fill;
         _lblStatus.AutoEllipsis = true;
         _lblStatus.ForeColor = Color.DarkOrange;
         _lblStatus.TextAlign = ContentAlignment.MiddleLeft;
         _lblStatus.Margin = new Padding(2, 0, 0, 0);
-        header.Controls.Add(title, 0, 0);
-        header.Controls.Add(_lblStatus, 0, 1);
+        header.Controls.Add(_lblStatus, 0, 0);
 
-        _btnLogout.Text = "Đăng xuất";
-        _btnLogout.AccessibleName = "Đăng xuất";
-        _btnLogout.AccessibleDescription = "Đóng phiên giám sát và quay về màn hình đăng nhập Client.";
+        _btnLogout.Text = "Thoát";
+        _btnLogout.AccessibleName = "Thoát";
+        _btnLogout.AccessibleDescription = "Đóng ứng dụng Client.";
         _btnLogout.Dock = DockStyle.Fill;
         _btnLogout.MinimumSize = new Size(90, 30);
         _btnLogout.Margin = new Padding(8, 5, 0, 5);
@@ -147,10 +138,9 @@ public sealed class ClientForm : Form
         _btnLogout.AutoEllipsis = true;
         _btnLogout.SizeChanged += (_, _) => FitClientButtonText(_btnLogout);
         _btnLogout.TextChanged += (_, _) => FitClientButtonText(_btnLogout);
-        _btnLogout.Click += (_, _) => Logout();
+        _btnLogout.Click += (_, _) => ExitClient();
         FitClientButtonText(_btnLogout);
         header.Controls.Add(_btnLogout, 1, 0);
-        header.SetRowSpan(_btnLogout, 2);
         root.Controls.Add(header, 0, 0);
 
         var cards = new TableLayoutPanel
@@ -594,6 +584,7 @@ public sealed class ClientForm : Form
             _pingCountdown = 0;
             _connectionCountdown = 0;
             _connections.Clear();
+            _connectionsInitialized = false;
             ConfigureChart();
         }
     }
@@ -674,8 +665,16 @@ public sealed class ClientForm : Form
             if (_connectionCountdown <= 0)
             {
                 _connectionCountdown = 4;
-                try { _connections = await Task.Run(ConnectionTracker.GetAllConnections); }
-                catch { _connections = new List<NetworkConnectionItem>(); }
+                try
+                {
+                    _connections = await Task.Run(ConnectionTracker.GetAllConnections);
+                    _connectionsInitialized = true;
+                }
+                catch
+                {
+                    _connections = new List<NetworkConnectionItem>();
+                    _connectionsInitialized = false;
+                }
             }
             else _connectionCountdown--;
 
@@ -695,7 +694,19 @@ public sealed class ClientForm : Form
                 PingMs = _pingMs,
                 PingTimestamp = _pingTimestamp,
                 // Chỉ gửi metadata kết nối; giới hạn số dòng để tránh gói TCP quá lớn.
-                Connections = _connections.Take(300).ToList()
+                Connections = _connections.Take(300).ToList(),
+                // Gửi riêng danh sách cổng TCP LISTEN, không phụ thuộc giới hạn
+                // 300 dòng Connections, để Server xem được cổng thật của máy này.
+                TcpListeningPorts = _connectionsInitialized
+                    ? _connections
+                        .Where(c => c.Protocol.StartsWith("TCP", StringComparison.OrdinalIgnoreCase)
+                                    && string.Equals(c.State, "LISTEN", StringComparison.OrdinalIgnoreCase)
+                                    && c.LocalPort > 0)
+                        .Select(c => c.LocalPort)
+                        .Distinct()
+                        .OrderBy(port => port)
+                        .ToList()
+                    : null
             };
             lock (_telemetryLock) _latestTelemetry = telemetry;
             _lblLastUpdated.Text = DateTime.Now.ToString("HH:mm:ss");
@@ -722,15 +733,17 @@ public sealed class ClientForm : Form
                 TotalUploadedBytes = _latestTelemetry.TotalUploadedBytes,
                 PingMs = _latestTelemetry.PingMs,
                 PingTimestamp = _latestTelemetry.PingTimestamp,
-                Connections = _latestTelemetry.Connections.ToList()
+                Connections = _latestTelemetry.Connections.ToList(),
+                TcpListeningPorts = _latestTelemetry.TcpListeningPorts?.ToList()
             };
         }
     }
 
-    private void Logout()
+    private void ExitClient()
     {
-        // Đóng phiên giám sát hiện tại và quay về màn hình đăng nhập Client.
-        ShouldReturnToLogin = true;
+        // Nút Thoát đóng hẳn ứng dụng Client. Server ngắt phiên chỉ dừng gửi
+        // telemetry, không đóng màn hình giám sát cục bộ.
+        ShouldReturnToLogin = false;
         _connectionCts.Cancel();
         Close();
     }
@@ -743,14 +756,15 @@ public sealed class ClientForm : Form
             BeginInvoke(new Action(() =>
             {
                 if (IsDisposed) return;
-                MessageBox.Show(
-                    this,
-                    $"{message}\n\nBạn có thể đăng nhập lại để kết nối lại với Server.",
-                    "Server đã ngắt kết nối",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-                ShouldReturnToLogin = true;
-                Close();
+                // Chỉ ngắt kênh gửi dữ liệu tới Server; không đóng Client.
+                // Timer và BandwidthMonitor vẫn chạy độc lập để tiếp tục đo
+                // băng thông cục bộ sau khi Server ngắt theo dõi.
+                string reason = string.IsNullOrWhiteSpace(message)
+                    ? "Server đã ngắt phiên theo dõi."
+                    : message;
+                _lblStatus.Text = $"Đã ngắt kết nối Server. {reason} Băng thông vẫn đang được đo cục bộ.";
+                _lblStatus.ForeColor = Color.DarkOrange;
+                _lblLastUpdated.Text = DateTime.Now.ToString("HH:mm:ss");
             }));
         }
         catch (InvalidOperationException) { }

@@ -37,16 +37,23 @@ public sealed class NetworkServer : IAsyncDisposable
 
         try
         {
+            // Gửi lệnh ngắt và chờ Client xác nhận đã nhận lệnh trước khi đóng TCP.
+            // Cách này tránh đóng socket quá sớm khiến Client chưa kịp xử lý lệnh.
             await session.SendAsync(new NetworkPacket
             {
                 Type = "Disconnect",
                 Message = reason,
                 ClientId = clientId
             });
+            await session.WaitForDisconnectAckAsync(TimeSpan.FromSeconds(3));
         }
-        catch { /* Phiên có thể đã mất kết nối. */ }
+        catch (IOException) { /* Client có thể đã tự mất kết nối. */ }
+        catch (SocketException) { /* Socket có thể đã đóng ở phía Client. */ }
+        catch (ObjectDisposedException) { /* Phiên đã được dọn bởi luồng nhận. */ }
 
-        _sessions.TryRemove(clientId, out _);
+        if (_sessions.TryGetValue(clientId, out var current) && ReferenceEquals(current, session))
+            _sessions.TryRemove(clientId, out _);
+
         session.Close();
     }
 
@@ -109,6 +116,11 @@ public sealed class NetworkServer : IAsyncDisposable
                     NetworkPacket? packet = NetworkProtocol.Deserialize(line);
                     if (packet?.Type == "Telemetry" && packet.Telemetry != null)
                         session.UpdateTelemetry(packet.Telemetry);
+                    else if (packet?.Type == "DisconnectAck")
+                    {
+                        session.ConfirmDisconnectAcknowledged();
+                        break;
+                    }
                     else if (packet?.Type == "Goodbye")
                         break;
                 }
@@ -124,6 +136,7 @@ public sealed class NetworkServer : IAsyncDisposable
             if (clientId != null && session != null &&
                 _sessions.TryGetValue(clientId, out var current) && ReferenceEquals(current, session))
                 _sessions.TryRemove(clientId, out _);
+            session?.Close();
         }
     }
 
@@ -154,9 +167,12 @@ public sealed class NetworkServer : IAsyncDisposable
         private readonly object _sync = new();
         private readonly StreamWriter _writer;
         private readonly SemaphoreSlim _writeLock = new(1, 1);
+        private readonly TaskCompletionSource<bool> _disconnectAcknowledged =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
         private ClientTelemetry? _telemetry;
         private DateTime _lastSeen = DateTime.Now;
         private readonly TcpClient _tcp;
+        private int _closed;
 
         public string ClientId { get; }
         public string MachineName { get; }
@@ -207,10 +223,30 @@ public sealed class NetworkServer : IAsyncDisposable
             finally { _writeLock.Release(); }
         }
 
+        public void ConfirmDisconnectAcknowledged() => _disconnectAcknowledged.TrySetResult(true);
+
+        public async Task<bool> WaitForDisconnectAckAsync(TimeSpan timeout)
+        {
+            try
+            {
+                return await _disconnectAcknowledged.Task.WaitAsync(timeout);
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+        }
+
         public void Close()
         {
+            if (Interlocked.Exchange(ref _closed, 1) != 0)
+                return;
+
+            // Đánh thức thao tác chờ nếu Client tự mất kết nối trước khi xác nhận.
+            _disconnectAcknowledged.TrySetResult(false);
             try { _tcp.Close(); } catch { }
-            _writeLock.Dispose();
+            // Không Dispose semaphore ở đây: luồng nhận và luồng gửi có thể vừa
+            // đồng thời kết thúc khi Client gửi DisconnectAck.
         }
     }
 }

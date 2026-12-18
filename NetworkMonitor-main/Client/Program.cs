@@ -1,6 +1,6 @@
 namespace NetworkMonitor;
 
-/// <summary>Điểm khởi chạy độc lập của Client; sau khi Server ngắt phiên, quay lại màn đăng nhập.</summary>
+/// <summary>Điểm khởi chạy độc lập của Client; ứng dụng vẫn giám sát cục bộ khi mất Server.</summary>
 internal static class Program
 {
     [STAThread]

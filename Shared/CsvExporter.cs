@@ -47,6 +47,6 @@ namespace NetworkMonitor
             }
         }
 
-        private static string Quote(string value) => $"\"{value.Replace("\"", "\"\"")}\"";
+        private static string Quote(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
     }
 }

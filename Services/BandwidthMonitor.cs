@@ -41,10 +41,20 @@ namespace NetworkMonitor
                 return false;
             }
 
-            var stats = _nic.GetIPStatistics();
-            _baseRx = _lastRx = stats.BytesReceived;
-            _baseTx = _lastTx = stats.BytesSent;
-            _lastTime = DateTime.UtcNow;
+            try
+            {
+                var stats = _nic.GetIPStatistics();
+                _baseRx = _lastRx = stats.BytesReceived;
+                _baseTx = _lastTx = stats.BytesSent;
+                _lastTime = DateTime.UtcNow;
+            }
+            catch (NetworkInformationException ex)
+            {
+                LastError = ex.Message;
+                Source = "Card mạng tạm thời không khả dụng";
+                _nic = null;
+                return false;
+            }
 
             string instance = ToCounterInstanceName(_nic.Description);
             try

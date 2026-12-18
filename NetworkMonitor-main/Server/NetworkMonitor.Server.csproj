@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>../app.manifest</ApplicationManifest>
+    <AssemblyName>NetworkMonitor.Server</AssemblyName>
+    <RootNamespace>NetworkMonitor</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Server dùng chung model/giao thức, còn thống kê và quét port chỉ nằm ở phía Server. -->
+  <ItemGroup>
+    <Compile Include="../Models/NetworkModels.cs" Link="Common/Models/NetworkModels.cs" />
+    <Compile Include="../Shared/FormatHelper.cs" Link="Common/FormatHelper.cs" />
+    <Compile Include="../Shared/NetworkProtocol.cs" Link="Common/NetworkProtocol.cs" />
+    <Compile Include="../Services/NetworkInfoService.cs" Link="Common/NetworkInfoService.cs" />
+    <Compile Include="../Services/PortScanner.cs" Link="Services/PortScanner.cs" />
+    <Compile Include="../Services/StatisticsService.cs" Link="Services/StatisticsService.cs" />
+    <Compile Include="../Shared/CsvExporter.cs" Link="Services/CsvExporter.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ScottPlot.WinForms" Version="5.1.59" />
+  </ItemGroup>
+</Project>

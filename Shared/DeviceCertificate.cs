@@ -51,7 +51,7 @@ internal static class DeviceCertificate
         return request.CreateSelfSigned(now.AddMinutes(-5), now.AddYears(1));
     }
 
-    // Pin của chính chứng chỉ đã được xác nhận ngoài băng thay cho CA/DNS công cộng.
+    // Kiểm tra vai trò và thời hạn. Luồng kết nối xử lý việc đối chiếu chứng chỉ đã lưu.
     public static bool ValidFor(X509Certificate2 cert, bool server, DateTime now) =>
         now >= cert.NotBefore && now < cert.NotAfter &&
         cert.Extensions.OfType<X509EnhancedKeyUsageExtension>().Any(ext =>

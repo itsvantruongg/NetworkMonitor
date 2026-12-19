@@ -15,7 +15,8 @@ public partial class LoginDialog : Form
     public LoginDialog()
     {
         InitializeComponent();
-        Shown += (_, _) => ToggleDetails(false);
+        Load += (_, _) => ToggleDetails(_advanced.Checked);
+        _manual.CheckedChanged += (_, _) => UpdateGuide();
         _advanced.CheckedChanged += (_, _) => ToggleDetails(_advanced.Checked);
         _login.Click += async (_, _) => await SubmitAsync();
         _openInvite.Click += (_, _) =>
@@ -33,6 +34,7 @@ public partial class LoginDialog : Form
         };
         _pairAgain.Click += (_, _) =>
         {
+            _manual.Checked = true;
             _serverPin.Clear();
             _guide.Text = "Mở ghép nối trên Server rồi đối chiếu mã mới. Mã đã lưu sẽ chỉ đổi nếu cả hai cùng duyệt.";
             _notice.Text = "Bật ghép nối tại Server, sau đó bấm Kết nối. Mã cũ chỉ đổi khi ghép thành công.";
@@ -46,18 +48,18 @@ public partial class LoginDialog : Form
         _identity = identity;
         try
         {
-            _known = known ?? new KnownServers(Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData), "NetworkMonitor", "Client"));
+            _known = known ?? KnownServers.OpenDefault();
         }
         catch (Exception) { _notice.Text = "Không đọc được máy chủ đã lưu. Hãy xác minh lại mã."; }
         _txtName.Text = Environment.MachineName;
         _txtServer.Text = previous?.ServerAddress ?? _known?.Last?.Host ?? "";
         _port.Value = previous?.Port ?? _known?.Last?.Port ?? NetworkProtocol.TcpPort;
-        _serverPin.Text = previous?.ServerPin ?? _known?.Last?.Pin ?? "";
+        _serverPin.Text = _known?.Find(_txtServer.Text.Trim(), (int)_port.Value)?.Pin ?? previous?.ServerPin ?? "";
         void ShowKnown(object? sender, EventArgs e)
         {
             _serverPin.Text = _known?.Find(_txtServer.Text.Trim(), (int)_port.Value)?.Pin ?? "";
-            _notice.Text = _serverPin.TextLength > 0 ? "Đang dùng chứng chỉ Server đã lưu." : "";
+            _manual.Checked = false;
+            _notice.Text = "";
             UpdateGuide();
         }
         _txtServer.TextChanged += ShowKnown;
@@ -68,7 +70,7 @@ public partial class LoginDialog : Form
         ActiveControl = _txtServer;
     }
 
-    private int _detailHeight;
+    private bool _detailsVisible = true;
 
     internal void LoadInvite(PairingInvite invite)
     {
@@ -87,10 +89,11 @@ public partial class LoginDialog : Form
         _port.Value = invite.Port;
         _serverPin.Text = invite.Pin;
         _invite = invite;
-        _advanced.Checked = false;
+        _advanced.Checked = true;
+        _manual.Checked = false;
         _openInvite.Text = "Bỏ lời mời";
         _txtServer.ReadOnly = true;
-        _authentication.Enabled = false;
+        _advanced.Enabled = _manual.Enabled = _port.Enabled = _serverPin.Enabled = false;
         _notice.Text = "Chỉ kết nối nếu bạn tin tưởng người gửi và đúng địa chỉ máy chủ.";
         UpdateGuide();
     }
@@ -100,7 +103,7 @@ public partial class LoginDialog : Form
         _invite = null;
         _openInvite.Text = "Mở lời mời…";
         _txtServer.ReadOnly = false;
-        _authentication.Enabled = true;
+        _advanced.Enabled = _manual.Enabled = _port.Enabled = _serverPin.Enabled = true;
         _serverPin.Text = _known?.Find(_txtServer.Text.Trim(), (int)_port.Value)?.Pin ?? "";
         _notice.Text = "";
         UpdateGuide();
@@ -108,27 +111,32 @@ public partial class LoginDialog : Form
 
     private void ToggleDetails(bool show)
     {
-        if (_detailHeight == 0) _detailHeight = _authentication.Height - _copy.Top;
-        _portLabel.Visible = _port.Visible = show;
-        _myPin.Visible = _myPinLabel.Visible = _copy.Visible = _serverPin.Visible = _pinLabel.Visible = show;
-        int height = ClientSize.Height;
-        int target = _copy.Top + (show ? _detailHeight : 0);
-        ClientSize = new Size(ClientSize.Width, height + target - _authentication.Height);
+        if (_detailsVisible == show) return;
+        _detailsVisible = show;
+        if (!show)
+        {
+            _manual.Checked = false;
+            _serverPin.Text = _known?.Find(_txtServer.Text.Trim(), (int)_port.Value)?.Pin ?? "";
+            _notice.Text = "";
+        }
+        _authentication.Visible = show;
+        ClientSize = new Size(ClientSize.Width, ClientSize.Height + (show ? 1 : -1) * _authentication.Height);
+        UpdateGuide();
     }
 
     private void UpdateGuide()
     {
-        // Lần đầu tên gợi ý có thể được lưu làm bí danh. Không ghi đè bí danh khi kết nối lại.
         bool paired = _serverPin.TextLength > 0 && _invite == null;
-        _nameLabel.Text = paired ? "Tên máy" : "Tên gợi ý";
-        _txtName.ReadOnly = paired;
-        if (paired) _txtName.Text = Environment.MachineName;
         _pairAgain.Visible = paired;
-        string port = _port.Value == NetworkProtocol.TcpPort ? "" : $"Cổng {_port.Value} • ";
+        _manual.Enabled = !paired && _invite == null;
         _guide.Text = _invite != null ? $"Lời mời dùng một lần • {_invite.Host}:{_invite.Port} • Bấm Kết nối để chia sẻ." :
-            port + (_serverPin.TextLength == 0
-                ? "Mở lời mời hoặc nhập IP rồi bấm Kết nối để so mã với Server."
-                : "Bấm Kết nối để xác thực tự động. Ghép lại nếu quyền đã bị thu hồi.");
+            _manual.Checked ? "Mở ghép nối trên Server, bấm Kết nối rồi đối chiếu mã ở hai máy." :
+            paired ? "Đã có mã Server. Chọn Ghép lại nếu cần đối chiếu chứng chỉ mới." :
+            "Mặc định kết nối tự động. Chọn So mã hai máy nếu Server yêu cầu ghép thủ công.";
+        if (!_detailsVisible)
+            _notice.Text = _known == null ? "Không đọc được máy chủ đã lưu. Chọn Nâng cao để xác minh." :
+                _port.Value != NetworkProtocol.TcpPort ? $"Đang dùng cổng {_port.Value}. Chọn Nâng cao để đổi." :
+                paired ? "Sẽ kiểm tra chứng chỉ Server đã lưu." : "Lần đầu kết nối, hãy kiểm tra đúng IP của Server tin cậy.";
     }
 
     private void CopyPin()
@@ -157,15 +165,18 @@ public partial class LoginDialog : Form
             return;
         }
         if (_pairing != null || _identity == null) return;
-        string name = _txtName.Text.Trim();
+        string name = Environment.MachineName;
         string server = _txtServer.Text.Trim();
         string pin = _serverPin.Text.Trim().ToUpperInvariant();
-        if (name.Length == 0) name = Environment.MachineName;
-        if (!SecureChannel.TextOk(name, 48))
+        bool manual = _advanced.Checked && _manual.Checked && pin.Length == 0;
+        if (!manual && _invite == null && pin.Length == 0)
         {
-            _notice.Text = "Nhập tên gợi ý từ 1 đến 48 ký tự.";
-            _txtName.Focus();
-            return;
+            if (_known == null)
+            {
+                _notice.Text = "Không đọc được máy chủ đã lưu. Chọn Nâng cao để xác minh.";
+                return;
+            }
+            pin = _known.Find(server, (int)_port.Value)?.Pin ?? "";
         }
         if (Uri.CheckHostName(server) is not (UriHostNameType.Dns or UriHostNameType.IPv4))
         {
@@ -173,9 +184,9 @@ public partial class LoginDialog : Form
             _txtServer.Focus();
             return;
         }
-        if (pin.Length == 0 || _invite != null)
+        if (manual || _invite != null)
         {
-            _openInvite.Enabled = _login.Enabled = _authentication.Enabled = _txtName.Enabled = _txtServer.Enabled = false;
+            _advanced.Enabled = _openInvite.Enabled = _login.Enabled = _authentication.Enabled = _txtName.Enabled = _txtServer.Enabled = false;
             _notice.Text = _invite != null ? "Đang xác minh lời mời…" : "Đang gửi yêu cầu ghép nối…";
             using var pending = new CancellationTokenSource();
             _pairing = pending;
@@ -192,7 +203,7 @@ public partial class LoginDialog : Form
             {
                 if (!_leaving) _notice.Text = _invite != null
                     ? "Không thể xác minh. Kiểm tra mạng hoặc xin lời mời mới nếu đã dùng hay hết 2 phút."
-                    : "Không ghép được. Kiểm tra IP, cổng và Mở ghép nối ở tab Bảo mật của Server.";
+                    : "Không ghép được. Kiểm tra IP, cổng và Mở ghép nối ở tab Quản lý truy cập của Server.";
                 return;
             }
             finally
@@ -204,15 +215,21 @@ public partial class LoginDialog : Form
                     AcceptButton = _login;
                     _login.Text = "Kết nối";
                     _openInvite.Enabled = _login.Enabled = _txtName.Enabled = _txtServer.Enabled = true;
-                    _authentication.Enabled = _invite == null;
+                    _authentication.Enabled = true;
+                    _advanced.Enabled = _invite == null;
                 }
             }
         }
-        if (!DeviceCertificate.IsPin(pin))
+        if (pin.Length != 0 && !DeviceCertificate.IsPin(pin))
         {
             _notice.Text = "Nhập đủ 64 ký tự mã SHA-256 do quản trị viên cung cấp.";
             _serverPin.Focus();
             return;
+        }
+        if (_known?.Find(server, (int)_port.Value) is { } saved && saved.Pin == pin && _known.Last != saved)
+        {
+            try { _known.Remember(server, (int)_port.Value, pin); }
+            catch (Exception) { _notice.Text = "Không lưu được địa chỉ Server."; return; }
         }
         Result = new(name, server, (int)_port.Value, pin);
         DialogResult = DialogResult.OK;

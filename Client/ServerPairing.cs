@@ -36,7 +36,7 @@ internal static class ServerPairing
         using var tcp = new TcpClient();
         await tcp.ConnectAsync(server, port, deadline.Token);
         using var tls = new SslStream(tcp.GetStream());
-        await tls.AuthenticateAsClientAsync(SecureChannel.ForPairing(identity), deadline.Token);
+        await tls.AuthenticateAsClientAsync(SecureChannel.ForFirstContact(identity), deadline.Token);
         if (!tls.IsMutuallyAuthenticated || tls.RemoteCertificate == null) throw new AuthenticationException();
         string host = DeviceCertificate.Pin(tls.RemoteCertificate), peer = DeviceCertificate.Pin(identity);
         string nonce = Pairing.Nonce();
@@ -72,6 +72,9 @@ internal sealed class KnownServers
     private readonly string _file;
     internal sealed record Entry(string Host, int Port, string Pin);
     private readonly List<Entry> _entries;
+    public static KnownServers OpenDefault() => new(Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData), "NetworkMonitor", "Client"));
+
     public KnownServers(string folder)
     {
         _file = Path.Combine(folder, "servers.dat");

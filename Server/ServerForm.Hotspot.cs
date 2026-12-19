@@ -190,7 +190,8 @@ public partial class ServerForm
             if (!Matches(search, client.MachineName, client.ReportedName, client.IpAddress, sample?.LocalIp,
                 sample?.MacAddress, sample?.AdapterName, kind, peer?.Name, peer?.Addresses, peer?.Mac, joined ? "Wi-Fi" : null)) continue;
             if (sample?.Timestamp == default(DateTime)) sample = null;
-            devices.Add(new(client.SessionId, client.DisplayName, client.IpAddress, kind, "Đã xác thực",
+            devices.Add(new(client.SessionId, client.DisplayName, client.IpAddress, kind,
+                _trust?.Get(client.ClientId)?.Automatic == true ? "Tự nhận" : "Đã ghép",
                 sample != null ? FormatHelper.FormatSpeed(sample.DownloadBytesPerSecond) : "—",
                 sample != null ? FormatHelper.FormatSpeed(sample.UploadBytesPerSecond) : "—",
                 client.ConnectedAt.ToString("HH:mm:ss"), sample?.AdapterName ?? "—"));

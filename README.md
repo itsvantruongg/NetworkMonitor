@@ -6,7 +6,7 @@ Mở `NetworkMonitor.sln` bằng Visual Studio 2022 với workload **.NET deskto
 
 ## Client cho Windows x64
 
-Tải [NetworkMonitor.Client.exe](https://github.com/itsvantruongg/NetworkMonitor/releases/latest/download/NetworkMonitor.Client.exe) từ GitHub Releases. Bản này đã kèm .NET 8. Mở tệp, nhập IP máy chủ hoặc mở lời mời do quản trị viên cấp rồi bấm **Kết nối**. Đóng ứng dụng để dừng chia sẻ.
+Tải [NetworkMonitor.Client.exe](https://github.com/itsvantruongg/NetworkMonitor/releases/latest/download/NetworkMonitor.Client.exe) cho Windows x64. Tệp đã kèm .NET 8. Để kết nối nhanh bằng IP, dùng Client và Server cùng phiên bản 1.2.0. Có thể đối chiếu mã SHA-256 của tệp với [SHA256SUMS.txt](https://github.com/itsvantruongg/NetworkMonitor/releases/latest/download/SHA256SUMS.txt).
 
 ## Chỉnh bằng WinForms Designer
 
@@ -14,31 +14,33 @@ Build solution một lần. Chọn file sau trong Solution Explorer rồi nhấn
 
 | Màn hình | File mở bằng Designer | Nội dung |
 |---|---|---|
-| Quản trị | `Server/ServerForm.cs` | Tổng quan, Client, Hotspot, Thống kê, Tiến trình & cổng, Bảo mật |
-| Kết nối | `Client/LoginDialog.cs` | Mở lời mời, nhập địa chỉ, xác nhận chia sẻ hoặc ghép thủ công |
+| Quản trị | `Server/ServerForm.cs` | Tổng quan, Client, Hotspot, Thống kê, Tiến trình & cổng, Quản lý truy cập |
+| Kết nối | `Client/LoginDialog.cs` | Nhập IP để kết nối, mở Nâng cao khi cần ghép thủ công |
 | Tiến trình & cổng | `Server/ServerForm.cs` | Chỉnh các tab con ngay trong Designer của Server |
 | Người dùng | `Client/ClientForm.cs` | Tổng quan, Tiến trình, Cổng và kết nối |
 
-Để chỉnh **Hotspot** hoặc **Bảo mật**, mở **View Designer** của `ServerForm.cs` rồi bấm vào tên tab trên form. Các file `ServerForm.Hotspot.cs`, `ServerForm.Security.cs`, `ServerForm.Monitoring.cs` và `ServerForm.Activity.cs` chứa mã xử lý của cùng form. Dùng **F7** để xem mã.
+Để chỉnh **Hotspot** hoặc **Quản lý truy cập**, mở **View Designer** của `ServerForm.cs` rồi bấm vào tên tab trên form. Các file `ServerForm.Hotspot.cs`, `ServerForm.Security.cs`, `ServerForm.Monitoring.cs` và `ServerForm.Activity.cs` chứa mã xử lý của cùng form. Dùng **F7** để xem mã.
 
 Mỗi form có `.Designer.cs` và `.resx` cùng tên. Dùng **View → Other Windows → Document Outline** để chọn GroupBox, thẻ hoặc biểu đồ ScottPlot. Kéo trực tiếp control để đổi vị trí và kích thước, hoặc sửa Location, Size và Anchor trong Properties. Kéo vạch chia của SplitContainer để thay đổi tỷ lệ bảng và biểu đồ. Giữ tên control được mã xử lý sự kiện tham chiếu. Label trạng thái và số đo thay đổi khi chạy.
 
-## Ghép nối hai máy
+## Kết nối bằng IP
 
-1. Mở Server. Máy chủ tự đo tại **Thống kê → Máy chủ (máy này)**. Xem điện thoại dùng Wi-Fi trong **Hotspot** mà không cần khởi động dịch vụ TCP.
-2. Lần đầu vào **Server → Client**. Chọn IP của máy Server và nhập IP của máy Client hoặc mạng con CIDR được phép, rồi bấm **Khởi động Server**. Cùng máy chọn **Chỉ máy này** và `127.0.0.1`. Hai máy dùng IP LAN hoặc IP Radmin của từng máy.
-3. **Ghép bằng lời mời**. Trên Server chọn **Bảo mật → Tạo lời mời…** rồi chuyển tệp `.nminvite` qua kênh riêng tin cậy. Trên Client cùng phiên bản chọn **Mở lời mời…**, kiểm tra địa chỉ và bấm **Kết nối**. Tệp cấp quyền cho thiết bị dùng thành công đầu tiên trong 2 phút. Không đưa tệp lên Git, nhóm chat hay Release. Có thể hủy trên Server trước khi dùng.
-4. **Ghép bằng mã khi không dùng tệp**. Trên Server chọn **Mở ghép nối** nếu chưa mở. Trên Client nhập IP hoặc tên Server rồi bấm **Kết nối**. Đối chiếu 8 chữ số qua kênh độc lập. Khi trùng, bấm **Xác nhận** ở Client và **Mã trùng, duyệt** ở Server. Mỗi yêu cầu có tối đa 90 giây trong cửa sổ 2 phút. Tên quản lý là bí danh tùy chọn.
-5. Lần sau mở app bấm **Kết nối**. Client dùng lại chứng chỉ Server đã xác minh theo địa chỉ và cổng. Lưu cục bộ bằng Windows DPAPI tại `%LOCALAPPDATA%\NetworkMonitor\Client\servers.dat`. Khi thay chứng chỉ hoặc bị thu hồi, chỉ chọn **Ghép lại** sau khi liên hệ quản trị viên và đối chiếu lại mã. Mục **Nâng cao** cho phép đổi cổng TCP mặc định `45888` trên Client và xem mã SHA-256.
-6. Chọn dòng thiết bị ở **Client** để xem kết nối hoặc chuyển sang **Thống kê**. **Ngắt phiên Client** kết thúc một phiên và giữ đo cục bộ. **Dừng Server** đóng tất cả các phiên Client sau xác nhận. **Thu hồi quyền gửi dữ liệu** trong tab **Bảo mật** gỡ quyền kết nối lại và giữ nguyên Wi-Fi. **Đổi máy chủ** trên Client đưa người dùng về form ghép nối.
+1. Mở Server và xem **IP Server** ở thanh trạng thái. Server tự lắng nghe trên cổng TCP `45888` mặc định. Ở tab **Client**, bấm **Sao chép IP** để lấy địa chỉ.
+2. Nếu thấy `127.0.0.1`, chỉ kết nối được trên cùng máy. Để dùng LAN hoặc Radmin, vào **Client → Tạm dừng**, chọn card của Server, kiểm tra IP hoặc mạng nguồn được điền sẵn và bấm **Nhận Client**. Giữ **Tự nhận Client mới** nếu bạn tin các máy trong phạm vi này.
+3. Trên Client, nhập **IP máy chủ**, đọc thông tin chia sẻ và bấm **Kết nối**. Client lấy tên Windows, tự lưu chứng chỉ Server theo địa chỉ và cổng vào `%LOCALAPPDATA%\NetworkMonitor\Client\servers.dat`. Lần sau chỉ cần bấm **Kết nối**.
+4. Chọn từng máy trong **Client** hoặc **Thống kê** để xem số đo. **Ngắt phiên Client** kết thúc phiên hiện tại. **Quản lý truy cập → Chặn thiết bị** đóng phiên và chặn kết nối lại bằng chứng chỉ đó cho đến khi **Bỏ chặn thiết bị**. Wi-Fi vẫn hoạt động.
 
-Khi lỗi đường truyền hoặc hết thời gian chờ, Client đợi **15 giây** sau mỗi lần thất bại rồi thử lại. Client dừng tự thử khi nhận lệnh ngắt phiên, thu hồi quyền, thông báo từ chối phiên hoặc lỗi xác thực. Đóng ứng dụng sẽ hủy thời gian chờ.
+Khi chưa có cấu hình, Server tự chọn nếu có đúng một mạng LAN riêng phù hợp. Nếu không xác định được mạng hoặc cấu hình cũ đã thay đổi, Server thử mở trên `127.0.0.1`. Khi mở lại, Server dùng phạm vi đã lưu nếu thông tin mạng còn khớp. Đóng ứng dụng sẽ dừng nhận kết nối. Ứng dụng không tự đổi quy tắc tường lửa.
 
-**Tự bật khi mở** lưu cấu hình sau khi khởi động thành công. Khi mở lại, Server chỉ tự nhận trên card, IP, cổng, mạng và phạm vi đã xác nhận. Nếu không khớp, kiểm tra trạng thái và chọn lại cấu hình ở tab **Client**. Bỏ chọn để xóa cấu hình tự bật. **Dừng Server** dừng phiên hiện tại. Đóng cửa sổ Server kết thúc dịch vụ TCP.
+Khi lỗi mạng, Client đợi **15 giây** rồi thử lại. Client dừng thử khi bị ngắt, bị chặn, bị từ chối hoặc không xác minh được chứng chỉ. **Đổi máy chủ** đưa người dùng về màn hình nhập IP.
 
-**IP máy chủ** nằm trên cửa sổ kết nối Client. Nhập địa chỉ của Server trên card mạng dùng để kết nối. Server cho phép địa chỉ nguồn của Client. Lời mời tự điền IP. Khi đã có quyền, bấm **Kết nối** mà không cần tài khoản hay mật khẩu.
+### Khi cần kiểm tra danh tính từ lần đầu
 
-Danh sách được duyệt nằm ở `%LOCALAPPDATA%\NetworkMonitor\Server\allowed.json`. Chứng chỉ có hạn một năm. Khi chứng chỉ đổi, đối chiếu mã mới và thu hồi mã cũ. Không gửi file khóa cho bên khác. Chỉ cho người quản trị tin cậy truy cập tài khoản Windows chạy Server. Nhật ký giao diện giữ tối đa 500 dòng trong phiên. Bí danh lưu theo chứng chỉ. Khi thiết bị trực tuyến, Server hiển thị **Tên đã lưu (tên máy Windows)** nếu hai tên khác nhau.
+Kết nối nhanh dùng TLS và tin chứng chỉ nhận được lần đầu. Nhập sai IP có thể gửi số liệu nhầm máy. Máy trong phạm vi có thể tự đăng ký và báo số liệu sai. Chặn chỉ áp dụng cho chứng chỉ đã chọn.
+
+Để giới hạn ở thiết bị được duyệt, vào **Client → Tạm dừng**, bỏ chọn **Tự nhận Client mới** rồi bấm **Nhận Client**. Trên Server mở **Quản lý truy cập → Nâng cao**. Trên Client mở **Nâng cao** để dùng lời mời, so mã hai máy, ghép lại khi chứng chỉ thay đổi hoặc chỉnh cổng. [Xem hướng dẫn chi tiết](docs/GIAM_SAT_MANG.md).
+
+Danh sách thiết bị và trạng thái chặn nằm ở `%LOCALAPPDATA%\NetworkMonitor\Server\allowed.json`. Chứng chỉ có hạn một năm. Khi chứng chỉ đổi, đối chiếu mã mới và chặn mã cũ. Không gửi file khóa cho bên khác. Chỉ cho người quản trị tin cậy truy cập tài khoản Windows chạy Server. Nhật ký giao diện giữ tối đa 500 dòng trong phiên. Bí danh lưu theo chứng chỉ. Khi thiết bị trực tuyến, Server hiển thị **Tên đã lưu (tên máy Windows)** nếu hai tên khác nhau.
 
 ## Tra cứu trên Client
 
@@ -62,7 +64,7 @@ Gõ vào ô **Tìm** để lọc ngay, bấm **Xóa lọc** để khôi phục d
 | Tiến trình & cổng → Tiến trình | Mặc định xem các tiến trình Windows đọc được trên Server. Chọn một tiến trình có TCP/UDP rồi bấm **Xem kết nối** để lọc theo đúng máy và PID. |
 | Tiến trình & cổng → Kết nối TCP/UDP | Chọn Máy chủ, một Client hoặc Tất cả Client. Mục **Tất cả** trong bộ lọc giao thức gồm TCP, UDP, IPv4 và IPv6. Bấm **Xóa lọc** để bỏ cả từ khóa và trạng thái. Tìm theo tên, IP, cổng, `localhost` hoặc PID chính xác bằng tiền tố `pid:`. Client chỉ báo tiến trình có dòng TCP/UDP. |
 | Tiến trình & cổng → Quét cổng | Chọn một máy và khoảng cổng TCP. Xem địa chỉ lắng nghe, tên tiến trình và PID khi có dữ liệu. Cột **Dịch vụ gợi ý** chỉ tra theo số cổng. |
-| Bảo mật | Xem phạm vi lắng nghe và hạn chứng chỉ Server. Tìm tên, mã SHA-256, trạng thái trực tuyến. Lọc nhật ký theo từ khóa, giờ hiển thị và loại sự kiện. Ngày duyệt của dữ liệu cũ được ghi là “Chưa rõ”. |
+| Quản lý truy cập | Xem phạm vi lắng nghe và hạn chứng chỉ Server. Tìm tên, mã SHA-256, trạng thái trực tuyến. Lọc nhật ký theo từ khóa, giờ hiển thị và loại sự kiện. Ngày ghi nhận của dữ liệu cũ được ghi là “Chưa rõ”. |
 
 Client đo lại danh sách kết nối khoảng mỗi 5 lần lấy mẫu. Server chỉ thay bảng khi nhận đủ các trang của lần đo tiếp theo. Trong lúc chờ, dòng dưới bảng cho biết giờ lấy mẫu đang xem và tiến độ nhận bảng mới. Mỗi lần đo truyền tối đa **8.192 dòng kết nối** và **4.096 cổng TCP LISTEN**. Khi vượt giới hạn, Server hiển thị tổng số do Client báo và cảnh báo dữ liệu bị giới hạn. Bộ lọc, số PID và CSV chỉ dựa trên các dòng đã nhận.
 
@@ -73,7 +75,7 @@ Client đo lại danh sách kết nối khoảng mỗi 5 lần lấy mẫu. Serv
 - **Máy chủ và Client** hiển thị số Client trực tuyến, tốc độ tải xuống và tải lên trên card máy chủ đang chọn cùng số dòng TCP/UDP toàn máy chủ. Chọn card tại **Thống kê → Máy chủ (máy này) → Card đo**. Để xem từng Client, nhấp đúp vào dòng của máy trên Tổng quan hoặc chọn tên máy trong Thống kê.
 - **Hotspot của máy chủ** hiển thị trạng thái, số thiết bị so với giới hạn, tên mạng, băng tần cấu hình và tổng tốc độ theo phía thiết bị Wi-Fi. Tải xuống là dữ liệu card phát gửi tới các thiết bị. Tải lên là dữ liệu card phát nhận từ chúng. Tổng này gồm cả lưu lượng nội bộ trên card phát.
 - Một máy vừa chạy Client vừa dùng Hotspot được tính trong cả hai nhóm. Khi khớp duy nhất IPv4 và MAC, máy đó chỉ có một dòng **Client + Hotspot** trong bảng. Tốc độ từng dòng lấy từ card chính của Client. Dấu `—` chỉ số đo chưa có, còn `0 B/s` là tốc độ đã đo bằng 0.
-- Cột **Xác thực** trên Server cho biết trạng thái của phiên ứng dụng. **Đã xác thực** xuất hiện khi Client có phiên được duyệt. Dòng chỉ có **Hotspot** hiển thị `—`. Xem yêu cầu ghép nối đang chờ ở tab **Bảo mật**.
+- Cột **Xác thực** hiển thị **Tự nhận** cho Client đăng ký tự động, **Đã ghép** cho Client được duyệt thủ công và `—` cho máy chỉ dùng Hotspot.
 - Đổi tốc độ liên kết Wi-Fi, gateway hay DNS giữ nguyên phiên đo trên cùng card và IP. Biểu đồ nhanh giữ 60 mẫu thực gần nhất. Thống kê tổng hợp số mẫu, thời gian, trung bình, cực đại và ping từ đầu phiên đo dù biểu đồ đã cuộn.
 - Tự động ưu tiên card định tuyến ra Internet. Khi đổi card xem ở Server, Client vẫn đo card chính do người dùng chọn và gửi thêm số đo từ tối đa 32 card hoạt động khác. Bảng TCP/UDP tính toàn máy. Ping Client chỉ gắn với card chính. Máy chủ đo ping tới gateway của card cục bộ được chọn nếu có gateway.
 - Máy chủ tự đo khi mở, độc lập với cổng tiếp nhận và quyền duyệt Client. Đóng cửa sổ Client kết thúc chia sẻ. Không có tự khởi động cùng Windows hay dịch vụ chạy ngầm.
@@ -88,7 +90,7 @@ Không cần mở TCP cho điện thoại chỉ dùng Wi-Fi. Ứng dụng chưa 
 
 Khi Wi-Fi khớp duy nhất cả IPv4 và MAC của một card Client, **Tải xuống (app)** và **Tải lên (app)** hiển thị tốc độ trên chính card đó. Dòng thiết bị trên **Tổng quan** vẫn dùng card chính của Client. Nếu Client gửi dữ liệu qua Radmin, IP phiên có thể khác IP Wi-Fi. Client và Server hiển thị cảnh báo khi card đo khác tuyến Internet được Windows chọn. Xem [kết quả đối chiếu Hotspot và WFP](docs/GIAM_SAT_MANG.md#7-khả-năng-đo-và-chặn-riêng-từng-thiết-bị-hotspot).
 
-Radmin VPN tạo một mạng ảo. Với máy chỉ tham gia Radmin, xem thành viên trong ứng dụng Radmin. Muốn có thống kê nội bộ, máy đó cần chạy Client đã ghép nối. Server không tự chọn card VPN.
+Radmin VPN tạo một mạng ảo. Với máy chỉ tham gia Radmin, xem thành viên trong ứng dụng Radmin. Muốn có thống kê nội bộ, máy đó cần chạy Client kết nối tới IP Radmin của Server.
 
 ## Tường lửa
 

@@ -71,7 +71,7 @@ partial class ServerForm
         _allowedLabel = new Label();
         _allowed = new TextBox();
         _start = new Button();
-        _autoStart = new CheckBox();
+        _automatic = new CheckBox();
         _clientSplit = new SplitContainer();
         _devicesGroup = new GroupBox();
         _deviceSearchLabel = new Label();
@@ -940,7 +940,7 @@ partial class ServerForm
         _networkSettings.Size = new Size(1012, 74);
         _networkSettings.TabIndex = 0;
         _networkSettings.TabStop = false;
-        _networkSettings.Text = "Cấu hình máy chủ";
+        _networkSettings.Text = "Kết nối Server";
         _networkSettings.Controls.Add(_bindLabel);
         _networkSettings.Controls.Add(_bind);
         _networkSettings.Controls.Add(_reloadIps);
@@ -949,7 +949,7 @@ partial class ServerForm
         _networkSettings.Controls.Add(_allowedLabel);
         _networkSettings.Controls.Add(_allowed);
         _networkSettings.Controls.Add(_start);
-        _networkSettings.Controls.Add(_autoStart);
+        _networkSettings.Controls.Add(_automatic);
         //
         // _bindLabel
         //
@@ -1014,7 +1014,7 @@ partial class ServerForm
         _allowedLabel.Size = new Size(231, 23);
         _allowedLabel.TabIndex = 5;
         _allowedLabel.AutoEllipsis = true;
-        _allowedLabel.Text = "IP Client hoặc mạng CIDR được phép";
+        _allowedLabel.Text = "IP hoặc mạng Client được phép";
         _allowedLabel.TextAlign = ContentAlignment.MiddleLeft;
         _allowedLabel.UseMnemonic = false;
         //
@@ -1034,20 +1034,20 @@ partial class ServerForm
         _start.Name = "_start";
         _start.Size = new Size(151, 28);
         _start.TabIndex = 7;
-        _start.Text = "Khởi động Server";
+        _start.Text = "Nhận Client";
         _start.UseVisualStyleBackColor = true;
         //
-        // _autoStart
+        // _automatic
         //
-        _autoStart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _autoStart.Checked = true;
-        _autoStart.CheckState = CheckState.Checked;
-        _autoStart.Location = new Point(849, 14);
-        _autoStart.Name = "_autoStart";
-        _autoStart.Size = new Size(151, 21);
-        _autoStart.TabIndex = 8;
-        _autoStart.Text = "Tự bật khi mở";
-        _autoStart.UseVisualStyleBackColor = true;
+        _automatic.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        _automatic.Checked = true;
+        _automatic.CheckState = CheckState.Checked;
+        _automatic.Location = new Point(849, 14);
+        _automatic.Name = "_automatic";
+        _automatic.Size = new Size(151, 21);
+        _automatic.TabIndex = 8;
+        _automatic.Text = "Tự nhận Client mới";
+        _automatic.UseVisualStyleBackColor = true;
         //
         // _clientSplit
         //
@@ -1071,7 +1071,7 @@ partial class ServerForm
         _devicesGroup.Size = new Size(1012, 193);
         _devicesGroup.TabIndex = 0;
         _devicesGroup.TabStop = false;
-        _devicesGroup.Text = "Client đã xác thực";
+        _devicesGroup.Text = "Client đang kết nối";
         _devicesGroup.Controls.Add(_deviceSearchLabel);
         _devicesGroup.Controls.Add(_deviceFilter);
         _devicesGroup.Controls.Add(_clearDevice);
@@ -2575,7 +2575,7 @@ partial class ServerForm
         _lblScanTarget.Size = new Size(968, 30);
         _lblScanTarget.TabIndex = 11;
         _lblScanTarget.AutoEllipsis = true;
-        _lblScanTarget.Text = "Chọn thiết bị đã xác thực hoặc máy này.";
+        _lblScanTarget.Text = "Chọn Client đang kết nối hoặc máy này.";
         _lblScanTarget.TextAlign = ContentAlignment.MiddleLeft;
         _lblScanTarget.UseMnemonic = false;
         //
@@ -2787,7 +2787,7 @@ partial class ServerForm
         _securityTab.Name = "_securityTab";
         _securityTab.Size = new Size(1032, 566);
         _securityTab.TabIndex = 5;
-        _securityTab.Text = "Bảo mật";
+        _securityTab.Text = "Quản lý truy cập";
         _securityTab.UseVisualStyleBackColor = true;
         _securityTab.Controls.Add(_pairing);
         _securityTab.Controls.Add(_securityEndpoint);
@@ -2795,7 +2795,7 @@ partial class ServerForm
         //
         // _invite
         //
-        _invite.Location = new Point(12, 21);
+        _invite.Location = new Point(140, 21);
         _invite.Name = "_invite";
         _invite.Size = new Size(158, 28);
         _invite.TabIndex = 0;
@@ -2804,15 +2804,15 @@ partial class ServerForm
         //
         // _showPins
         //
-        _showPins.Location = new Point(400, 22);
+        _showPins.Location = new Point(12, 22);
         _showPins.Name = "_showPins";
-        _showPins.Size = new Size(171, 26);
+        _showPins.Size = new Size(126, 26);
         _showPins.TabIndex = 2;
-        _showPins.Text = "Nâng cao (SHA-256)";
+        _showPins.Text = "Nâng cao";
         //
         // _pairToggle
         //
-        _pairToggle.Location = new Point(178, 21);
+        _pairToggle.Location = new Point(308, 21);
         _pairToggle.Name = "_pairToggle";
         _pairToggle.Size = new Size(215, 28);
         _pairToggle.TabIndex = 1;
@@ -2849,7 +2849,7 @@ partial class ServerForm
         _pairing.Size = new Size(1012, 156);
         _pairing.TabIndex = 0;
         _pairing.TabStop = false;
-        _pairing.Text = "Ghép nối Client • Chỉ gửi lời mời qua kênh riêng cho thiết bị tin cậy";
+        _pairing.Text = "Tiếp nhận Client";
         _pairing.Controls.Add(_pairNo);
         _pairing.Controls.Add(_pairYes);
         _pairing.Controls.Add(_pairToggle);
@@ -2954,7 +2954,7 @@ partial class ServerForm
         _securityStatus.Size = new Size(702, 32);
         _securityStatus.TabIndex = 9;
         _securityStatus.AutoEllipsis = true;
-        _securityStatus.Text = "Khởi động Server ở tab Client để nhận yêu cầu ghép nối.";
+        _securityStatus.Text = "Đang kiểm tra cấu hình máy chủ…";
         _securityStatus.TextAlign = ContentAlignment.MiddleLeft;
         _securityStatus.UseMnemonic = false;
         //
@@ -2991,7 +2991,7 @@ partial class ServerForm
         _trustedGroup.Size = new Size(536, 350);
         _trustedGroup.TabIndex = 0;
         _trustedGroup.TabStop = false;
-        _trustedGroup.Text = "Thiết bị được phép";
+        _trustedGroup.Text = "Thiết bị đã ghi nhận";
         _trustedGroup.Controls.Add(_trustSearchLabel);
         _trustedGroup.Controls.Add(_trustFilter);
         _trustedGroup.Controls.Add(_trustMode);
@@ -3045,7 +3045,7 @@ partial class ServerForm
         // _trustGrid_label
         //
         _trustGrid_label.Name = "_trustGrid_label";
-        _trustGrid_label.HeaderText = "Tên quản lý";
+        _trustGrid_label.HeaderText = "Thiết bị";
         _trustGrid_label.FillWeight = 36F;
         _trustGrid_label.MinimumWidth = 82;
         _trustGrid_label.ReadOnly = true;
@@ -3063,7 +3063,7 @@ partial class ServerForm
         // _trustGrid_approved
         //
         _trustGrid_approved.Name = "_trustGrid_approved";
-        _trustGrid_approved.HeaderText = "Ngày duyệt";
+        _trustGrid_approved.HeaderText = "Ngày ghi nhận";
         _trustGrid_approved.FillWeight = 23F;
         _trustGrid_approved.MinimumWidth = 86;
         _trustGrid_approved.ReadOnly = true;
@@ -3116,7 +3116,7 @@ partial class ServerForm
         _revoke.Name = "_revoke";
         _revoke.Size = new Size(188, 28);
         _revoke.TabIndex = 6;
-        _revoke.Text = "Thu hồi quyền gửi dữ liệu";
+        _revoke.Text = "Chặn thiết bị";
         _revoke.UseVisualStyleBackColor = true;
         //
         // _auditGroup
@@ -3365,7 +3365,7 @@ partial class ServerForm
     private Label _allowedLabel;
     private TextBox _allowed;
     private Button _start;
-    private CheckBox _autoStart;
+    private CheckBox _automatic;
     private SplitContainer _clientSplit;
     private GroupBox _devicesGroup;
     private Label _deviceSearchLabel;

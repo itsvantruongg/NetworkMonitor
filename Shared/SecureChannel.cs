@@ -26,8 +26,8 @@ internal static class SecureChannel
     internal static SslClientAuthenticationOptions ForClient(X509Certificate2 identity, string expectedPin) =>
         ClientOptions(identity, pin => DeviceCertificate.IsPin(expectedPin) && pin == expectedPin);
 
-    // Chỉ dùng khi xác minh lần đầu. Kênh này không được gửi Hello hay dữ liệu giám sát.
-    internal static SslClientAuthenticationOptions ForPairing(X509Certificate2 identity) =>
+    // Lần đầu chưa có mã đã lưu. Chỉ gửi Hello sau khi đã ghi nhận chứng chỉ của phiên TLS này.
+    internal static SslClientAuthenticationOptions ForFirstContact(X509Certificate2 identity) =>
         ClientOptions(identity, _ => true);
 
     private static SslClientAuthenticationOptions ClientOptions(X509Certificate2 identity, Func<string, bool> validate) => new()

@@ -47,7 +47,7 @@ public partial class ServerForm
     {
         Options(_overviewMode, "Mọi kết nối", "Có Client", "Qua Hotspot", "Chỉ Hotspot");
         Options(_wifiMode, "Đang kết nối", "Đã rời", "Tất cả trong phiên");
-        Options(_trustMode, "Tất cả", "Trực tuyến", "Ngoại tuyến");
+        Options(_trustMode, "Tất cả", "Trực tuyến", "Ngoại tuyến", "Đã chặn");
         Options(_auditMode, "Mọi sự kiện", "Phiên Client", "Quyền truy cập", "Hotspot", "Máy chủ");
         Options(_connectionProtocol, "TCP / UDP", "TCP", "UDP", "TCPv6", "UDPv6");
         foreach (var state in new[] { _connectionState, _socketState })

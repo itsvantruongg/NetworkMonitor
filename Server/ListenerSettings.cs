@@ -4,9 +4,9 @@ using System.Text.Json;
 
 namespace NetworkMonitor;
 
-// Chỉ ghi sau khi người dùng đã chọn phạm vi và TcpListener khởi động thành công.
+// Chỉ ghi khi TcpListener khởi động thành công. Tệp cũ chưa lưu chế độ tự nhận.
 internal sealed record ListenerSettings(string AdapterId, string Address, int Prefix, int Port,
-    string Source, string ServerPin, string Profile)
+    string Source, string ServerPin, string Profile, bool? Automatic = null, NetworkLocation? Location = null)
 {
     private static readonly byte[] Purpose = "NetworkMonitor.Server.listener.v1"u8.ToArray();
 

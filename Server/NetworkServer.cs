@@ -37,7 +37,8 @@ internal sealed class NetworkServer : IAsyncDisposable
             .Select(s => s.Snapshot()).OrderBy(c => c.MachineName).ToArray();
     }
 
-    public void Start(IPAddress local, int port, IPNetwork source, X509Certificate2 identity, TrustedClients trust)
+    public void Start(IPAddress local, int port, IPNetwork source, X509Certificate2 identity, TrustedClients trust,
+        bool automatic = false)
     {
         if (HasListener) throw new InvalidOperationException("Hãy dừng phiên trước.");
         if (local.AddressFamily != AddressFamily.InterNetwork || local.Equals(IPAddress.Any)
@@ -50,12 +51,12 @@ internal sealed class NetworkServer : IAsyncDisposable
         _stop = new CancellationTokenSource();
         _trust = trust;
         var token = _stop.Token;
-        _acceptLoop = Task.Run(() => AcceptAsync(listener, source, identity, trust, token));
+        _acceptLoop = Task.Run(() => AcceptAsync(listener, source, identity, trust, automatic, token));
         Log($"Đã bật TLS tại {local}:{port} • Nguồn {source}");
     }
 
     private async Task AcceptAsync(TcpListener listener, IPNetwork source, X509Certificate2 identity,
-        TrustedClients trust, CancellationToken token)
+        TrustedClients trust, bool automatic, CancellationToken token)
     {
         // Chỉ vòng lặp này ghi danh sách tác vụ và bộ đếm. Giới hạn cả phiên chưa xác thực.
         var workers = new List<Task>();
@@ -82,7 +83,7 @@ internal sealed class NetworkServer : IAsyncDisposable
                     continue;
                 }
                 attempts[ip] = attempts.GetValueOrDefault(ip) + 1;
-                workers.Add(HandleAsync(tcp, ip, identity, trust, lifetime.Token));
+                workers.Add(HandleAsync(tcp, ip, identity, trust, automatic, lifetime.Token));
             }
         }
         catch (Exception ex) when (ex is SocketException or OperationCanceledException or ObjectDisposedException)
@@ -98,7 +99,7 @@ internal sealed class NetworkServer : IAsyncDisposable
     }
 
     private async Task HandleAsync(TcpClient tcp, IPAddress ip, X509Certificate2 identity,
-        TrustedClients trust, CancellationToken token)
+        TrustedClients trust, bool automatic, CancellationToken token)
     {
         Session? session = null;
         using var connection = tcp;
@@ -108,25 +109,41 @@ internal sealed class NetworkServer : IAsyncDisposable
             using var tls = new SslStream(tcp.GetStream());
             using var auth = CancellationTokenSource.CreateLinkedTokenSource(token);
             auth.CancelAfter(TimeSpan.FromSeconds(8));
-            await tls.AuthenticateAsServerAsync(SecureChannel.ForServer(identity, pin => trust.Find(pin) != null || PairingWindow.IsOpen), auth.Token);
+            await tls.AuthenticateAsServerAsync(SecureChannel.ForServer(identity, pin =>
+                automatic || trust.Get(pin) != null || PairingWindow.IsOpen), auth.Token);
             if (!tls.IsMutuallyAuthenticated || tls.RemoteCertificate == null) throw new AuthenticationException();
             string id = DeviceCertificate.Pin(tls.RemoteCertificate);
             var expires = ((X509Certificate2)tls.RemoteCertificate).NotAfter;
             var hello = await SecureChannel.ReadAsync(tls, auth.Token, limit: Pairing.PacketLimit);
+            if (trust.Get(id)?.Blocked == true)
+            {
+                await Pairing.SendAsync(tls, "Blocked", null, auth.Token);
+                return;
+            }
             if (hello.Type is "Pair" or "Invite")
             {
                 await PairingWindow.ExchangeAsync(tls, hello, DeviceCertificate.Pin(identity), id, ip, trust, token);
                 Log($"Đã ghép nối {ip}", AuditKind.Access);
                 return;
             }
+            // Lần đầu chỉ trao đổi tín hiệu sẵn sàng. Client lưu chứng chỉ trước khi gửi tên máy.
+            if (hello.Type == "Connect")
+            {
+                if (hello.MachineName != "" || hello.UserName != "" || hello.PairData != null || hello.Telemetry != null)
+                    throw new InvalidDataException();
+                bool ready = automatic || trust.Find(id) != null;
+                await Pairing.SendAsync(tls, ready ? "Ready" : "ManualRequired", null, auth.Token);
+                if (!ready) return;
+                hello = await SecureChannel.ReadAsync(tls, auth.Token, limit: Pairing.PacketLimit);
+            }
             if (hello.Type != "Hello" || hello.PairData != null || hello.Telemetry != null || !SecureChannel.TextOk(hello.UserName)
                 || !SecureChannel.TextOk(hello.MachineName, 64)) throw new InvalidDataException();
 
+            string rejection = "Rejected";
             lock (_gate)
             {
-                // Kiểm tra lại dưới cùng khóa với thao tác thu hồi. ID đến từ TLS.
-                string name = trust.Find(id) ?? throw new AuthenticationException();
-                if (!_sessions.ContainsKey(id))
+                // Chặn và mở phiên dùng chung khóa để không lọt phiên đang xác thực.
+                if (!_sessions.ContainsKey(id) && trust.Admit(id, hello.MachineName, automatic, out rejection) is { } name)
                 {
                     session = new Session(id, name, hello.MachineName, hello.UserName, ip.ToString());
                     _sessions.Add(id, session);
@@ -134,10 +151,10 @@ internal sealed class NetworkServer : IAsyncDisposable
             }
             if (session == null)
             {
-                await SecureChannel.WriteAsync(tls, new() { Type = "Rejected" }, token);
+                await Pairing.SendAsync(tls, rejection, null, auth.Token);
                 return;
             }
-            Log($"Đã xác thực {session.Name} • {ip}", AuditKind.Client);
+            Log($"Đã kết nối {session.Name} • {ip}", AuditKind.Client);
             await SecureChannel.WriteAsync(tls, new() { Type = "Welcome" }, token);
             using var receive = CancellationTokenSource.CreateLinkedTokenSource(token, session.End.Token);
             try
@@ -206,7 +223,7 @@ internal sealed class NetworkServer : IAsyncDisposable
         {
             if (_trust != null && _trust != trust) throw new InvalidOperationException();
             PairingWindow.Close();
-            trust.Save(pin, null);
+            trust.SetBlocked(pin, true);
             if (!_sessions.TryGetValue(pin, out var session)) return Task.CompletedTask;
             session.Revoked = true;
             session.End.Cancel();

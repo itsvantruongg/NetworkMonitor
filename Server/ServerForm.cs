@@ -57,9 +57,16 @@ public partial class ServerForm : Form
         _openClients.Click += (_, _) => _tabs.SelectedTab = _clientTab;
         _openWifi.Click += (_, _) => _tabs.SelectedTab = _hotspotTab;
         _bind.SelectedIndexChanged += (_, _) => SelectSource();
-        _reloadIps.Click += (_, _) => ReloadEndpoints();
+        _reloadIps.Click += (_, _) =>
+        {
+            if (_activeEndpoint == null) { ReloadEndpoints(); return; }
+            try { Clipboard.SetText(_activeEndpoint.Ip.ToString()); }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                MessageBox.Show(this, $"IP Server  {_activeEndpoint.Ip}", "Địa chỉ kết nối");
+            }
+        };
         _start.Click += async (_, _) => await ToggleServerAsync();
-        _autoStart.Click += (_, _) => SaveStartupChoice();
         _disconnect.Click += async (_, _) => await DisconnectSelectedClientAsync();
         _exportConnections.Click += (_, _) => ExportSelectedConnections();
         _exportAllConnections.Click += (_, _) => ExportAllClientConnections();

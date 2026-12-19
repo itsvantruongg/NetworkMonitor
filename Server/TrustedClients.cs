@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace NetworkMonitor;
 
-internal sealed record Approval(string Name, DateTimeOffset? ApprovedAt);
+internal sealed record Approval(string Name, DateTimeOffset? ApprovedAt, bool Automatic = false, bool Blocked = false);
 
 internal sealed class TrustedClients
 {
@@ -29,7 +29,26 @@ internal sealed class TrustedClients
         }
     }
 
-    public string? Find(string id) { lock (_gate) return _clients.GetValueOrDefault(id)?.Name; }
+    public Approval? Get(string id) { lock (_gate) return _clients.GetValueOrDefault(id); }
+
+    // Chỉ những máy được duyệt thủ công mới được vào khi tắt tự nhận.
+    public string? Find(string id) => Get(id) is { Blocked: false, Automatic: false } entry ? entry.Name : null;
+
+    public string? Admit(string id, string machine, bool automatic, out string reason)
+    {
+        lock (_gate)
+        {
+            reason = "ManualRequired";
+            var entry = _clients.GetValueOrDefault(id);
+            if (entry?.Blocked == true) { reason = "Blocked"; return null; }
+            if (!automatic) return Find(id);
+            if (entry != null) return entry.Name;
+            if (_clients.Count >= Capacity) { reason = "Full"; return null; }
+            var name = !string.IsNullOrWhiteSpace(machine) && machine.Length <= 48 ? machine : $"Client {id[..8]}";
+            Store(id, new(name, DateTimeOffset.UtcNow, Automatic: true));
+            return name;
+        }
+    }
 
     public KeyValuePair<string, Approval>[] List()
     {
@@ -39,27 +58,36 @@ internal sealed class TrustedClients
     private static bool Valid(string pin, string name) => DeviceCertificate.IsPin(pin)
         && SecureChannel.TextOk(name, 48) && !string.IsNullOrWhiteSpace(name);
 
-    public void Save(string pin, string? name)
+    public void Save(string pin, string name)
     {
         lock (_gate)
         {
-            var updated = new Dictionary<string, Approval>(_clients);
-            if (name == null) updated.Remove(pin);
-            else
-            {
-                if (!Valid(pin, name)) throw new ArgumentException("Kiểm tra tên và mã SHA-256 gồm 64 ký tự.");
-                updated[pin] = new(name, DateTimeOffset.UtcNow);
-                if (updated.Count > Capacity) throw new InvalidOperationException("Đã đủ 128 thiết bị.");
-            }
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            string tmp = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                File.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(updated));
-                File.Move(tmp, _path, true);
-                _clients = updated;
-            }
-            finally { if (File.Exists(tmp)) File.Delete(tmp); }
+            if (Get(pin)?.Blocked == true) throw new InvalidOperationException("Cần bỏ chặn thiết bị trước khi duyệt.");
+            Store(pin, new(name, DateTimeOffset.UtcNow));
         }
+    }
+
+    public void SetBlocked(string pin, bool blocked)
+    {
+        lock (_gate)
+        {
+            if (Get(pin) is { } entry) Store(pin, entry with { Blocked = blocked });
+        }
+    }
+
+    private void Store(string pin, Approval entry)
+    {
+        if (!Valid(pin, entry.Name)) throw new ArgumentException("Kiểm tra tên và mã SHA-256 gồm 64 ký tự.");
+        var updated = new Dictionary<string, Approval>(_clients) { [pin] = entry };
+        if (updated.Count > Capacity) throw new InvalidOperationException("Đã đủ 128 thiết bị.");
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        string tmp = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(updated));
+            File.Move(tmp, _path, true);
+            _clients = updated;
+        }
+        finally { if (File.Exists(tmp)) File.Delete(tmp); }
     }
 }

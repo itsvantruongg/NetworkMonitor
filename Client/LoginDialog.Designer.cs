@@ -37,6 +37,7 @@ partial class LoginDialog
         _authentication.SuspendLayout();
         _pairAgain = new Button();
         _advanced = new CheckBox();
+        _manual = new CheckBox();
         SuspendLayout();
         //
         // _nameLabel
@@ -46,7 +47,7 @@ partial class LoginDialog
         _nameLabel.Size = new Size(96, 23);
         _nameLabel.TabIndex = 0;
         _nameLabel.AutoEllipsis = true;
-        _nameLabel.Text = "Tên gợi ý";
+        _nameLabel.Text = "Tên máy";
         _nameLabel.TextAlign = ContentAlignment.MiddleLeft;
         _nameLabel.UseMnemonic = false;
         //
@@ -57,6 +58,8 @@ partial class LoginDialog
         _txtName.Size = new Size(602, 23);
         _txtName.TabIndex = 1;
         _txtName.MaxLength = 48;
+        _txtName.ReadOnly = true;
+        _txtName.TabStop = false;
         //
         // _serverLabel
         //
@@ -79,9 +82,9 @@ partial class LoginDialog
         //
         // _openInvite
         //
-        _openInvite.Location = new Point(545, 45);
+        _openInvite.Location = new Point(12, 47);
         _openInvite.Name = "_openInvite";
-        _openInvite.Size = new Size(177, 28);
+        _openInvite.Size = new Size(148, 28);
         _openInvite.TabIndex = 4;
         _openInvite.Text = "Mở lời mời…";
         _openInvite.UseVisualStyleBackColor = true;
@@ -118,22 +121,31 @@ partial class LoginDialog
         //
         // _advanced
         //
-        _advanced.Location = new Point(13, 49);
+        _advanced.Location = new Point(548, 47);
         _advanced.Name = "_advanced";
-        _advanced.Size = new Size(342, 25);
-        _advanced.TabIndex = 8;
-        _advanced.Text = "Nâng cao (cổng, mã SHA-256)";
+        _advanced.Size = new Size(174, 25);
+        _advanced.TabIndex = 4;
+        _advanced.Text = "Nâng cao";
+        //
+        // _manual
+        //
+        _manual.Location = new Point(176, 49);
+        _manual.Name = "_manual";
+        _manual.Size = new Size(186, 25);
+        _manual.TabIndex = 1;
+        _manual.Text = "So mã hai máy";
         //
         // _authentication
         //
-        _authentication.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        _authentication.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _authentication.Location = new Point(12, 85);
         _authentication.Name = "_authentication";
         _authentication.Size = new Size(712, 163);
         _authentication.TabIndex = 6;
         _authentication.TabStop = false;
-        _authentication.Text = "Ghép nối";
-        _authentication.Controls.Add(_advanced);
+        _authentication.Text = "Cổng và ghép nối thủ công";
+        _authentication.Controls.Add(_openInvite);
+        _authentication.Controls.Add(_manual);
         _authentication.Controls.Add(_portLabel);
         _authentication.Controls.Add(_port);
         _authentication.Controls.Add(_pairAgain);
@@ -199,7 +211,7 @@ partial class LoginDialog
         _guide.Size = new Size(688, 28);
         _guide.TabIndex = 5;
         _guide.AutoEllipsis = true;
-        _guide.Text = "Bật ghép nối trên Server, bấm Kết nối rồi đối chiếu mã ngắn ở cả hai máy.";
+        _guide.Text = "Mặc định kết nối tự động. Chọn So mã hai máy nếu Server yêu cầu ghép thủ công.";
         _guide.TextAlign = ContentAlignment.MiddleLeft;
         _guide.UseMnemonic = false;
         //
@@ -257,7 +269,7 @@ partial class LoginDialog
         Controls.Add(_txtName);
         Controls.Add(_serverLabel);
         Controls.Add(_txtServer);
-        Controls.Add(_openInvite);
+        Controls.Add(_advanced);
         Controls.Add(_authentication);
         Controls.Add(_consent);
         Controls.Add(_notice);
@@ -280,6 +292,7 @@ partial class LoginDialog
     #endregion
 
     private CheckBox _advanced;
+    private CheckBox _manual;
 
     private Button _pairAgain;
     private Button _openInvite;

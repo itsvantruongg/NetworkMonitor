@@ -29,7 +29,8 @@ public partial class ServerForm
 
     private void ShowManualPairing(bool show)
     {
-        _trustGrid_pin.Visible = show;
+        _invite.Visible = _pairToggle.Visible = _peerName.Visible = _peerLabel.Visible =
+            _pairYes.Visible = _pairNo.Visible = _trustGrid_pin.Visible = show;
         _trustFilter.PlaceholderText = show ? "Tìm tên hoặc mã SHA-256" : "Tìm tên hoặc IP";
         _pinHeading.Visible = _serverPin.Visible = _copyPin.Visible =
             _peerPinLabel.Visible = _peerPin.Visible = _approve.Visible = show;
@@ -98,6 +99,7 @@ public partial class ServerForm
         var window = _server.PairingWindow;
         var current = window.Current;
         bool invite = window.HasInvite;
+        _showPins.Enabled = !window.IsOpen;
         _peerName.Enabled = !invite;
         _pairToggle.Enabled = _server.IsRunning && !_closing && !_switching;
         _invite.Enabled = _pairToggle.Enabled && current == null && !invite;
@@ -114,7 +116,7 @@ public partial class ServerForm
             _displayed = current;
         }
         else if (_wasOpen && !window.IsOpen && _displayed == null)
-            _securityStatus.Text = _hadInvite ? "Lời mời đã dùng hoặc hết hiệu lực. Xem thiết bị được phép bên dưới." : "Đã đóng ghép nối.";
+            _securityStatus.Text = _hadInvite ? "Lời mời đã dùng hoặc hết hiệu lực. Xem danh sách bên dưới." : "Đã đóng ghép nối.";
         _hadInvite = invite;
         _wasOpen = window.IsOpen;
         _pairNo.Enabled = current != null && window.IsOpen;

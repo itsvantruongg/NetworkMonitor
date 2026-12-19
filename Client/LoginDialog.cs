@@ -1,60 +1,50 @@
-using System.Security.Cryptography.X509Certificates;
+using System.Net;
 
 namespace NetworkMonitor;
 
-public partial class LoginDialog : Form
+public sealed partial class LoginDialog : Form
 {
     public LoginInfo? Result { get; private set; }
 
     public LoginDialog()
     {
         InitializeComponent();
-        _login.Click += (_, _) => Submit();
-        _copy.Click += (_, _) => CopyPin();
     }
 
-    internal LoginDialog(LoginInfo? previous, X509Certificate2 identity) : this()
+    public LoginDialog(string defaultName, string defaultServer) : this()
     {
-        _txtName.Text = previous?.DisplayName ?? Environment.MachineName;
-        _txtServer.Text = previous?.ServerAddress ?? "127.0.0.1";
-        _port.Value = previous?.Port ?? NetworkProtocol.TcpPort;
-        _serverPin.Text = previous?.ServerPin ?? "";
-        _myPin.Text = DeviceCertificate.Pin(identity);
-        ActiveControl = _txtName;
+        _txtName.Text = string.IsNullOrWhiteSpace(defaultName) ? Environment.MachineName : defaultName;
+        _txtServer.Text = string.IsNullOrWhiteSpace(defaultServer) ? "127.0.0.1" : defaultServer;
     }
 
-    private void CopyPin()
-    {
-        try { Clipboard.SetText(_myPin.Text); _notice.Text = "Đã sao chép mã thiết bị. Gửi cho quản trị viên qua kênh tin cậy."; }
-        catch (System.Runtime.InteropServices.ExternalException) { _myPin.SelectAll(); _myPin.Focus(); }
-    }
-
-    private void Submit()
+    private void Connect_Click(object? sender, EventArgs e)
     {
         string name = _txtName.Text.Trim();
-        string server = _txtServer.Text.Trim();
-        string pin = _serverPin.Text.Trim().ToUpperInvariant();
-        if (string.IsNullOrEmpty(name) || !SecureChannel.TextOk(name, 64))
+        if (string.IsNullOrWhiteSpace(name))
         {
-            _notice.Text = "Nhập tên hiển thị từ 1 đến 64 ký tự.";
+            MessageBox.Show("Vui lòng nhập tên máy/tên hiển thị.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             _txtName.Focus();
             return;
         }
-        if (Uri.CheckHostName(server) is not (UriHostNameType.Dns or UriHostNameType.IPv4))
+
+        string serverAddress = _txtServer.Text.Trim();
+        if (!IsValidHost(serverAddress))
         {
-            _notice.Text = "Nhập IPv4 hoặc tên máy chủ hợp lệ.";
+            MessageBox.Show("Vui lòng nhập IP hoặc tên máy chủ hợp lệ, ví dụ 192.168.1.10 hoặc localhost.",
+                "IP Server không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             _txtServer.Focus();
             return;
         }
-        if (!DeviceCertificate.IsPin(pin))
-        {
-            _notice.Text = "Nhập đủ 64 ký tự mã SHA-256 do quản trị viên cung cấp.";
-            _serverPin.Focus();
-            return;
-        }
-        Result = new(name, server, (int)_port.Value, pin);
+
+        Result = new LoginInfo(name, serverAddress);
         DialogResult = DialogResult.OK;
+        Close();
+    }
+
+    private static bool IsValidHost(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return false;
+        if (IPAddress.TryParse(value, out _)) return true;
+        return Uri.CheckHostName(value) is UriHostNameType.Dns or UriHostNameType.IPv4 or UriHostNameType.IPv6;
     }
 }
-
-public sealed record LoginInfo(string DisplayName, string ServerAddress, int Port, string ServerPin);

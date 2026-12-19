@@ -2,19 +2,14 @@ using System.Net.NetworkInformation;
 
 namespace NetworkMonitor;
 
-/// <summary>Giao diện Client: chỉ xem thông tin đường truyền và biểu đồ của chính máy này.</summary>
-public partial class ClientForm : Form
+public sealed partial class ClientForm : Form
 {
-    private const int HistoryLength = 60;
+    private readonly StatisticsService _statistics = new();
     private readonly BandwidthMonitor _bandwidth = new();
-    private readonly ClientConnectionService _connectionService = new();
-    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 1000 };
-    private readonly double[] _downloadHistory = new double[HistoryLength];
-    private readonly double[] _uploadHistory = new double[HistoryLength];
+    private readonly System.Windows.Forms.Timer _timer;
+    private readonly LoginInfo? _loginInfo;
     private readonly CancellationTokenSource _connectionCts = new();
-    private Task _connection = Task.CompletedTask;
-    private Task _measurement = Task.CompletedTask;
-    private bool _closing, _readyToClose;
+    private int _adapterVersion;
     public bool ShouldReturnToLogin { get; private set; }
     private readonly object _telemetryLock = new();
     private NetworkAdapterItem? _adapter;
@@ -25,73 +20,71 @@ public partial class ClientForm : Form
     private int _adapterRefreshCountdown;
     private ClientTelemetry _latestTelemetry = new();
     private List<NetworkConnectionItem> _connections = new();
-    private ConnectionPage? _capture;
-    private long _sequence;
-    private List<int>? _listeningPorts;
+    private bool _connectionsInitialized;
     private long _pingMs = -1;
     private DateTime _pingTimestamp = DateTime.MinValue;
     private int _pingCountdown;
     private int _connectionCountdown;
     private bool _tickBusy;
 
+
     public ClientForm()
     {
         InitializeComponent();
-        _cmbAdapters.SelectedIndexChanged += AdapterSelectionChanged;
-        _btnLogout.Click += (_, _) => { ShouldReturnToLogin = true; Close(); };
-        _timer.Tick += (_, _) => { if (!_tickBusy && !_closing) _measurement = MeasureAsync(); };
-        FormClosing += CloseClient;
+        // Designer có thể bỏ khởi tạo container khi không có component trên khay thiết kế.
+        components ??= new System.ComponentModel.Container();
+        _timer = new System.Windows.Forms.Timer(components) { Interval = 1000 };
+        _timer.Tick += Timer_Tick;
     }
 
-    internal ClientForm(LoginInfo login, System.Security.Cryptography.X509Certificates.X509Certificate2 identity) : this()
+    public ClientForm(LoginInfo loginInfo) : this()
     {
-        _identity.Text = login.DisplayName;
-        Shown += (_, _) =>
-        {
-            LoadAdapter();
-            ConfigureChart();
-            _timer.Start();
-            _connection = Task.Run(() => _connectionService.RunAsync(login, identity, GetTelemetrySnapshot,
-                SetConnectionStatus, _connectionCts.Token));
-        };
+        _loginInfo = loginInfo;
     }
 
-    private async void CloseClient(object? sender, FormClosingEventArgs e)
+    protected override void OnShown(EventArgs e)
     {
-        if (_readyToClose) return;
-        e.Cancel = true;
-        if (_closing) return;
-        _closing = true;
+        base.OnShown(e);
+        if (DesignMode || _loginInfo == null) return;
+        _activity.Start(Environment.MachineName);
+        _localDevice.Text = $"{Environment.MachineName} · TCP/UDP trên tất cả card mạng";
+        LoadAdapter();
+        _timer.Start();
+        // Dịch vụ tạo định danh trên đĩa, chỉ khởi tạo khi thật sự chạy Client.
+        var service = new ClientConnectionService();
+        _ = service.RunAsync(_loginInfo.ServerAddress, _loginInfo.DisplayName, GetTelemetrySnapshot,
+            SetConnectionStatus, _ => { }, HandleServerDisconnect, _connectionCts.Token);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
         _timer.Stop();
+        _activity.Stop();
         _connectionCts.Cancel();
-        try { await Task.WhenAll(_measurement, _connection); }
-        catch (OperationCanceledException) { }
-        finally
-        {
-            _connectionCts.Dispose();
-            _bandwidth.Dispose();
-            _timer.Dispose();
-            _readyToClose = true;
-            BeginInvoke(new Action(Close));
-        }
+        _connectionCts.Dispose();
+        _bandwidth.Dispose();
+        base.OnFormClosed(e);
     }
 
-    private void ConfigureChart()
+    private void Tab_Changed(object? sender, EventArgs e)
     {
-        _plot.Plot.Clear();
-        var down = _plot.Plot.Add.Signal(_downloadHistory);
-        down.LegendText = "Download (KB/s)";
-        down.Color = ScottPlot.Color.FromHex("#0078D7");
-        down.LineWidth = 2;
-        var up = _plot.Plot.Add.Signal(_uploadHistory);
-        up.LegendText = "Upload (KB/s)";
-        up.Color = ScottPlot.Color.FromHex("#107C41");
-        up.LineWidth = 2;
-        _plot.Plot.ShowLegend(ScottPlot.Alignment.UpperRight);
-        _plot.Plot.XLabel("Mẫu đo");
-        _plot.Plot.YLabel("KB/s");
-        _plot.Plot.Axes.SetLimits(0, HistoryLength, 0, 100);
-        _plot.Refresh();
+        if (_loginInfo == null) return;
+        if (_tabs.SelectedTab == activityPage) _ = _activity.RefreshLocalAsync();
+        else DisplayReadings();
+    }
+
+    private void RefreshActivity_Click(object? sender, EventArgs e) => _ = _activity.RefreshLocalAsync();
+
+    private void DisplayReadings()
+    {
+        if (_tabs.SelectedTab == statisticsPage)
+        {
+            _statsCard.Text = _adapter == null ? "Chưa có card mạng" :
+                $"{_adapter.Name} ({_adapter.IpAddress}) · Băng thông theo card · TCP/UDP toàn máy";
+            _stats.Display(_statistics, _connectionsInitialized ? _connections.Count : null, _adapter?.Gateway, false);
+        }
+        else if (_tabs.SelectedTab == overviewPage)
+            StatisticsView.DrawBandwidth(_plot, _statistics.Bandwidth.TakeLast(60));
     }
 
     private void LoadAdapter()
@@ -238,93 +231,48 @@ public partial class ClientForm : Form
         left.Status == right.Status &&
         left.IpAddress == right.IpAddress &&
         left.Gateway == right.Gateway &&
-        left.Dns == right.Dns && left.SubnetMask == right.SubnetMask &&
         left.MacAddress == right.MacAddress &&
         left.SpeedBits == right.SpeedBits;
 
     private void ApplyAdapter(NetworkAdapterItem? adapter)
     {
-        string? oldId = _adapter?.Id;
-        bool changed = !string.Equals(oldId, adapter?.Id, StringComparison.Ordinal);
-        bool detailsChanged = adapter == null
-            ? _adapter != null
-            : _adapter == null || !AdapterDetailsEqual(_adapter, adapter);
+        bool changed = !_adapterStateInitialized || _adapter?.Id != adapter?.Id;
+        bool resumed = adapter?.Status == OperationalStatus.Up && _adapter?.Status != OperationalStatus.Up;
         _adapter = adapter;
         _adapterStateInitialized = true;
-        _lblDns.Text = adapter?.Dns ?? "N/A";
-        _lblMask.Text = adapter?.SubnetMask ?? "N/A";
-
-        if (adapter == null)
+        // Một thay đổi tốc độ liên kết trên cùng card không bắt đầu phiên đo mới.
+        if (changed || (adapter != null && !_bandwidth.IsInitialized && resumed))
         {
-            _bandwidth.Initialize(string.Empty);
-            _lblIp.Text = "N/A";
-            _lblGateway.Text = "N/A";
-            _lblMac.Text = "N/A";
-            _lblSpeed.Text = "N/A";
-            _lblSource.Text = "Chưa có card mạng khả dụng";
-            _lblDownload.Text = "0 B/s";
-            _lblUpload.Text = "0 B/s";
-            _lblTotalDownload.Text = "0 B";
-            _lblTotalUpload.Text = "0 B";
-            _adapterStatus.Text = "Không tìm thấy card mạng đang hoạt động.";
-        }
-        else
-        {
-            if (changed || detailsChanged)
-                _bandwidth.Initialize(adapter.Id);
-
-            _lblIp.Text = adapter.IpAddress;
-            _lblGateway.Text = adapter.Gateway;
-            _lblMac.Text = adapter.MacAddress;
-            _lblSpeed.Text = adapter.SpeedBits > 0 ? FormatHelper.FormatBits(adapter.SpeedBits) : "—";
-            _lblSource.Text = _bandwidth.Source;
-
-            if (adapter.Status != OperationalStatus.Up)
-            {
-                _adapterStatus.Text = $"Card {adapter.Name} hiện không hoạt động.";
-            }
-            else if (!_bandwidth.IsInitialized)
-            {
-                _adapterStatus.Text = $"Không thể đọc thống kê của card {adapter.Name}: {_bandwidth.Source}.";
-            }
-            else
-            {
-                _adapterStatus.Text = _autoSelectAdapter
-                    ? $"Đang tự động giám sát: {adapter.Name}"
-                    : $"Đang giám sát card đã chọn: {adapter.Name}";
-            }
-        }
-
-        if (changed || detailsChanged)
-        {
+            _adapterVersion++;
+            _bandwidth.Initialize(adapter?.Id ?? string.Empty);
+            _statistics.Reset();
+            _pingMs = -1;
+            _pingTimestamp = DateTime.MinValue;
+            _pingCountdown = 0;
+            _lblPing.Text = _lblLastUpdated.Text = "—";
+            _lblDownload.Text = _lblUpload.Text = _totalDown.Text = _totalUp.Text = "—";
             lock (_telemetryLock)
             {
                 _latestTelemetry = new ClientTelemetry
                 {
-                    Timestamp = DateTime.Now,
                     AdapterName = adapter?.Name ?? "N/A",
                     AdapterDescription = adapter?.Description ?? "N/A",
                     LocalIp = adapter?.IpAddress ?? "N/A",
-                    Dns = adapter?.Dns ?? "N/A",
-                    SubnetMask = adapter?.SubnetMask ?? "N/A",
                     Gateway = adapter?.Gateway ?? "N/A",
                     MacAddress = adapter?.MacAddress ?? "N/A",
                     LinkSpeedBits = adapter?.SpeedBits ?? 0
                 };
             }
-
-            Array.Clear(_downloadHistory, 0, _downloadHistory.Length);
-            Array.Clear(_uploadHistory, 0, _uploadHistory.Length);
-            _pingMs = -1;
-            _pingTimestamp = DateTime.MinValue;
-            _pingCountdown = 0;
-            _connectionCountdown = 0;
-            _connections = new();
-            _capture = null;
-            _listeningPorts = null;
-            _lblPing.Text = "—";
-            ConfigureChart();
+            DisplayReadings();
         }
+
+        _lblIp.Text = adapter?.IpAddress ?? "—";
+        _lblGateway.Text = adapter?.Gateway ?? "—";
+        _lblMac.Text = adapter?.MacAddress ?? "—";
+        _lblSpeed.Text = adapter == null ? "—" : FormatHelper.FormatBits(adapter.SpeedBits);
+        _adapterStatus.Text = adapter == null ? "Chưa tìm thấy card" :
+            adapter.Status != OperationalStatus.Up ? $"{adapter.Name} (ngắt kết nối)" : adapter.Name;
+        _lblSource.Text = adapter == null ? "Chưa có card mạng khả dụng" : _bandwidth.Source;
     }
 
     private sealed class AdapterChoice
@@ -346,87 +294,65 @@ public partial class ClientForm : Form
             : $"{Adapter!.Name}  |  {Adapter.IpAddress}  |  {(Adapter.Status == OperationalStatus.Up ? "Đang hoạt động" : "Ngắt kết nối")}";
     }
 
-    private async Task MeasureAsync()
+    private async void Timer_Tick(object? sender, EventArgs e)
     {
         if (_tickBusy || IsDisposed) return;
         _tickBusy = true;
         try
         {
-            if (_adapterRefreshCountdown <= 0)
+            if (--_adapterRefreshCountdown <= 0)
             {
                 RefreshAdapterChoices();
                 _adapterRefreshCountdown = 5;
             }
-            else
-            {
-                _adapterRefreshCountdown--;
-            }
 
-            if (_adapter == null)
+            // TCP/UDP thuộc toàn máy. Cập nhật kể cả khi chưa có card đang hoạt động.
+            if (--_connectionCountdown <= 0)
             {
-                _lblLastUpdated.Text = DateTime.Now.ToString("HH:mm:ss");
-                return;
+                _connectionCountdown = 5;
+                try
+                {
+                    _connections = await Task.Run(ConnectionTracker.GetAllConnections);
+                    _connectionsInitialized = true;
+                }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+                {
+                    _connections = [];
+                    _connectionsInitialized = false;
+                }
+                if (IsDisposed || Disposing) return;
+                if (_tabs.SelectedTab == activityPage)
+                    _ = _activity.RefreshLocalAsync(_connectionsInitialized ? _connections : null);
             }
-
-            var sampled = _adapter;
+            if (_adapter == null || !_bandwidth.IsInitialized) return;
+            int version = _adapterVersion;
             BandwidthReading reading;
             try { reading = _bandwidth.Read(); }
             catch (NetworkInformationException)
             {
-                _adapterStatus.Text = "Card mạng không khả dụng.";
+                _lblSource.Text = "Card mạng không khả dụng.";
                 return;
             }
 
-            _lblDownload.Text = $"{FormatHelper.FormatSpeed(reading.DownloadBps)} ({FormatHelper.FormatBits(reading.DownloadBps * 8)})";
-            _lblUpload.Text = $"{FormatHelper.FormatSpeed(reading.UploadBps)} ({FormatHelper.FormatBits(reading.UploadBps * 8)})";
-            _lblTotalDownload.Text = FormatHelper.FormatSize(reading.TotalDownloadedBytes);
-            _lblTotalUpload.Text = FormatHelper.FormatSize(reading.TotalUploadedBytes);
+            _lblDownload.Text = $"{FormatHelper.FormatSpeed(reading.DownloadBps)}  ({FormatHelper.FormatBits(reading.DownloadBps * 8)})";
+            _lblUpload.Text = $"{FormatHelper.FormatSpeed(reading.UploadBps)}  ({FormatHelper.FormatBits(reading.UploadBps * 8)})";
+            _totalDown.Text = FormatHelper.FormatSize(reading.TotalDownloadedBytes);
+            _totalUp.Text = FormatHelper.FormatSize(reading.TotalUploadedBytes);
             _lblSource.Text = _bandwidth.Source;
+            _statistics.AddBandwidth(reading);
 
-            Array.Copy(_downloadHistory, 1, _downloadHistory, 0, HistoryLength - 1);
-            Array.Copy(_uploadHistory, 1, _uploadHistory, 0, HistoryLength - 1);
-            _downloadHistory[^1] = reading.DownloadBps / 1024.0;
-            _uploadHistory[^1] = reading.UploadBps / 1024.0;
-            double max = Math.Max(100, Math.Max(_downloadHistory.Max(), _uploadHistory.Max()) * 1.2);
-            _plot.Plot.Axes.SetLimits(0, HistoryLength, 0, max);
-            _plot.Refresh();
-
-            if (_pingCountdown <= 0)
+            if (--_pingCountdown <= 0)
             {
-                _pingCountdown = 4;
-                string pingTarget = _adapter.Gateway != "N/A" ? _adapter.Gateway : "8.8.8.8";
-                long ping = await NetworkInfoService.PingHostAsync(pingTarget, 1000);
-                if (_closing || _adapter != sampled) return;
+                _pingCountdown = 5;
+                string target = _adapter.Gateway != "N/A" ? _adapter.Gateway : "8.8.8.8";
+                long ping = await NetworkInfoService.PingHostAsync(target, 1000);
+                if (IsDisposed || Disposing || version != _adapterVersion || _adapter == null) return;
                 _pingMs = ping;
                 _pingTimestamp = DateTime.Now;
+                _statistics.AddPing(ping);
+                _lblPing.Text = ping >= 0 ? $"{ping} ms" : "Hết thời gian";
             }
-            else _pingCountdown--;
-            _lblPing.Text = _pingMs >= 0 ? $"{_pingMs} ms" : "Timeout";
-
-            if (_connectionCountdown <= 0)
-            {
-                _connectionCountdown = 4;
-                try
-                {
-                    var connections = await Task.Run(ConnectionTracker.GetAllConnections);
-                    if (_closing || _adapter != sampled) return;
-                    _connections = connections;
-                    _capture = new(++_sequence, 0, connections.Count, DateTime.Now);
-                    _listeningPorts = connections
-                        .Where(c => c.Protocol.StartsWith("TCP", StringComparison.OrdinalIgnoreCase)
-                                    && string.Equals(c.State, "LISTEN", StringComparison.OrdinalIgnoreCase)
-                                    && c.LocalPort > 0)
-                        .Select(c => c.LocalPort).Distinct().Order().ToList();
-                }
-                catch
-                {
-                    if (_closing || _adapter != sampled) return;
-                    _connections = new();
-                    _capture = null;
-                    _listeningPorts = null;
-                }
-            }
-            else _connectionCountdown--;
+            DisplayReadings();
 
             var telemetry = new ClientTelemetry
             {
@@ -435,8 +361,6 @@ public partial class ClientForm : Form
                 AdapterDescription = _adapter.Description,
                 LocalIp = _adapter.IpAddress,
                 Gateway = _adapter.Gateway,
-                Dns = _adapter.Dns,
-                SubnetMask = _adapter.SubnetMask,
                 MacAddress = _adapter.MacAddress,
                 LinkSpeedBits = _adapter.SpeedBits,
                 DownloadBytesPerSecond = reading.DownloadBps,
@@ -445,23 +369,77 @@ public partial class ClientForm : Form
                 TotalUploadedBytes = reading.TotalUploadedBytes,
                 PingMs = _pingMs,
                 PingTimestamp = _pingTimestamp,
-                Published = _capture,
-                ConnectionCount = _capture?.Total,
-                Connections = _connections,
-                ListeningPortCount = _listeningPorts?.Count,
-                TcpListeningPorts = _listeningPorts?.Take(NetworkProtocol.MaxPorts).ToList()
+                // Chỉ gửi metadata kết nối; giới hạn số dòng để tránh gói TCP quá lớn.
+                Connections = _connections.Take(300).ToList(),
+                // Gửi riêng danh sách cổng TCP LISTEN, không phụ thuộc giới hạn
+                // 300 dòng Connections, để Server xem được cổng thật của máy này.
+                TcpListeningPorts = _connectionsInitialized
+                    ? _connections
+                        .Where(c => c.Protocol.StartsWith("TCP", StringComparison.OrdinalIgnoreCase)
+                                    && string.Equals(c.State, "LISTEN", StringComparison.OrdinalIgnoreCase)
+                                    && c.LocalPort > 0)
+                        .Select(c => c.LocalPort)
+                        .Distinct()
+                        .OrderBy(port => port)
+                        .ToList()
+                    : null
             };
             lock (_telemetryLock) _latestTelemetry = telemetry;
             _lblLastUpdated.Text = DateTime.Now.ToString("HH:mm:ss");
         }
-        catch (Exception ex) { _adapterStatus.Text = $"Không thể cập nhật • {ex.Message}"; }
         finally { _tickBusy = false; }
     }
 
     private ClientTelemetry GetTelemetrySnapshot()
     {
-        // Các lần đo tạo đối tượng mới, không sửa dữ liệu đã công bố.
-        lock (_telemetryLock) return _latestTelemetry;
+        lock (_telemetryLock)
+        {
+            return new ClientTelemetry
+            {
+                Timestamp = _latestTelemetry.Timestamp,
+                AdapterName = _latestTelemetry.AdapterName,
+                AdapterDescription = _latestTelemetry.AdapterDescription,
+                LocalIp = _latestTelemetry.LocalIp,
+                Gateway = _latestTelemetry.Gateway,
+                MacAddress = _latestTelemetry.MacAddress,
+                LinkSpeedBits = _latestTelemetry.LinkSpeedBits,
+                DownloadBytesPerSecond = _latestTelemetry.DownloadBytesPerSecond,
+                UploadBytesPerSecond = _latestTelemetry.UploadBytesPerSecond,
+                TotalDownloadedBytes = _latestTelemetry.TotalDownloadedBytes,
+                TotalUploadedBytes = _latestTelemetry.TotalUploadedBytes,
+                PingMs = _latestTelemetry.PingMs,
+                PingTimestamp = _latestTelemetry.PingTimestamp,
+                Connections = _latestTelemetry.Connections.ToList(),
+                TcpListeningPorts = _latestTelemetry.TcpListeningPorts?.ToList()
+            };
+        }
+    }
+
+    private void Exit_Click(object? sender, EventArgs e)
+    {
+        ShouldReturnToLogin = false;
+        Close();
+    }
+
+    private void HandleServerDisconnect(string message)
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+        try
+        {
+            BeginInvoke(new Action(() =>
+            {
+                if (IsDisposed) return;
+                // Chỉ ngắt kênh gửi dữ liệu tới Server; không đóng Client.
+                // Timer và BandwidthMonitor vẫn chạy độc lập để tiếp tục đo
+                // băng thông cục bộ sau khi Server ngắt theo dõi.
+                string reason = string.IsNullOrWhiteSpace(message)
+                    ? "Server đã ngắt phiên theo dõi."
+                    : message;
+                _lblStatus.Text = $"Đã ngắt kết nối Server. {reason} Băng thông vẫn đang được đo cục bộ.";
+                _lblLastUpdated.Text = DateTime.Now.ToString("HH:mm:ss");
+            }));
+        }
+        catch (InvalidOperationException) { }
     }
 
     private void SetConnectionStatus(string message)

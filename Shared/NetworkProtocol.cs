@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -6,22 +7,20 @@ namespace NetworkMonitor;
 /// <summary>DTO dùng chung cho giao thức TCP giữa Client và Server.</summary>
 public sealed class NetworkPacket
 {
-    public string Type { get; set; } = string.Empty; // Hello, Welcome, Telemetry, Disconnect, Rejected, Goodbye
+    public string Type { get; set; } = string.Empty; // Hello, Welcome, Telemetry, Disconnect, DisconnectAck, Rejected
+    public string ClientId { get; set; } = string.Empty;
     public string MachineName { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
     public ClientTelemetry? Telemetry { get; set; }
 }
 
-public sealed record ConnectionPage(long Sequence, int Offset, int Total, DateTime CapturedAt);
-
-public sealed record ClientTelemetry
+public sealed class ClientTelemetry
 {
     public DateTime Timestamp { get; set; } = DateTime.Now;
     public string AdapterName { get; set; } = "N/A";
     public string AdapterDescription { get; set; } = "N/A";
     public string LocalIp { get; set; } = "N/A";
-    public string Dns { get; set; } = "N/A";
-    public string SubnetMask { get; set; } = "N/A";
     public string Gateway { get; set; } = "N/A";
     public string MacAddress { get; set; } = "N/A";
     public long LinkSpeedBits { get; set; }
@@ -31,21 +30,16 @@ public sealed record ClientTelemetry
     public long TotalUploadedBytes { get; set; }
     public long PingMs { get; set; } = -1;
     public DateTime PingTimestamp { get; set; } = DateTime.MinValue;
-    // Page mô tả phần đang truyền. Published chỉ dùng cho bảng hoàn chỉnh cục bộ.
-    public ConnectionPage? Page { get; init; }
-    [JsonIgnore] public ConnectionPage? Published { get; init; }
-    public int? ConnectionCount { get; init; }
-    public int? ListeningPortCount { get; init; }
     public List<NetworkConnectionItem> Connections { get; set; } = new();
     // Cổng TCP LISTEN được đọc trực tiếp trên máy Client.
     // Null: chưa có dữ liệu; danh sách rỗng: đã đọc và không có cổng LISTEN.
     public List<int>? TcpListeningPorts { get; set; }
 }
 
+public sealed record DiscoveredServer(IPEndPoint Endpoint, string ServerInstanceId);
+
 public sealed class ClientSnapshot
 {
-    public string ReportedName { get; init; } = string.Empty;
-    public Guid SessionId { get; init; }
     public string ClientId { get; init; } = string.Empty;
     public string MachineName { get; init; } = string.Empty;
     public string UserName { get; init; } = string.Empty;
@@ -58,16 +52,19 @@ public sealed class ClientSnapshot
 public static class NetworkProtocol
 {
     public const int TcpPort = 45888;
-    // Chừa chỗ cho chuỗi Unicode được escape và danh sách cổng trong khung 512 KiB.
-    public const int PageSize = 160;
-    public const int MaxConnections = 8192;
-    public const int MaxPorts = 4096;
 
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        MaxDepth = 10,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        PropertyNameCaseInsensitive = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
+
+    public static string Serialize(NetworkPacket packet) => JsonSerializer.Serialize(packet, JsonOptions);
+
+    public static NetworkPacket? Deserialize(string json)
+    {
+        try { return JsonSerializer.Deserialize<NetworkPacket>(json, JsonOptions); }
+        catch (JsonException) { return null; }
+    }
 }

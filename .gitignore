@@ -11,11 +11,6 @@
 *.sln.docstates
 *.suo
 
-## Designer artifacts for code-only parts of ServerForm
-/Server/ServerForm.Hotspot.resx
-/Server/ServerForm.Security.resx
-/Server/ServerForm.Monitoring.resx
-
 ## OS generated files
 Thumbs.db
 ehthumbs.db

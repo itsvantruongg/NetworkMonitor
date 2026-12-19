@@ -1,85 +1,214 @@
-using System.Net.Security;
+using System.Net;
 using System.Net.Sockets;
-using System.Security.Authentication;
-using System.Security.Cryptography.X509Certificates;
+using System.Text;
 
 namespace NetworkMonitor;
 
-internal sealed class ClientConnectionService
+/// <summary>Client kết nối tới IP Server đã nhập, gửi telemetry và nhận lệnh ngắt phiên.</summary>
+public sealed class ClientConnectionService
 {
-    public async Task RunAsync(LoginInfo login, X509Certificate2 identity,
-        Func<ClientTelemetry> snapshot, Action<string> status, CancellationToken token)
+    private readonly string _clientId = ClientIdentity.GetOrCreate();
+    public string ClientId => _clientId;
+
+    public async Task RunAsync(
+        string serverAddress,
+        string displayName,
+        Func<ClientTelemetry> telemetryProvider,
+        Action<string> statusChanged,
+        Action<bool> reportingChanged,
+        Action<string> serverDisconnected,
+        CancellationToken cancellationToken)
     {
-        int delay = 2;
-        while (!token.IsCancellationRequested)
+        while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
-                status("Đang xác thực máy chủ…");
-                using var tcp = new TcpClient();
-                using var auth = CancellationTokenSource.CreateLinkedTokenSource(token);
-                auth.CancelAfter(TimeSpan.FromSeconds(10));
-                await tcp.ConnectAsync(login.ServerAddress, login.Port, auth.Token);
-                using var tls = new SslStream(tcp.GetStream());
-                await tls.AuthenticateAsClientAsync(SecureChannel.ForClient(identity, login.ServerPin), auth.Token);
-                if (!tls.IsMutuallyAuthenticated) throw new AuthenticationException();
-                await SecureChannel.WriteAsync(tls, new()
+                statusChanged($"Đang kết nối tới Server {serverAddress}...");
+                IPAddress[] addresses;
+                if (IPAddress.TryParse(serverAddress, out var parsed))
+                    addresses = new[] { parsed };
+                else
+                    addresses = await Dns.GetHostAddressesAsync(serverAddress, cancellationToken);
+
+                Exception? lastError = null;
+                bool connected = false;
+                foreach (var address in addresses)
                 {
-                    Type = "Hello", MachineName = login.DisplayName, UserName = Environment.UserName
-                }, auth.Token);
-                var response = await SecureChannel.ReadAsync(tls, auth.Token);
-                if (response.Type != "Welcome")
-                {
-                    status("Phiên bị từ chối. Kiểm tra máy đã đăng nhập hoặc mã ghép nối.");
-                    return;
+                    using var tcp = new TcpClient(address.AddressFamily) { NoDelay = true };
+                    try
+                    {
+                        using var connectTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        connectTimeout.CancelAfter(TimeSpan.FromSeconds(5));
+                        await tcp.ConnectAsync(new IPEndPoint(address, NetworkProtocol.TcpPort), connectTimeout.Token);
+
+                        using var stream = tcp.GetStream();
+                        using var reader = new StreamReader(stream, Encoding.UTF8, false, 16 * 1024, leaveOpen: true);
+                        using var writer = new StreamWriter(stream, new UTF8Encoding(false), 16 * 1024, leaveOpen: true) { AutoFlush = true };
+
+                        await writer.WriteLineAsync(NetworkProtocol.Serialize(new NetworkPacket
+                        {
+                            Type = "Hello",
+                            ClientId = _clientId,
+                            MachineName = displayName,
+                            UserName = Environment.UserName
+                        }));
+
+                        string? responseLine = await reader.ReadLineAsync(cancellationToken);
+                        NetworkPacket? response = responseLine == null ? null : NetworkProtocol.Deserialize(responseLine);
+                        if (response?.Type == "Disconnect")
+                        {
+                            reportingChanged(false);
+                            serverDisconnected(response.Message);
+                            return;
+                        }
+                        if (response?.Type != "Welcome")
+                        {
+                            statusChanged(response?.Message ?? "Server không phản hồi hợp lệ.");
+                            lastError = new IOException(response?.Message ?? "Server rejected the connection.");
+                            break;
+                        }
+
+                        connected = true;
+                        statusChanged($"Đã kết nối Server {address}.");
+                        reportingChanged(true);
+                        using var connectionCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        using var writeLock = new SemaphoreSlim(1, 1);
+                        int disconnectedByServer = 0;
+                        Task receiveTask = ReceiveCommandsAsync(
+                            reader,
+                            writer,
+                            writeLock,
+                            _clientId,
+                            message =>
+                            {
+                                Interlocked.Exchange(ref disconnectedByServer, 1);
+                                reportingChanged(false);
+                                serverDisconnected(message);
+                                connectionCts.Cancel();
+                            },
+                            connectionCts.Token);
+
+                        try
+                        {
+                            while (!connectionCts.IsCancellationRequested)
+                            {
+                                var packet = new NetworkPacket
+                                {
+                                    Type = "Telemetry",
+                                    ClientId = _clientId,
+                                    Telemetry = telemetryProvider()
+                                };
+                                await WritePacketAsync(writer, writeLock, packet, connectionCts.Token);
+                                await Task.Delay(1000, connectionCts.Token);
+                            }
+                        }
+                        catch (OperationCanceledException) { }
+                        catch (IOException) { }
+                        finally
+                        {
+                            connectionCts.Cancel();
+                            try { await receiveTask; } catch { }
+                            reportingChanged(false);
+                        }
+
+                        if (Volatile.Read(ref disconnectedByServer) == 1)
+                            return;
+
+                        lastError = new IOException("Kết nối tới Server đã đóng.");
+                        break;
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex) when (ex is SocketException or IOException or ObjectDisposedException or OperationCanceledException)
+                    {
+                        lastError = ex;
+                    }
                 }
-                delay = 2;
-                status($"Đã kết nối • {login.ServerAddress}:{login.Port} • TLS hai chiều");
-                await ShareAsync(tls, snapshot, token);
-                status("Máy chủ đã ngắt theo dõi. Vẫn đang đo tại máy này.");
-                return;
+
+                if (!connected)
+                    statusChanged($"Chưa kết nối được Server. {lastError?.Message ?? "Đang thử lại..."}");
+                else
+                    statusChanged("Mất kết nối Server. Đang tự động kết nối lại...");
+
+                reportingChanged(false);
+                await Task.Delay(2500, cancellationToken);
             }
-            catch (Exception) when (token.IsCancellationRequested) { return; }
-            catch (AuthenticationException)
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                status("Xác thực thất bại. Đối chiếu mã hai bên, sau đó kết nối lại.");
-                return;
-            }
-            catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException)
-            {
-                status($"Chưa kết nối. Kiểm tra phê duyệt và mạng • Thử lại sau {delay} giây.");
+                break;
             }
             catch (Exception ex)
             {
-                status($"Đã dừng chia sẻ • {ex.GetType().Name}");
-                return;
+                statusChanged($"Không thể kết nối Server: {ex.Message}. Đang thử lại...");
+                reportingChanged(false);
+                try { await Task.Delay(2500, cancellationToken); }
+                catch (OperationCanceledException) { break; }
             }
-            try { await Task.Delay(TimeSpan.FromSeconds(delay), token); }
-            catch (OperationCanceledException) { return; }
-            delay = Math.Min(delay * 2, 30);
         }
     }
 
-    private static async Task ShareAsync(SslStream tls, Func<ClientTelemetry> snapshot, CancellationToken token)
+    private static async Task WritePacketAsync(
+        StreamWriter writer,
+        SemaphoreSlim writeLock,
+        NetworkPacket packet,
+        CancellationToken cancellationToken)
     {
-        using var stop = CancellationTokenSource.CreateLinkedTokenSource(token);
-        var pages = new ConnectionPageSender();
-        var command = SecureChannel.ReadAsync(tls, stop.Token, Timeout.Infinite);
+        await writeLock.WaitAsync(cancellationToken);
         try
         {
-            while (!command.IsCompleted)
-            {
-                await SecureChannel.WriteAsync(tls, new() { Type = "Telemetry", Telemetry = pages.Next(snapshot()) }, stop.Token);
-                var next = Task.Delay(pages.HasMore ? 400 : 1000, stop.Token);
-                if (await Task.WhenAny(command, next) == command) break;
-                await next;
-            }
-            if ((await command).Type != "Disconnect") throw new InvalidDataException();
+            await writer.WriteLineAsync(NetworkProtocol.Serialize(packet));
         }
         finally
         {
-            stop.Cancel();
-            try { await command; } catch (Exception) when (stop.IsCancellationRequested) { }
+            writeLock.Release();
         }
+    }
+
+    private static async Task ReceiveCommandsAsync(
+        StreamReader reader,
+        StreamWriter writer,
+        SemaphoreSlim writeLock,
+        string clientId,
+        Action<string> serverDisconnected,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                string? line = await reader.ReadLineAsync(cancellationToken);
+                if (line == null) break;
+                NetworkPacket? packet = NetworkProtocol.Deserialize(line);
+                if (packet?.Type == "Disconnect")
+                {
+                    string message = string.IsNullOrWhiteSpace(packet.Message)
+                        ? "Phiên Client đã bị ngắt bởi quản trị viên Server."
+                        : packet.Message;
+
+                    // Xác nhận lệnh ngắt với Server trước khi Client đóng socket.
+                    // Ghi có khóa đồng bộ để không đè lên gói Telemetry đang gửi.
+                    try
+                    {
+                        await WritePacketAsync(writer, writeLock, new NetworkPacket
+                        {
+                            Type = "DisconnectAck",
+                            ClientId = clientId
+                        }, CancellationToken.None);
+                    }
+                    catch (IOException) { }
+                    catch (ObjectDisposedException) { }
+                    catch (SocketException) { }
+
+                    serverDisconnected(message);
+                    break;
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (IOException) { }
+        catch (ObjectDisposedException) { }
+        catch (SocketException) { }
     }
 }

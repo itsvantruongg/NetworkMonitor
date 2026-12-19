@@ -15,2630 +15,1289 @@ partial class ServerForm
 
     private void InitializeComponent()
     {
+        DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+        DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+        frame = new TableLayoutPanel();
         _tabs = new TabControl();
-        _overviewTab = new TabPage();
-        _summary = new GroupBox();
-        _lblDeviceCountCaption = new Label();
+        overviewPage = new TabPage();
+        overviewLayout = new TableLayoutPanel();
+        serverGroup = new GroupBox();
+        serverTotals = new TableLayoutPanel();
+        _serverInfo = new Label();
+        _serverStatsButton = new Button();
+        serverDownloadLabel = new Label();
+        serverUploadLabel = new Label();
+        serverPingLabel = new Label();
+        serverTcpLabel = new Label();
+        _serverDownload = new Label();
+        _serverUpload = new Label();
+        _serverPing = new Label();
+        _serverTcp = new Label();
+        _serverDownloaded = new Label();
+        _serverUploaded = new Label();
+        _serverGateway = new Label();
+        serverTcpScope = new Label();
+        overviewGroup = new GroupBox();
+        clientTotals = new TableLayoutPanel();
+        metric0 = new TableLayoutPanel();
+        caption0 = new Label();
         _lblDeviceCount = new Label();
-        _lblTotalConnectionsCaption = new Label();
-        _lblTotalConnections = new Label();
-        _lblTotalDownloadCaption = new Label();
+        metric1 = new TableLayoutPanel();
+        caption1 = new Label();
         _lblTotalDownload = new Label();
-        _lblTotalUploadCaption = new Label();
+        metric2 = new TableLayoutPanel();
+        caption2 = new Label();
         _lblTotalUpload = new Label();
-        _deviceList = new GroupBox();
-        _overviewSearchLabel = new Label();
-        _overviewFilter = new TextBox();
-        _overviewMode = new ComboBox();
-        _clearOverview = new Button();
-        _overviewCount = new Label();
-        _overviewGrid_name = new DataGridViewTextBoxColumn();
-        _overviewGrid_ip = new DataGridViewTextBoxColumn();
-        _overviewGrid_mode = new DataGridViewTextBoxColumn();
-        _overviewGrid_verified = new DataGridViewTextBoxColumn();
-        _overviewGrid_down = new DataGridViewTextBoxColumn();
-        _overviewGrid_up = new DataGridViewTextBoxColumn();
-        _overviewGrid_since = new DataGridViewTextBoxColumn();
-        _overviewGrid = new DataGridView();
-        _overviewNote = new Label();
-        _refreshOverview = new Button();
-        _openClients = new Button();
-        _openWifi = new Button();
-        _exportOverview = new Button();
-        _clientTab = new TabPage();
-        _networkSettings = new GroupBox();
-        _bindLabel = new Label();
-        _bind = new ComboBox();
-        _reloadIps = new Button();
-        _portLabel = new Label();
-        _port = new NumericUpDown();
-        _allowedLabel = new Label();
-        _allowed = new TextBox();
-        _start = new Button();
-        _clientSplit = new SplitContainer();
-        _devicesGroup = new GroupBox();
-        _deviceSearchLabel = new Label();
-        _deviceFilter = new TextBox();
-        _clearDevice = new Button();
-        _deviceCount = new Label();
-        _exportAllConnections = new Button();
+        metric3 = new TableLayoutPanel();
+        caption3 = new Label();
+        _lblTotalConnections = new Label();
+        devicesGroup = new GroupBox();
+        devicesLayout = new TableLayoutPanel();
+        deviceTools = new Panel();
+        findDeviceLabel = new Label();
+        _clientSearch = new TextBox();
+        clearClients = new Button();
+        refreshClients = new Button();
+        _allCsv = new Button();
         _disconnect = new Button();
-        _devicesGrid_machine = new DataGridViewTextBoxColumn();
-        _devicesGrid_user = new DataGridViewTextBoxColumn();
-        _devicesGrid_ip = new DataGridViewTextBoxColumn();
-        _devicesGrid_adapter = new DataGridViewTextBoxColumn();
-        _devicesGrid_download = new DataGridViewTextBoxColumn();
-        _devicesGrid_upload = new DataGridViewTextBoxColumn();
-        _devicesGrid_connections = new DataGridViewTextBoxColumn();
-        _devicesGrid_ping = new DataGridViewTextBoxColumn();
-        _devicesGrid_seen = new DataGridViewTextBoxColumn();
         _devicesGrid = new DataGridView();
+        devicesGridMachine = new DataGridViewTextBoxColumn();
+        devicesGridUser = new DataGridViewTextBoxColumn();
+        devicesGridIp = new DataGridViewTextBoxColumn();
+        devicesGridAdapter = new DataGridViewTextBoxColumn();
+        devicesGridDownload = new DataGridViewTextBoxColumn();
+        devicesGridUpload = new DataGridViewTextBoxColumn();
+        devicesGridPing = new DataGridViewTextBoxColumn();
+        devicesGridConnections = new DataGridViewTextBoxColumn();
+        devicesGridSeen = new DataGridViewTextBoxColumn();
+        detailsLayout = new TableLayoutPanel();
+        selectedGroup = new GroupBox();
+        selectedLayout = new TableLayoutPanel();
+        selectedTools = new Panel();
         _lblSelectedInfo = new Label();
-        _clientDetails = new TabControl();
-        _connectionTab = new TabPage();
-        _connectionSearchLabel = new Label();
-        _connectionFilter = new TextBox();
-        _connectionProtocol = new ComboBox();
-        _connectionState = new ComboBox();
-        _clearConnection = new Button();
-        _exportConnections = new Button();
-        _connectionsGrid_process = new DataGridViewTextBoxColumn();
-        _connectionsGrid_pid = new DataGridViewTextBoxColumn();
-        _connectionsGrid_protocol = new DataGridViewTextBoxColumn();
-        _connectionsGrid_local = new DataGridViewTextBoxColumn();
-        _connectionsGrid_remote = new DataGridViewTextBoxColumn();
-        _connectionsGrid_state = new DataGridViewTextBoxColumn();
+        _selectedCsv = new Button();
         _connectionsGrid = new DataGridView();
-        _connectionCount = new Label();
-        _networkTab = new TabPage();
-        _detailSplit = new SplitContainer();
-        _networkGrid_metric = new DataGridViewTextBoxColumn();
-        _networkGrid_value = new DataGridViewTextBoxColumn();
-        _networkGrid = new DataGridView();
-        _chartGroup = new GroupBox();
+        connectionsGridProcess = new DataGridViewTextBoxColumn();
+        connectionsGridPid = new DataGridViewTextBoxColumn();
+        connectionsGridProtocol = new DataGridViewTextBoxColumn();
+        connectionsGridLocal = new DataGridViewTextBoxColumn();
+        connectionsGridRemote = new DataGridViewTextBoxColumn();
+        connectionsGridState = new DataGridViewTextBoxColumn();
+        _detailInfo = new Label();
+        overviewPlotGroup = new GroupBox();
         _plot = new ScottPlot.WinForms.FormsPlot();
-        _hotspotTab = new TabPage();
-        _wifiConfig = new GroupBox();
-        _wifiStatus = new Label();
-        _refreshWifi = new Button();
-        _toggleWifi = new Button();
-        _ssidLabel = new Label();
-        _ssid = new TextBox();
-        _passLabel = new Label();
-        _password = new TextBox();
-        _saveWifi = new Button();
-        _wifiGuide = new Label();
-        _wifiDevices = new GroupBox();
-        _wifiSearchLabel = new Label();
-        _wifiFilter = new TextBox();
-        _wifiMode = new ComboBox();
-        _clearWifi = new Button();
-        _wifiCount = new Label();
-        _wifiGrid_name = new DataGridViewTextBoxColumn();
-        _wifiGrid_ip = new DataGridViewTextBoxColumn();
-        _wifiGrid_mac = new DataGridViewTextBoxColumn();
-        _wifiGrid_status = new DataGridViewTextBoxColumn();
-        _wifiGrid_first = new DataGridViewTextBoxColumn();
-        _wifiGrid_last = new DataGridViewTextBoxColumn();
-        _wifiGrid_duration = new DataGridViewTextBoxColumn();
-        _wifiGrid_client = new DataGridViewTextBoxColumn();
-        _wifiGrid = new DataGridView();
-        _wifiNotice = new Label();
-        _wifiTraffic = new Label();
-        _statsTab = new TabPage();
-        _statsHeading = new Label();
-        _statsClient = new ComboBox();
-        _lblStatsClient = new Label();
-        _statsSplit = new SplitContainer();
-        _statsGroup = new GroupBox();
-        _statsGrid_metric = new DataGridViewTextBoxColumn();
-        _statsGrid_value = new DataGridViewTextBoxColumn();
-        _statsGrid = new DataGridView();
-        _chartSplit = new SplitContainer();
-        _bandwidthHistory = new GroupBox();
-        _statsBandwidthPlot = new ScottPlot.WinForms.FormsPlot();
-        _pingHistory = new GroupBox();
-        _statsPingPlot = new ScottPlot.WinForms.FormsPlot();
-        _scanTab = new TabPage();
-        _scanOptions = new GroupBox();
-        _targetHeading = new Label();
-        _cmbScanDevice = new ComboBox();
-        _reloadScan = new Button();
-        _from = new Label();
-        _numStartPort = new NumericUpDown();
-        _to = new Label();
-        _numEndPort = new NumericUpDown();
-        _timeout = new Label();
-        _numTimeout = new NumericUpDown();
-        _btnStartScan = new Button();
-        _btnStopScan = new Button();
-        _lblScanTarget = new Label();
-        _scanResults = new GroupBox();
-        _scanSearchLabel = new Label();
-        _txtScanFilter = new TextBox();
-        _cmbScanStatus = new ComboBox();
-        _clearScan = new Button();
-        _scanCount = new Label();
-        _exportScan = new Button();
-        _exportAllScan = new Button();
-        _scanGrid_target = new DataGridViewTextBoxColumn();
-        _scanGrid_port = new DataGridViewTextBoxColumn();
-        _scanGrid_service = new DataGridViewTextBoxColumn();
-        _scanGrid_status = new DataGridViewTextBoxColumn();
-        _scanGrid_latency = new DataGridViewTextBoxColumn();
-        _scanGrid = new DataGridView();
-        _scanProgress = new ProgressBar();
-        _lblScanStatus = new Label();
-        _securityTab = new TabPage();
-        _pairing = new GroupBox();
-        _pinHeading = new Label();
-        _serverPin = new TextBox();
-        _copyPin = new Button();
-        _peerLabel = new Label();
-        _peerName = new TextBox();
-        _pinHelp = new Label();
-        _peerPinLabel = new Label();
-        _peerPin = new TextBox();
-        _approve = new Button();
-        _securityStatus = new Label();
-        _securityEndpoint = new Label();
-        _securitySplit = new SplitContainer();
-        _trustedGroup = new GroupBox();
-        _trustSearchLabel = new Label();
-        _trustFilter = new TextBox();
-        _trustMode = new ComboBox();
-        _clearTrust = new Button();
-        _trustGrid_label = new DataGridViewTextBoxColumn();
-        _trustGrid_status = new DataGridViewTextBoxColumn();
-        _trustGrid_approved = new DataGridViewTextBoxColumn();
-        _trustGrid_pin = new DataGridViewTextBoxColumn();
-        _trustGrid = new DataGridView();
-        _trustCount = new Label();
-        _revoke = new Button();
-        _auditGroup = new GroupBox();
-        _auditSearchLabel = new Label();
-        _auditFilter = new TextBox();
-        _auditMode = new ComboBox();
-        _clearAudit = new Button();
-        _audit = new ListBox();
-        _auditCount = new Label();
+        statisticsPage = new TabPage();
+        statisticsLayout = new TableLayoutPanel();
+        statisticsTools = new Panel();
+        statsClientLabel = new Label();
+        _statsClients = new ComboBox();
+        statsAdapterLabel = new Label();
+        _statsAdapter = new ComboBox();
+        _stats = new StatisticsView();
+        activityPage = new TabPage();
+        activityLayout = new TableLayoutPanel();
+        activityTools = new Panel();
+        activityDeviceLabel = new Label();
+        _activityDevice = new ComboBox();
+        refreshActivity = new Button();
+        _activity = new ActivityView();
         _lblServerStatus = new Label();
+        frame.SuspendLayout();
         _tabs.SuspendLayout();
-        _overviewTab.SuspendLayout();
-        _summary.SuspendLayout();
-        _deviceList.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_overviewGrid).BeginInit();
-        _clientTab.SuspendLayout();
-        _networkSettings.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_port).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)_clientSplit).BeginInit();
-        _clientSplit.SuspendLayout();
-        _clientSplit.Panel1.SuspendLayout();
-        _clientSplit.Panel2.SuspendLayout();
-        _devicesGroup.SuspendLayout();
+        overviewPage.SuspendLayout();
+        overviewLayout.SuspendLayout();
+        serverGroup.SuspendLayout();
+        serverTotals.SuspendLayout();
+        overviewGroup.SuspendLayout();
+        clientTotals.SuspendLayout();
+        metric0.SuspendLayout();
+        metric1.SuspendLayout();
+        metric2.SuspendLayout();
+        metric3.SuspendLayout();
+        devicesGroup.SuspendLayout();
+        devicesLayout.SuspendLayout();
+        deviceTools.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_devicesGrid).BeginInit();
-        _clientDetails.SuspendLayout();
-        _connectionTab.SuspendLayout();
+        detailsLayout.SuspendLayout();
+        selectedGroup.SuspendLayout();
+        selectedLayout.SuspendLayout();
+        selectedTools.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_connectionsGrid).BeginInit();
-        _networkTab.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_detailSplit).BeginInit();
-        _detailSplit.SuspendLayout();
-        _detailSplit.Panel1.SuspendLayout();
-        _detailSplit.Panel2.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_networkGrid).BeginInit();
-        _chartGroup.SuspendLayout();
-        _hotspotTab.SuspendLayout();
-        _wifiConfig.SuspendLayout();
-        _wifiDevices.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_wifiGrid).BeginInit();
-        _statsTab.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_statsSplit).BeginInit();
-        _statsSplit.SuspendLayout();
-        _statsSplit.Panel1.SuspendLayout();
-        _statsSplit.Panel2.SuspendLayout();
-        _statsGroup.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_statsGrid).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)_chartSplit).BeginInit();
-        _chartSplit.SuspendLayout();
-        _chartSplit.Panel1.SuspendLayout();
-        _chartSplit.Panel2.SuspendLayout();
-        _bandwidthHistory.SuspendLayout();
-        _pingHistory.SuspendLayout();
-        _scanTab.SuspendLayout();
-        _scanOptions.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_numStartPort).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)_numEndPort).BeginInit();
-        ((System.ComponentModel.ISupportInitialize)_numTimeout).BeginInit();
-        _scanResults.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_scanGrid).BeginInit();
-        _securityTab.SuspendLayout();
-        _pairing.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_securitySplit).BeginInit();
-        _securitySplit.SuspendLayout();
-        _securitySplit.Panel1.SuspendLayout();
-        _securitySplit.Panel2.SuspendLayout();
-        _trustedGroup.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)_trustGrid).BeginInit();
-        _auditGroup.SuspendLayout();
+        overviewPlotGroup.SuspendLayout();
+        statisticsPage.SuspendLayout();
+        statisticsLayout.SuspendLayout();
+        statisticsTools.SuspendLayout();
+        activityPage.SuspendLayout();
+        activityLayout.SuspendLayout();
+        activityTools.SuspendLayout();
         SuspendLayout();
-        //
+        // 
+        // frame
+        // 
+        frame.ColumnCount = 1;
+        frame.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        frame.Controls.Add(_tabs, 0, 0);
+        frame.Controls.Add(_lblServerStatus, 0, 1);
+        frame.Dock = DockStyle.Fill;
+        frame.Location = new Point(7, 8);
+        frame.Margin = new Padding(0);
+        frame.Name = "frame";
+        frame.RowCount = 2;
+        frame.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        frame.RowStyles.Add(new RowStyle(SizeType.Absolute, 37F));
+        frame.Size = new Size(1257, 931);
+        frame.TabIndex = 0;
+        // 
         // _tabs
-        //
-        _tabs.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _tabs.Location = new Point(10, 9);
+        // 
+        _tabs.Controls.Add(overviewPage);
+        _tabs.Controls.Add(statisticsPage);
+        _tabs.Controls.Add(activityPage);
+        _tabs.Dock = DockStyle.Fill;
+        _tabs.Location = new Point(3, 4);
+        _tabs.Margin = new Padding(3, 4, 3, 4);
         _tabs.Name = "_tabs";
-        _tabs.Size = new Size(1040, 594);
-        _tabs.TabIndex = 0;
         _tabs.SelectedIndex = 0;
-        _tabs.Controls.Add(_overviewTab);
-        _tabs.Controls.Add(_clientTab);
-        _tabs.Controls.Add(_hotspotTab);
-        _tabs.Controls.Add(_statsTab);
-        _tabs.Controls.Add(_scanTab);
-        _tabs.Controls.Add(_securityTab);
-        //
-        // _overviewTab
-        //
-        _overviewTab.Location = new Point(4, 24);
-        _overviewTab.Name = "_overviewTab";
-        _overviewTab.Size = new Size(1032, 566);
-        _overviewTab.TabIndex = 0;
-        _overviewTab.Text = "Tổng quan";
-        _overviewTab.UseVisualStyleBackColor = true;
-        _overviewTab.Controls.Add(_summary);
-        _overviewTab.Controls.Add(_deviceList);
-        _overviewTab.Controls.Add(_overviewNote);
-        _overviewTab.Controls.Add(_refreshOverview);
-        _overviewTab.Controls.Add(_openClients);
-        _overviewTab.Controls.Add(_openWifi);
-        _overviewTab.Controls.Add(_exportOverview);
-        //
-        // _summary
-        //
-        _summary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _summary.Location = new Point(10, 9);
-        _summary.Name = "_summary";
-        _summary.Size = new Size(1012, 80);
-        _summary.TabIndex = 0;
-        _summary.TabStop = false;
-        _summary.Text = "Thông tin tổng quan";
-        _summary.Controls.Add(_lblDeviceCountCaption);
-        _summary.Controls.Add(_lblDeviceCount);
-        _summary.Controls.Add(_lblTotalConnectionsCaption);
-        _summary.Controls.Add(_lblTotalConnections);
-        _summary.Controls.Add(_lblTotalDownloadCaption);
-        _summary.Controls.Add(_lblTotalDownload);
-        _summary.Controls.Add(_lblTotalUploadCaption);
-        _summary.Controls.Add(_lblTotalUpload);
-        //
-        // _lblDeviceCountCaption
-        //
-        _lblDeviceCountCaption.Location = new Point(14, 20);
-        _lblDeviceCountCaption.Name = "_lblDeviceCountCaption";
-        _lblDeviceCountCaption.Size = new Size(140, 23);
-        _lblDeviceCountCaption.TabIndex = 0;
-        _lblDeviceCountCaption.AutoEllipsis = true;
-        _lblDeviceCountCaption.Text = "Số thiết bị";
-        _lblDeviceCountCaption.TextAlign = ContentAlignment.MiddleLeft;
-        _lblDeviceCountCaption.UseMnemonic = false;
-        //
+        _tabs.Size = new Size(1251, 886);
+        _tabs.TabIndex = 0;
+        _tabs.SelectedIndexChanged += Tab_Changed;
+        // 
+        // overviewPage
+        // 
+        overviewPage.AutoScroll = true;
+        overviewPage.Controls.Add(overviewLayout);
+        overviewPage.Location = new Point(4, 29);
+        overviewPage.Margin = new Padding(3, 4, 3, 4);
+        overviewPage.Name = "overviewPage";
+        overviewPage.Padding = new Padding(7, 8, 7, 8);
+        overviewPage.Size = new Size(1243, 853);
+        overviewPage.TabIndex = 0;
+        overviewPage.Text = "Tổng quan";
+        overviewPage.UseVisualStyleBackColor = true;
+        // 
+        // overviewLayout
+        // 
+        overviewLayout.ColumnCount = 2;
+        overviewLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 61F));
+        overviewLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 39F));
+        overviewLayout.Controls.Add(serverGroup, 0, 0);
+        overviewLayout.Controls.Add(overviewGroup, 1, 0);
+        overviewLayout.SetColumnSpan(devicesGroup, 2);
+        overviewLayout.SetColumnSpan(detailsLayout, 2);
+        overviewLayout.Controls.Add(devicesGroup, 0, 1);
+        overviewLayout.Controls.Add(detailsLayout, 0, 2);
+        overviewLayout.Dock = DockStyle.Fill;
+        overviewLayout.Location = new Point(7, 8);
+        overviewLayout.Margin = new Padding(0);
+        overviewLayout.MinimumSize = new Size(0, 710);
+        overviewLayout.Name = "overviewLayout";
+        overviewLayout.RowCount = 3;
+        overviewLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 160F));
+        overviewLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 43F));
+        overviewLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 57F));
+        overviewLayout.Size = new Size(1229, 837);
+        overviewLayout.TabIndex = 0;
+        // serverGroup
+        serverGroup.Controls.Add(serverTotals);
+        serverGroup.Dock = DockStyle.Fill;
+        serverGroup.Location = new Point(3, 4);
+        serverGroup.Margin = new Padding(3, 4, 3, 4);
+        serverGroup.Name = "serverGroup";
+        serverGroup.Padding = new Padding(9, 5, 9, 9);
+        serverGroup.Size = new Size(743, 152);
+        serverGroup.TabIndex = 0;
+        serverGroup.TabStop = false;
+        serverGroup.Text = "Máy chủ (máy này)";
+        // serverTotals
+        serverTotals.ColumnCount = 4;
+        serverTotals.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        serverTotals.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        serverTotals.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        serverTotals.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        serverTotals.SetColumnSpan(_serverInfo, 3);
+        serverTotals.Controls.Add(_serverInfo, 0, 0);
+        serverTotals.Controls.Add(_serverStatsButton, 3, 0);
+        serverTotals.Controls.Add(serverDownloadLabel, 0, 1);
+        serverTotals.Controls.Add(serverUploadLabel, 1, 1);
+        serverTotals.Controls.Add(serverPingLabel, 2, 1);
+        serverTotals.Controls.Add(serverTcpLabel, 3, 1);
+        serverTotals.Controls.Add(_serverDownload, 0, 2);
+        serverTotals.Controls.Add(_serverUpload, 1, 2);
+        serverTotals.Controls.Add(_serverPing, 2, 2);
+        serverTotals.Controls.Add(_serverTcp, 3, 2);
+        serverTotals.Controls.Add(_serverDownloaded, 0, 3);
+        serverTotals.Controls.Add(_serverUploaded, 1, 3);
+        serverTotals.Controls.Add(_serverGateway, 2, 3);
+        serverTotals.Controls.Add(serverTcpScope, 3, 3);
+        serverTotals.Dock = DockStyle.Fill;
+        serverTotals.Location = new Point(9, 25);
+        serverTotals.Margin = new Padding(0);
+        serverTotals.Name = "serverTotals";
+        serverTotals.RowCount = 4;
+        serverTotals.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+        serverTotals.RowStyles.Add(new RowStyle(SizeType.Percent, 33F));
+        serverTotals.RowStyles.Add(new RowStyle(SizeType.Percent, 34F));
+        serverTotals.RowStyles.Add(new RowStyle(SizeType.Percent, 33F));
+        serverTotals.Size = new Size(725, 118);
+        serverTotals.TabIndex = 0;
+        // _serverInfo
+        _serverInfo.AutoEllipsis = true;
+        _serverInfo.Dock = DockStyle.Fill;
+        _serverInfo.Location = new Point(3, 0);
+        _serverInfo.Name = "_serverInfo";
+        _serverInfo.Size = new Size(537, 40);
+        _serverInfo.TabIndex = 0;
+        _serverInfo.Text = "Chưa có thông tin card mạng";
+        _serverInfo.TextAlign = ContentAlignment.MiddleLeft;
+        _serverInfo.UseMnemonic = false;
+        // _serverStatsButton
+        _serverStatsButton.Dock = DockStyle.Fill;
+        _serverStatsButton.Location = new Point(546, 2);
+        _serverStatsButton.Margin = new Padding(3, 2, 3, 2);
+        _serverStatsButton.Name = "_serverStatsButton";
+        _serverStatsButton.Size = new Size(176, 36);
+        _serverStatsButton.TabIndex = 1;
+        _serverStatsButton.Text = "Xem thống kê";
+        _serverStatsButton.UseVisualStyleBackColor = true;
+        _serverStatsButton.Click += ServerStats_Click;
+        // serverDownloadLabel
+        serverDownloadLabel.AutoEllipsis = true;
+        serverDownloadLabel.Dock = DockStyle.Fill;
+        serverDownloadLabel.Location = new Point(3, 40);
+        serverDownloadLabel.Name = "serverDownloadLabel";
+        serverDownloadLabel.Size = new Size(175, 25);
+        serverDownloadLabel.TabIndex = 2;
+        serverDownloadLabel.Text = "Tải xuống";
+        serverDownloadLabel.TextAlign = ContentAlignment.MiddleLeft;
+        serverDownloadLabel.UseMnemonic = false;
+        // serverUploadLabel
+        serverUploadLabel.AutoEllipsis = true;
+        serverUploadLabel.Dock = DockStyle.Fill;
+        serverUploadLabel.Location = new Point(184, 40);
+        serverUploadLabel.Name = "serverUploadLabel";
+        serverUploadLabel.Size = new Size(175, 25);
+        serverUploadLabel.TabIndex = 3;
+        serverUploadLabel.Text = "Tải lên";
+        serverUploadLabel.TextAlign = ContentAlignment.MiddleLeft;
+        serverUploadLabel.UseMnemonic = false;
+        // serverPingLabel
+        serverPingLabel.AutoEllipsis = true;
+        serverPingLabel.Dock = DockStyle.Fill;
+        serverPingLabel.Location = new Point(365, 40);
+        serverPingLabel.Name = "serverPingLabel";
+        serverPingLabel.Size = new Size(175, 25);
+        serverPingLabel.TabIndex = 4;
+        serverPingLabel.Text = "Ping gateway";
+        serverPingLabel.TextAlign = ContentAlignment.MiddleLeft;
+        serverPingLabel.UseMnemonic = false;
+        // serverTcpLabel
+        serverTcpLabel.AutoEllipsis = true;
+        serverTcpLabel.Dock = DockStyle.Fill;
+        serverTcpLabel.Location = new Point(546, 40);
+        serverTcpLabel.Name = "serverTcpLabel";
+        serverTcpLabel.Size = new Size(176, 25);
+        serverTcpLabel.TabIndex = 5;
+        serverTcpLabel.Text = "TCP/UDP";
+        serverTcpLabel.TextAlign = ContentAlignment.MiddleLeft;
+        serverTcpLabel.UseMnemonic = false;
+        // _serverDownload
+        _serverDownload.AutoEllipsis = true;
+        _serverDownload.Dock = DockStyle.Fill;
+        _serverDownload.ForeColor = Color.FromArgb(0, 102, 184);
+        _serverDownload.Location = new Point(3, 65);
+        _serverDownload.Name = "_serverDownload";
+        _serverDownload.Size = new Size(175, 26);
+        _serverDownload.TabIndex = 6;
+        _serverDownload.Text = "—";
+        _serverDownload.TextAlign = ContentAlignment.MiddleLeft;
+        _serverDownload.UseMnemonic = false;
+        // _serverUpload
+        _serverUpload.AutoEllipsis = true;
+        _serverUpload.Dock = DockStyle.Fill;
+        _serverUpload.ForeColor = Color.FromArgb(16, 124, 65);
+        _serverUpload.Location = new Point(184, 65);
+        _serverUpload.Name = "_serverUpload";
+        _serverUpload.Size = new Size(175, 26);
+        _serverUpload.TabIndex = 7;
+        _serverUpload.Text = "—";
+        _serverUpload.TextAlign = ContentAlignment.MiddleLeft;
+        _serverUpload.UseMnemonic = false;
+        // _serverPing
+        _serverPing.AutoEllipsis = true;
+        _serverPing.Dock = DockStyle.Fill;
+        _serverPing.Location = new Point(365, 65);
+        _serverPing.Name = "_serverPing";
+        _serverPing.Size = new Size(175, 26);
+        _serverPing.TabIndex = 8;
+        _serverPing.Text = "—";
+        _serverPing.TextAlign = ContentAlignment.MiddleLeft;
+        _serverPing.UseMnemonic = false;
+        // _serverTcp
+        _serverTcp.AutoEllipsis = true;
+        _serverTcp.Dock = DockStyle.Fill;
+        _serverTcp.Location = new Point(546, 65);
+        _serverTcp.Name = "_serverTcp";
+        _serverTcp.Size = new Size(176, 26);
+        _serverTcp.TabIndex = 9;
+        _serverTcp.Text = "—";
+        _serverTcp.TextAlign = ContentAlignment.MiddleLeft;
+        _serverTcp.UseMnemonic = false;
+        // _serverDownloaded
+        _serverDownloaded.AutoEllipsis = true;
+        _serverDownloaded.Dock = DockStyle.Fill;
+        _serverDownloaded.ForeColor = Color.FromArgb(0, 102, 184);
+        _serverDownloaded.Location = new Point(3, 91);
+        _serverDownloaded.Name = "_serverDownloaded";
+        _serverDownloaded.Size = new Size(175, 27);
+        _serverDownloaded.TabIndex = 10;
+        _serverDownloaded.Text = "Tổng —";
+        _serverDownloaded.TextAlign = ContentAlignment.MiddleLeft;
+        _serverDownloaded.UseMnemonic = false;
+        // _serverUploaded
+        _serverUploaded.AutoEllipsis = true;
+        _serverUploaded.Dock = DockStyle.Fill;
+        _serverUploaded.ForeColor = Color.FromArgb(16, 124, 65);
+        _serverUploaded.Location = new Point(184, 91);
+        _serverUploaded.Name = "_serverUploaded";
+        _serverUploaded.Size = new Size(175, 27);
+        _serverUploaded.TabIndex = 11;
+        _serverUploaded.Text = "Tổng —";
+        _serverUploaded.TextAlign = ContentAlignment.MiddleLeft;
+        _serverUploaded.UseMnemonic = false;
+        // _serverGateway
+        _serverGateway.AutoEllipsis = true;
+        _serverGateway.Dock = DockStyle.Fill;
+        _serverGateway.Location = new Point(365, 91);
+        _serverGateway.Name = "_serverGateway";
+        _serverGateway.Size = new Size(175, 27);
+        _serverGateway.TabIndex = 12;
+        _serverGateway.Text = "—";
+        _serverGateway.TextAlign = ContentAlignment.MiddleLeft;
+        _serverGateway.UseMnemonic = false;
+        // serverTcpScope
+        serverTcpScope.AutoEllipsis = true;
+        serverTcpScope.Dock = DockStyle.Fill;
+        serverTcpScope.Location = new Point(546, 91);
+        serverTcpScope.Name = "serverTcpScope";
+        serverTcpScope.Size = new Size(176, 27);
+        serverTcpScope.TabIndex = 13;
+        serverTcpScope.Text = "Toàn máy";
+        serverTcpScope.TextAlign = ContentAlignment.MiddleLeft;
+        serverTcpScope.UseMnemonic = false;
+        // 
+        // overviewGroup
+        // 
+        overviewGroup.Controls.Add(clientTotals);
+        overviewGroup.Dock = DockStyle.Fill;
+        overviewGroup.Location = new Point(752, 4);
+        overviewGroup.Margin = new Padding(3, 4, 3, 4);
+        overviewGroup.Name = "overviewGroup";
+        overviewGroup.Padding = new Padding(9, 5, 9, 9);
+        overviewGroup.Size = new Size(474, 152);
+        overviewGroup.TabIndex = 1;
+        overviewGroup.TabStop = false;
+        overviewGroup.Text = "Các Client đang kết nối";
+        // 
+        // clientTotals
+        // 
+        clientTotals.ColumnCount = 2;
+        clientTotals.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        clientTotals.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        clientTotals.Controls.Add(metric0, 0, 0);
+        clientTotals.Controls.Add(metric3, 1, 0);
+        clientTotals.Controls.Add(metric1, 0, 1);
+        clientTotals.Controls.Add(metric2, 1, 1);
+        clientTotals.Dock = DockStyle.Fill;
+        clientTotals.Location = new Point(9, 25);
+        clientTotals.Margin = new Padding(0);
+        clientTotals.Name = "clientTotals";
+        clientTotals.RowCount = 2;
+        clientTotals.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        clientTotals.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        clientTotals.Size = new Size(456, 118);
+        clientTotals.TabIndex = 0;
+        // 
+        // metric0
+        // 
+        metric0.ColumnCount = 1;
+        metric0.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        metric0.Controls.Add(caption0, 0, 0);
+        metric0.Controls.Add(_lblDeviceCount, 0, 1);
+        metric0.Dock = DockStyle.Fill;
+        metric0.Location = new Point(0, 0);
+        metric0.Margin = new Padding(0);
+        metric0.Name = "metric0";
+        metric0.RowCount = 2;
+        metric0.RowStyles.Add(new RowStyle(SizeType.Percent, 48F));
+        metric0.RowStyles.Add(new RowStyle(SizeType.Percent, 52F));
+        metric0.Size = new Size(216, 59);
+        metric0.TabIndex = 0;
+        // 
+        // caption0
+        // 
+        caption0.AutoEllipsis = true;
+        caption0.Dock = DockStyle.Fill;
+        caption0.Location = new Point(3, 0);
+        caption0.Name = "caption0";
+        caption0.Size = new Size(210, 28);
+        caption0.TabIndex = 0;
+        caption0.Text = "Số Client";
+        caption0.TextAlign = ContentAlignment.MiddleLeft;
+        caption0.UseMnemonic = false;
+        // 
         // _lblDeviceCount
-        //
-        _lblDeviceCount.Location = new Point(164, 20);
-        _lblDeviceCount.Name = "_lblDeviceCount";
-        _lblDeviceCount.Size = new Size(204, 23);
-        _lblDeviceCount.TabIndex = 1;
+        // 
         _lblDeviceCount.AutoEllipsis = true;
+        _lblDeviceCount.Dock = DockStyle.Fill;
+        _lblDeviceCount.Location = new Point(3, 28);
+        _lblDeviceCount.Name = "_lblDeviceCount";
+        _lblDeviceCount.Size = new Size(210, 31);
+        _lblDeviceCount.TabIndex = 1;
         _lblDeviceCount.Text = "0";
         _lblDeviceCount.TextAlign = ContentAlignment.MiddleLeft;
         _lblDeviceCount.UseMnemonic = false;
-        //
-        // _lblTotalConnectionsCaption
-        //
-        _lblTotalConnectionsCaption.Location = new Point(395, 20);
-        _lblTotalConnectionsCaption.Name = "_lblTotalConnectionsCaption";
-        _lblTotalConnectionsCaption.Size = new Size(150, 23);
-        _lblTotalConnectionsCaption.TabIndex = 2;
-        _lblTotalConnectionsCaption.AutoEllipsis = true;
-        _lblTotalConnectionsCaption.Text = "Tổng kết nối TCP/UDP";
-        _lblTotalConnectionsCaption.TextAlign = ContentAlignment.MiddleLeft;
-        _lblTotalConnectionsCaption.UseMnemonic = false;
-        //
-        // _lblTotalConnections
-        //
-        _lblTotalConnections.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _lblTotalConnections.Location = new Point(558, 20);
-        _lblTotalConnections.Name = "_lblTotalConnections";
-        _lblTotalConnections.Size = new Size(438, 23);
-        _lblTotalConnections.TabIndex = 3;
-        _lblTotalConnections.AutoEllipsis = true;
-        _lblTotalConnections.Text = "0";
-        _lblTotalConnections.TextAlign = ContentAlignment.MiddleLeft;
-        _lblTotalConnections.UseMnemonic = false;
-        //
-        // _lblTotalDownloadCaption
-        //
-        _lblTotalDownloadCaption.Location = new Point(14, 46);
-        _lblTotalDownloadCaption.Name = "_lblTotalDownloadCaption";
-        _lblTotalDownloadCaption.Size = new Size(140, 23);
-        _lblTotalDownloadCaption.TabIndex = 4;
-        _lblTotalDownloadCaption.AutoEllipsis = true;
-        _lblTotalDownloadCaption.Text = "Tải xuống của Client";
-        _lblTotalDownloadCaption.TextAlign = ContentAlignment.MiddleLeft;
-        _lblTotalDownloadCaption.UseMnemonic = false;
-        //
+        // 
+        // metric1
+        // 
+        metric1.ColumnCount = 1;
+        metric1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        metric1.Controls.Add(caption1, 0, 0);
+        metric1.Controls.Add(_lblTotalDownload, 0, 1);
+        metric1.Dock = DockStyle.Fill;
+        metric1.Location = new Point(216, 0);
+        metric1.Margin = new Padding(0);
+        metric1.Name = "metric1";
+        metric1.RowCount = 2;
+        metric1.RowStyles.Add(new RowStyle(SizeType.Percent, 48F));
+        metric1.RowStyles.Add(new RowStyle(SizeType.Percent, 52F));
+        metric1.Size = new Size(337, 59);
+        metric1.TabIndex = 1;
+        // 
+        // caption1
+        // 
+        caption1.AutoEllipsis = true;
+        caption1.Dock = DockStyle.Fill;
+        caption1.Location = new Point(3, 0);
+        caption1.Name = "caption1";
+        caption1.Size = new Size(331, 28);
+        caption1.TabIndex = 0;
+        caption1.Text = "Tổng tải xuống";
+        caption1.TextAlign = ContentAlignment.MiddleLeft;
+        caption1.UseMnemonic = false;
+        // 
         // _lblTotalDownload
-        //
-        _lblTotalDownload.Location = new Point(164, 46);
-        _lblTotalDownload.Name = "_lblTotalDownload";
-        _lblTotalDownload.Size = new Size(204, 23);
-        _lblTotalDownload.TabIndex = 5;
+        // 
         _lblTotalDownload.AutoEllipsis = true;
+        _lblTotalDownload.Dock = DockStyle.Fill;
+        _lblTotalDownload.ForeColor = Color.FromArgb(0, 102, 184);
+        _lblTotalDownload.Location = new Point(3, 28);
+        _lblTotalDownload.Name = "_lblTotalDownload";
+        _lblTotalDownload.Size = new Size(331, 31);
+        _lblTotalDownload.TabIndex = 1;
         _lblTotalDownload.Text = "0 B/s";
         _lblTotalDownload.TextAlign = ContentAlignment.MiddleLeft;
         _lblTotalDownload.UseMnemonic = false;
-        //
-        // _lblTotalUploadCaption
-        //
-        _lblTotalUploadCaption.Location = new Point(395, 46);
-        _lblTotalUploadCaption.Name = "_lblTotalUploadCaption";
-        _lblTotalUploadCaption.Size = new Size(150, 23);
-        _lblTotalUploadCaption.TabIndex = 6;
-        _lblTotalUploadCaption.AutoEllipsis = true;
-        _lblTotalUploadCaption.Text = "Tải lên của Client";
-        _lblTotalUploadCaption.TextAlign = ContentAlignment.MiddleLeft;
-        _lblTotalUploadCaption.UseMnemonic = false;
-        //
+        // 
+        // metric2
+        // 
+        metric2.ColumnCount = 1;
+        metric2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        metric2.Controls.Add(caption2, 0, 0);
+        metric2.Controls.Add(_lblTotalUpload, 0, 1);
+        metric2.Dock = DockStyle.Fill;
+        metric2.Location = new Point(553, 0);
+        metric2.Margin = new Padding(0);
+        metric2.Name = "metric2";
+        metric2.RowCount = 2;
+        metric2.RowStyles.Add(new RowStyle(SizeType.Percent, 48F));
+        metric2.RowStyles.Add(new RowStyle(SizeType.Percent, 52F));
+        metric2.Size = new Size(337, 59);
+        metric2.TabIndex = 2;
+        // 
+        // caption2
+        // 
+        caption2.AutoEllipsis = true;
+        caption2.Dock = DockStyle.Fill;
+        caption2.Location = new Point(3, 0);
+        caption2.Name = "caption2";
+        caption2.Size = new Size(331, 28);
+        caption2.TabIndex = 0;
+        caption2.Text = "Tổng tải lên";
+        caption2.TextAlign = ContentAlignment.MiddleLeft;
+        caption2.UseMnemonic = false;
+        // 
         // _lblTotalUpload
-        //
-        _lblTotalUpload.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _lblTotalUpload.Location = new Point(558, 46);
-        _lblTotalUpload.Name = "_lblTotalUpload";
-        _lblTotalUpload.Size = new Size(438, 23);
-        _lblTotalUpload.TabIndex = 7;
+        // 
         _lblTotalUpload.AutoEllipsis = true;
+        _lblTotalUpload.Dock = DockStyle.Fill;
+        _lblTotalUpload.ForeColor = Color.FromArgb(16, 124, 65);
+        _lblTotalUpload.Location = new Point(3, 28);
+        _lblTotalUpload.Name = "_lblTotalUpload";
+        _lblTotalUpload.Size = new Size(331, 31);
+        _lblTotalUpload.TabIndex = 1;
         _lblTotalUpload.Text = "0 B/s";
         _lblTotalUpload.TextAlign = ContentAlignment.MiddleLeft;
         _lblTotalUpload.UseMnemonic = false;
-        //
-        // _deviceList
-        //
-        _deviceList.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _deviceList.Location = new Point(10, 98);
-        _deviceList.Name = "_deviceList";
-        _deviceList.Size = new Size(1012, 380);
-        _deviceList.TabIndex = 1;
-        _deviceList.TabStop = false;
-        _deviceList.Text = "Danh sách thiết bị đang kết nối";
-        _deviceList.Controls.Add(_overviewSearchLabel);
-        _deviceList.Controls.Add(_overviewFilter);
-        _deviceList.Controls.Add(_overviewMode);
-        _deviceList.Controls.Add(_clearOverview);
-        _deviceList.Controls.Add(_overviewCount);
-        _deviceList.Controls.Add(_overviewGrid);
-        //
-        // _overviewSearchLabel
-        //
-        _overviewSearchLabel.Location = new Point(10, 24);
-        _overviewSearchLabel.Name = "_overviewSearchLabel";
-        _overviewSearchLabel.Size = new Size(32, 23);
-        _overviewSearchLabel.TabIndex = 0;
-        _overviewSearchLabel.AutoEllipsis = true;
-        _overviewSearchLabel.Text = "Tìm";
-        _overviewSearchLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _overviewSearchLabel.UseMnemonic = false;
-        //
-        // _overviewFilter
-        //
-        _overviewFilter.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _overviewFilter.Location = new Point(46, 24);
-        _overviewFilter.Name = "_overviewFilter";
-        _overviewFilter.Size = new Size(512, 23);
-        _overviewFilter.TabIndex = 1;
-        _overviewFilter.MaxLength = 128;
-        _overviewFilter.PlaceholderText = "Tìm tên thiết bị, IP, MAC hoặc loại kết nối";
-        _overviewFilter.AccessibleName = "Tìm tên thiết bị, IP, MAC hoặc loại kết nối";
-        //
-        // _overviewMode
-        //
-        _overviewMode.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _overviewMode.Location = new Point(568, 24);
-        _overviewMode.Name = "_overviewMode";
-        _overviewMode.Size = new Size(165, 23);
-        _overviewMode.TabIndex = 2;
-        _overviewMode.DropDownStyle = ComboBoxStyle.DropDownList;
-        _overviewMode.FormattingEnabled = true;
-        //
-        // _clearOverview
-        //
-        _clearOverview.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _clearOverview.Location = new Point(743, 21);
-        _clearOverview.Name = "_clearOverview";
-        _clearOverview.Size = new Size(80, 28);
-        _clearOverview.TabIndex = 3;
-        _clearOverview.Text = "Xóa lọc";
-        _clearOverview.UseVisualStyleBackColor = true;
-        //
-        // _overviewCount
-        //
-        _overviewCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _overviewCount.Location = new Point(835, 24);
-        _overviewCount.Name = "_overviewCount";
-        _overviewCount.Size = new Size(167, 23);
-        _overviewCount.TabIndex = 4;
-        _overviewCount.AutoEllipsis = true;
-        _overviewCount.Text = "0/0 thiết bị";
-        _overviewCount.TextAlign = ContentAlignment.MiddleLeft;
-        _overviewCount.UseMnemonic = false;
-        //
-        // _overviewGrid_name
-        //
-        _overviewGrid_name.Name = "_overviewGrid_name";
-        _overviewGrid_name.HeaderText = "Thiết bị";
-        _overviewGrid_name.FillWeight = 20F;
-        _overviewGrid_name.MinimumWidth = 55;
-        _overviewGrid_name.ReadOnly = true;
-        _overviewGrid_name.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _overviewGrid_ip
-        //
-        _overviewGrid_ip.Name = "_overviewGrid_ip";
-        _overviewGrid_ip.HeaderText = "Địa chỉ IP";
-        _overviewGrid_ip.FillWeight = 15F;
-        _overviewGrid_ip.MinimumWidth = 97;
-        _overviewGrid_ip.ReadOnly = true;
-        _overviewGrid_ip.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _overviewGrid_mode
-        //
-        _overviewGrid_mode.Name = "_overviewGrid_mode";
-        _overviewGrid_mode.HeaderText = "Kết nối";
-        _overviewGrid_mode.FillWeight = 15F;
-        _overviewGrid_mode.MinimumWidth = 85;
-        _overviewGrid_mode.ReadOnly = true;
-        _overviewGrid_mode.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _overviewGrid_verified
-        //
-        _overviewGrid_verified.Name = "_overviewGrid_verified";
-        _overviewGrid_verified.HeaderText = "Xác thực";
-        _overviewGrid_verified.FillWeight = 14F;
-        _overviewGrid_verified.MinimumWidth = 90;
-        _overviewGrid_verified.ReadOnly = true;
-        _overviewGrid_verified.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _overviewGrid_down
-        //
-        _overviewGrid_down.Name = "_overviewGrid_down";
-        _overviewGrid_down.HeaderText = "Tải xuống";
-        _overviewGrid_down.FillWeight = 13F;
-        _overviewGrid_down.MinimumWidth = 72;
-        _overviewGrid_down.ReadOnly = true;
-        _overviewGrid_down.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _overviewGrid_up
-        //
-        _overviewGrid_up.Name = "_overviewGrid_up";
-        _overviewGrid_up.HeaderText = "Tải lên";
-        _overviewGrid_up.FillWeight = 13F;
-        _overviewGrid_up.MinimumWidth = 72;
-        _overviewGrid_up.ReadOnly = true;
-        _overviewGrid_up.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _overviewGrid_since
-        //
-        _overviewGrid_since.Name = "_overviewGrid_since";
-        _overviewGrid_since.HeaderText = "Từ lúc";
-        _overviewGrid_since.FillWeight = 10F;
-        _overviewGrid_since.MinimumWidth = 68;
-        _overviewGrid_since.ReadOnly = true;
-        _overviewGrid_since.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _overviewGrid
-        //
-        _overviewGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _overviewGrid.Location = new Point(10, 57);
-        _overviewGrid.Name = "_overviewGrid";
-        _overviewGrid.Size = new Size(992, 313);
-        _overviewGrid.TabIndex = 5;
-        _overviewGrid.VirtualMode = true;
-        _overviewGrid.AllowUserToAddRows = false;
-        _overviewGrid.AllowUserToDeleteRows = false;
-        _overviewGrid.AllowUserToResizeRows = false;
-        _overviewGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _overviewGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-        _overviewGrid.MultiSelect = false;
-        _overviewGrid.ReadOnly = true;
-        _overviewGrid.RowHeadersVisible = false;
-        _overviewGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _overviewGrid.Columns.AddRange(new DataGridViewColumn[] { _overviewGrid_name, _overviewGrid_ip, _overviewGrid_mode, _overviewGrid_verified, _overviewGrid_down, _overviewGrid_up, _overviewGrid_since });
-        //
-        // _overviewNote
-        //
-        _overviewNote.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _overviewNote.Location = new Point(12, 482);
-        _overviewNote.Name = "_overviewNote";
-        _overviewNote.Size = new Size(1008, 35);
-        _overviewNote.TabIndex = 2;
-        _overviewNote.AutoEllipsis = true;
-        _overviewNote.Text = "Chưa có thiết bị. Để bắt đầu, chọn Client hoặc Hotspot.";
-        _overviewNote.TextAlign = ContentAlignment.MiddleLeft;
-        _overviewNote.UseMnemonic = false;
-        //
-        // _refreshOverview
-        //
-        _refreshOverview.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        _refreshOverview.Location = new Point(10, 527);
-        _refreshOverview.Name = "_refreshOverview";
-        _refreshOverview.Size = new Size(104, 28);
-        _refreshOverview.TabIndex = 3;
-        _refreshOverview.Text = "Làm mới";
-        _refreshOverview.UseVisualStyleBackColor = true;
-        //
-        // _openClients
-        //
-        _openClients.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        _openClients.Location = new Point(122, 527);
-        _openClients.Name = "_openClients";
-        _openClients.Size = new Size(124, 28);
-        _openClients.TabIndex = 4;
-        _openClients.Text = "Quản lý Client";
-        _openClients.UseVisualStyleBackColor = true;
-        //
-        // _openWifi
-        //
-        _openWifi.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        _openWifi.Location = new Point(254, 527);
-        _openWifi.Name = "_openWifi";
-        _openWifi.Size = new Size(120, 28);
-        _openWifi.TabIndex = 5;
-        _openWifi.Text = "Xem Hotspot";
-        _openWifi.UseVisualStyleBackColor = true;
-        //
-        // _exportOverview
-        //
-        _exportOverview.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        _exportOverview.Location = new Point(852, 527);
-        _exportOverview.Name = "_exportOverview";
-        _exportOverview.Size = new Size(170, 28);
-        _exportOverview.TabIndex = 6;
-        _exportOverview.Text = "Xuất CSV đang hiện";
-        _exportOverview.UseVisualStyleBackColor = true;
-        //
-        // _clientTab
-        //
-        _clientTab.Location = new Point(4, 24);
-        _clientTab.Name = "_clientTab";
-        _clientTab.Size = new Size(1032, 566);
-        _clientTab.TabIndex = 1;
-        _clientTab.Text = "Client";
-        _clientTab.UseVisualStyleBackColor = true;
-        _clientTab.Controls.Add(_networkSettings);
-        _clientTab.Controls.Add(_clientSplit);
-        //
-        // _networkSettings
-        //
-        _networkSettings.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _networkSettings.Location = new Point(10, 9);
-        _networkSettings.Name = "_networkSettings";
-        _networkSettings.Size = new Size(1012, 74);
-        _networkSettings.TabIndex = 0;
-        _networkSettings.TabStop = false;
-        _networkSettings.Text = "Cấu hình máy chủ";
-        _networkSettings.Controls.Add(_bindLabel);
-        _networkSettings.Controls.Add(_bind);
-        _networkSettings.Controls.Add(_reloadIps);
-        _networkSettings.Controls.Add(_portLabel);
-        _networkSettings.Controls.Add(_port);
-        _networkSettings.Controls.Add(_allowedLabel);
-        _networkSettings.Controls.Add(_allowed);
-        _networkSettings.Controls.Add(_start);
-        //
-        // _bindLabel
-        //
-        _bindLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _bindLabel.Location = new Point(12, 16);
-        _bindLabel.Name = "_bindLabel";
-        _bindLabel.Size = new Size(323, 23);
-        _bindLabel.TabIndex = 0;
-        _bindLabel.AutoEllipsis = true;
-        _bindLabel.Text = "Card mạng và IPv4 lắng nghe";
-        _bindLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _bindLabel.UseMnemonic = false;
-        //
-        // _bind
-        //
-        _bind.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _bind.Location = new Point(12, 39);
-        _bind.Name = "_bind";
-        _bind.Size = new Size(323, 23);
-        _bind.TabIndex = 1;
-        _bind.DropDownStyle = ComboBoxStyle.DropDownList;
-        _bind.FormattingEnabled = true;
-        //
-        // _reloadIps
-        //
-        _reloadIps.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _reloadIps.Location = new Point(344, 36);
-        _reloadIps.Name = "_reloadIps";
-        _reloadIps.Size = new Size(148, 28);
-        _reloadIps.TabIndex = 2;
-        _reloadIps.Text = "Làm mới card mạng";
-        _reloadIps.UseVisualStyleBackColor = true;
-        //
-        // _portLabel
-        //
-        _portLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _portLabel.Location = new Point(506, 16);
-        _portLabel.Name = "_portLabel";
-        _portLabel.Size = new Size(87, 23);
-        _portLabel.TabIndex = 3;
-        _portLabel.AutoEllipsis = true;
-        _portLabel.Text = "Cổng TCP";
-        _portLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _portLabel.UseMnemonic = false;
-        //
-        // _port
-        //
-        _port.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _port.Location = new Point(506, 39);
-        _port.Name = "_port";
-        _port.Size = new Size(87, 23);
-        _port.TabIndex = 4;
-        _port.Maximum = new decimal(new int[] { 65535, 0, 0, 0 });
-        _port.Minimum = new decimal(new int[] { 1024, 0, 0, 0 });
-        _port.Value = new decimal(new int[] { 45888, 0, 0, 0 });
-        //
-        // _allowedLabel
-        //
-        _allowedLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _allowedLabel.Location = new Point(606, 16);
-        _allowedLabel.Name = "_allowedLabel";
-        _allowedLabel.Size = new Size(231, 23);
-        _allowedLabel.TabIndex = 5;
-        _allowedLabel.AutoEllipsis = true;
-        _allowedLabel.Text = "IPv4 hoặc mạng CIDR được phép";
-        _allowedLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _allowedLabel.UseMnemonic = false;
-        //
-        // _allowed
-        //
-        _allowed.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _allowed.Location = new Point(606, 39);
-        _allowed.Name = "_allowed";
-        _allowed.Size = new Size(231, 23);
-        _allowed.TabIndex = 6;
-        _allowed.PlaceholderText = "Ví dụ 192.168.1.20";
-        //
-        // _start
-        //
-        _start.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _start.Location = new Point(849, 36);
-        _start.Name = "_start";
-        _start.Size = new Size(151, 28);
-        _start.TabIndex = 7;
-        _start.Text = "Khởi động Server";
-        _start.UseVisualStyleBackColor = true;
-        //
-        // _clientSplit
-        //
-        _clientSplit.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _clientSplit.Orientation = Orientation.Horizontal;
-        _clientSplit.Location = new Point(10, 92);
-        _clientSplit.Name = "_clientSplit";
-        _clientSplit.Size = new Size(1012, 463);
-        _clientSplit.TabIndex = 1;
-        _clientSplit.SplitterDistance = 193;
-        _clientSplit.Panel1MinSize = 145;
-        _clientSplit.Panel2MinSize = 145;
-        _clientSplit.Panel1.Controls.Add(_devicesGroup);
-        _clientSplit.Panel2.Controls.Add(_clientDetails);
-        //
-        // _devicesGroup
-        //
-        _devicesGroup.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _devicesGroup.Location = new Point(0, 0);
-        _devicesGroup.Name = "_devicesGroup";
-        _devicesGroup.Size = new Size(1012, 193);
-        _devicesGroup.TabIndex = 0;
-        _devicesGroup.TabStop = false;
-        _devicesGroup.Text = "Client đã xác thực";
-        _devicesGroup.Controls.Add(_deviceSearchLabel);
-        _devicesGroup.Controls.Add(_deviceFilter);
-        _devicesGroup.Controls.Add(_clearDevice);
-        _devicesGroup.Controls.Add(_deviceCount);
-        _devicesGroup.Controls.Add(_exportAllConnections);
-        _devicesGroup.Controls.Add(_disconnect);
-        _devicesGroup.Controls.Add(_devicesGrid);
-        _devicesGroup.Controls.Add(_lblSelectedInfo);
-        //
-        // _deviceSearchLabel
-        //
-        _deviceSearchLabel.Location = new Point(10, 21);
-        _deviceSearchLabel.Name = "_deviceSearchLabel";
-        _deviceSearchLabel.Size = new Size(32, 23);
-        _deviceSearchLabel.TabIndex = 0;
-        _deviceSearchLabel.AutoEllipsis = true;
-        _deviceSearchLabel.Text = "Tìm";
-        _deviceSearchLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _deviceSearchLabel.UseMnemonic = false;
-        //
-        // _deviceFilter
-        //
-        _deviceFilter.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _deviceFilter.Location = new Point(46, 21);
-        _deviceFilter.Name = "_deviceFilter";
-        _deviceFilter.Size = new Size(399, 23);
-        _deviceFilter.TabIndex = 1;
-        _deviceFilter.MaxLength = 128;
-        _deviceFilter.PlaceholderText = "Tìm tên, tài khoản, IP, MAC hoặc card mạng";
-        _deviceFilter.AccessibleName = "Tìm tên, tài khoản, IP, MAC hoặc card mạng";
-        //
-        // _clearDevice
-        //
-        _clearDevice.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _clearDevice.Location = new Point(455, 18);
-        _clearDevice.Name = "_clearDevice";
-        _clearDevice.Size = new Size(80, 28);
-        _clearDevice.TabIndex = 2;
-        _clearDevice.Text = "Xóa lọc";
-        _clearDevice.UseVisualStyleBackColor = true;
-        //
-        // _deviceCount
-        //
-        _deviceCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _deviceCount.Location = new Point(546, 21);
-        _deviceCount.Name = "_deviceCount";
-        _deviceCount.Size = new Size(100, 23);
-        _deviceCount.TabIndex = 3;
-        _deviceCount.AutoEllipsis = true;
-        _deviceCount.Text = "0/0 Client";
-        _deviceCount.TextAlign = ContentAlignment.MiddleLeft;
-        _deviceCount.UseMnemonic = false;
-        //
-        // _exportAllConnections
-        //
-        _exportAllConnections.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _exportAllConnections.Location = new Point(652, 18);
-        _exportAllConnections.Name = "_exportAllConnections";
-        _exportAllConnections.Size = new Size(188, 28);
-        _exportAllConnections.TabIndex = 4;
-        _exportAllConnections.Text = "CSV kết nối mọi Client";
-        _exportAllConnections.UseVisualStyleBackColor = true;
-        //
+        // 
+        // metric3
+        // 
+        metric3.ColumnCount = 1;
+        metric3.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        metric3.Controls.Add(caption3, 0, 0);
+        metric3.Controls.Add(_lblTotalConnections, 0, 1);
+        metric3.Dock = DockStyle.Fill;
+        metric3.Location = new Point(890, 0);
+        metric3.Margin = new Padding(0);
+        metric3.Name = "metric3";
+        metric3.RowCount = 2;
+        metric3.RowStyles.Add(new RowStyle(SizeType.Percent, 48F));
+        metric3.RowStyles.Add(new RowStyle(SizeType.Percent, 52F));
+        metric3.Size = new Size(315, 59);
+        metric3.TabIndex = 3;
+        // 
+        // caption3
+        // 
+        caption3.AutoEllipsis = true;
+        caption3.Dock = DockStyle.Fill;
+        caption3.Location = new Point(3, 0);
+        caption3.Name = "caption3";
+        caption3.Size = new Size(309, 28);
+        caption3.TabIndex = 0;
+        caption3.Text = "TCP/UDP đã báo";
+        caption3.TextAlign = ContentAlignment.MiddleLeft;
+        caption3.UseMnemonic = false;
+        // 
+        // _lblTotalConnections
+        // 
+        _lblTotalConnections.AutoEllipsis = true;
+        _lblTotalConnections.Dock = DockStyle.Fill;
+        _lblTotalConnections.Location = new Point(3, 28);
+        _lblTotalConnections.Name = "_lblTotalConnections";
+        _lblTotalConnections.Size = new Size(309, 31);
+        _lblTotalConnections.TabIndex = 1;
+        _lblTotalConnections.Text = "0";
+        _lblTotalConnections.TextAlign = ContentAlignment.MiddleLeft;
+        _lblTotalConnections.UseMnemonic = false;
+        // 
+        // devicesGroup
+        // 
+        devicesGroup.Controls.Add(devicesLayout);
+        devicesGroup.Dock = DockStyle.Fill;
+        devicesGroup.Location = new Point(3, 164);
+        devicesGroup.Margin = new Padding(3, 4, 3, 4);
+        devicesGroup.Name = "devicesGroup";
+        devicesGroup.Padding = new Padding(9, 5, 9, 5);
+        devicesGroup.Size = new Size(1223, 283);
+        devicesGroup.TabIndex = 2;
+        devicesGroup.TabStop = false;
+        devicesGroup.Text = "Danh sách Client";
+        // 
+        // devicesLayout
+        // 
+        devicesLayout.ColumnCount = 1;
+        devicesLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        devicesLayout.Controls.Add(deviceTools, 0, 0);
+        devicesLayout.Controls.Add(_devicesGrid, 0, 1);
+        devicesLayout.Dock = DockStyle.Fill;
+        devicesLayout.Location = new Point(9, 25);
+        devicesLayout.Margin = new Padding(0);
+        devicesLayout.Name = "devicesLayout";
+        devicesLayout.RowCount = 2;
+        devicesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
+        devicesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        devicesLayout.Size = new Size(1205, 253);
+        devicesLayout.TabIndex = 0;
+        // 
+        // deviceTools
+        // 
+        deviceTools.Controls.Add(findDeviceLabel);
+        deviceTools.Controls.Add(_clientSearch);
+        deviceTools.Controls.Add(clearClients);
+        deviceTools.Controls.Add(refreshClients);
+        deviceTools.Controls.Add(_allCsv);
+        deviceTools.Controls.Add(_disconnect);
+        deviceTools.Dock = DockStyle.Fill;
+        deviceTools.Location = new Point(0, 0);
+        deviceTools.Margin = new Padding(0);
+        deviceTools.Name = "deviceTools";
+        deviceTools.Size = new Size(1205, 52);
+        deviceTools.TabIndex = 0;
+        // 
+        // findDeviceLabel
+        // 
+        findDeviceLabel.AutoEllipsis = true;
+        findDeviceLabel.Location = new Point(5, 8);
+        findDeviceLabel.Name = "findDeviceLabel";
+        findDeviceLabel.Size = new Size(42, 32);
+        findDeviceLabel.TabIndex = 0;
+        findDeviceLabel.Text = "Tìm";
+        findDeviceLabel.TextAlign = ContentAlignment.MiddleLeft;
+        findDeviceLabel.UseMnemonic = false;
+        // 
+        // _clientSearch
+        // 
+        _clientSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _clientSearch.Location = new Point(53, 11);
+        _clientSearch.Margin = new Padding(3, 4, 3, 4);
+        _clientSearch.Name = "_clientSearch";
+        _clientSearch.PlaceholderText = "Tên máy, tài khoản hoặc IP";
+        _clientSearch.Size = new Size(455, 27);
+        _clientSearch.TabIndex = 1;
+        _clientSearch.TextChanged += Search_Changed;
+        // 
+        // clearClients
+        // 
+        clearClients.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        clearClients.Location = new Point(521, 5);
+        clearClients.Margin = new Padding(3, 4, 3, 4);
+        clearClients.Name = "clearClients";
+        clearClients.Size = new Size(101, 39);
+        clearClients.TabIndex = 2;
+        clearClients.Text = "Xóa lọc";
+        clearClients.UseVisualStyleBackColor = true;
+        clearClients.Click += ClearClients_Click;
+        // 
+        // refreshClients
+        // 
+        refreshClients.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        refreshClients.Location = new Point(633, 5);
+        refreshClients.Margin = new Padding(3, 4, 3, 4);
+        refreshClients.Name = "refreshClients";
+        refreshClients.Size = new Size(109, 39);
+        refreshClients.TabIndex = 3;
+        refreshClients.Text = "Làm mới";
+        refreshClients.UseVisualStyleBackColor = true;
+        refreshClients.Click += Refresh_Click;
+        // 
+        // _allCsv
+        // 
+        _allCsv.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        _allCsv.Enabled = false;
+        _allCsv.Location = new Point(754, 5);
+        _allCsv.Margin = new Padding(3, 4, 3, 4);
+        _allCsv.Name = "_allCsv";
+        _allCsv.Size = new Size(237, 39);
+        _allCsv.TabIndex = 4;
+        _allCsv.Text = "CSV kết nối tất cả Client";
+        _allCsv.UseVisualStyleBackColor = true;
+        _allCsv.Click += AllCsv_Click;
+        // 
         // _disconnect
-        //
+        // 
         _disconnect.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _disconnect.Location = new Point(858, 18);
+        _disconnect.Enabled = false;
+        _disconnect.Location = new Point(1031, 5);
+        _disconnect.Margin = new Padding(3, 4, 3, 4);
         _disconnect.Name = "_disconnect";
-        _disconnect.Size = new Size(144, 28);
+        _disconnect.Size = new Size(169, 39);
         _disconnect.TabIndex = 5;
-        _disconnect.Text = "Ngắt phiên Client";
+        _disconnect.Text = "Ngắt theo dõi";
         _disconnect.UseVisualStyleBackColor = true;
-        //
-        // _devicesGrid_machine
-        //
-        _devicesGrid_machine.Name = "_devicesGrid_machine";
-        _devicesGrid_machine.HeaderText = "Thiết bị";
-        _devicesGrid_machine.FillWeight = 14F;
-        _devicesGrid_machine.MinimumWidth = 88;
-        _devicesGrid_machine.ReadOnly = true;
-        _devicesGrid_machine.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _devicesGrid_user
-        //
-        _devicesGrid_user.Name = "_devicesGrid_user";
-        _devicesGrid_user.HeaderText = "Tài khoản";
-        _devicesGrid_user.FillWeight = 12F;
-        _devicesGrid_user.MinimumWidth = 74;
-        _devicesGrid_user.ReadOnly = true;
-        _devicesGrid_user.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _devicesGrid_ip
-        //
-        _devicesGrid_ip.Name = "_devicesGrid_ip";
-        _devicesGrid_ip.HeaderText = "IP phiên";
-        _devicesGrid_ip.FillWeight = 13F;
-        _devicesGrid_ip.MinimumWidth = 99;
-        _devicesGrid_ip.ReadOnly = true;
-        _devicesGrid_ip.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _devicesGrid_adapter
-        //
-        _devicesGrid_adapter.Name = "_devicesGrid_adapter";
-        _devicesGrid_adapter.HeaderText = "Card đo";
-        _devicesGrid_adapter.FillWeight = 12F;
-        _devicesGrid_adapter.MinimumWidth = 79;
-        _devicesGrid_adapter.ReadOnly = true;
-        _devicesGrid_adapter.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _devicesGrid_download
-        //
-        _devicesGrid_download.Name = "_devicesGrid_download";
-        _devicesGrid_download.HeaderText = "Tải xuống";
-        _devicesGrid_download.FillWeight = 11F;
-        _devicesGrid_download.MinimumWidth = 72;
-        _devicesGrid_download.ReadOnly = true;
-        _devicesGrid_download.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _devicesGrid_upload
-        //
-        _devicesGrid_upload.Name = "_devicesGrid_upload";
-        _devicesGrid_upload.HeaderText = "Tải lên";
-        _devicesGrid_upload.FillWeight = 11F;
-        _devicesGrid_upload.MinimumWidth = 72;
-        _devicesGrid_upload.ReadOnly = true;
-        _devicesGrid_upload.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _devicesGrid_connections
-        //
-        _devicesGrid_connections.Name = "_devicesGrid_connections";
-        _devicesGrid_connections.HeaderText = "Kết nối";
-        _devicesGrid_connections.FillWeight = 8F;
-        _devicesGrid_connections.MinimumWidth = 60;
-        _devicesGrid_connections.ReadOnly = true;
-        _devicesGrid_connections.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _devicesGrid_ping
-        //
-        _devicesGrid_ping.Name = "_devicesGrid_ping";
-        _devicesGrid_ping.HeaderText = "Ping";
-        _devicesGrid_ping.FillWeight = 9F;
-        _devicesGrid_ping.MinimumWidth = 63;
-        _devicesGrid_ping.ReadOnly = true;
-        _devicesGrid_ping.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _devicesGrid_seen
-        //
-        _devicesGrid_seen.Name = "_devicesGrid_seen";
-        _devicesGrid_seen.HeaderText = "Cập nhật";
-        _devicesGrid_seen.FillWeight = 10F;
-        _devicesGrid_seen.MinimumWidth = 70;
-        _devicesGrid_seen.ReadOnly = true;
-        _devicesGrid_seen.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
+        _disconnect.Click += Disconnect_Click;
+        // 
         // _devicesGrid
-        //
-        _devicesGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _devicesGrid.Location = new Point(10, 53);
-        _devicesGrid.Name = "_devicesGrid";
-        _devicesGrid.Size = new Size(992, 105);
-        _devicesGrid.TabIndex = 6;
-        _devicesGrid.VirtualMode = true;
+        // 
         _devicesGrid.AllowUserToAddRows = false;
         _devicesGrid.AllowUserToDeleteRows = false;
         _devicesGrid.AllowUserToResizeRows = false;
         _devicesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         _devicesGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        _devicesGrid.Columns.AddRange(new DataGridViewColumn[] { devicesGridMachine, devicesGridUser, devicesGridIp, devicesGridAdapter, devicesGridDownload, devicesGridUpload, devicesGridPing, devicesGridConnections, devicesGridSeen });
+        _devicesGrid.Dock = DockStyle.Fill;
+        _devicesGrid.Location = new Point(3, 56);
+        _devicesGrid.Margin = new Padding(3, 0, 3, 0);
         _devicesGrid.MultiSelect = false;
+        _devicesGrid.Name = "_devicesGrid";
         _devicesGrid.ReadOnly = true;
         _devicesGrid.RowHeadersVisible = false;
+        _devicesGrid.RowHeadersWidth = 51;
         _devicesGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _devicesGrid.Columns.AddRange(new DataGridViewColumn[] { _devicesGrid_machine, _devicesGrid_user, _devicesGrid_ip, _devicesGrid_adapter, _devicesGrid_download, _devicesGrid_upload, _devicesGrid_connections, _devicesGrid_ping, _devicesGrid_seen });
-        //
+        _devicesGrid.Size = new Size(1199, 201);
+        _devicesGrid.TabIndex = 1;
+        _devicesGrid.CurrentCellChanged += Device_Changed;
+        // 
+        // devicesGridMachine
+        // 
+        devicesGridMachine.FillWeight = 17F;
+        devicesGridMachine.HeaderText = "Tên máy";
+        devicesGridMachine.MinimumWidth = 104;
+        devicesGridMachine.Name = "devicesGridMachine";
+        devicesGridMachine.ReadOnly = true;
+        // 
+        // devicesGridUser
+        // 
+        devicesGridUser.FillWeight = 11F;
+        devicesGridUser.HeaderText = "Tài khoản";
+        devicesGridUser.MinimumWidth = 78;
+        devicesGridUser.Name = "devicesGridUser";
+        devicesGridUser.ReadOnly = true;
+        // 
+        // devicesGridIp
+        // 
+        devicesGridIp.FillWeight = 13F;
+        devicesGridIp.HeaderText = "IP kết nối";
+        devicesGridIp.MinimumWidth = 98;
+        devicesGridIp.Name = "devicesGridIp";
+        devicesGridIp.ReadOnly = true;
+        // 
+        // devicesGridAdapter
+        // 
+        devicesGridAdapter.FillWeight = 11F;
+        devicesGridAdapter.HeaderText = "Card đo";
+        devicesGridAdapter.MinimumWidth = 73;
+        devicesGridAdapter.Name = "devicesGridAdapter";
+        devicesGridAdapter.ReadOnly = true;
+        // 
+        // devicesGridDownload
+        // 
+        dataGridViewCellStyle1.ForeColor = Color.FromArgb(0, 102, 184);
+        devicesGridDownload.DefaultCellStyle = dataGridViewCellStyle1;
+        devicesGridDownload.FillWeight = 11F;
+        devicesGridDownload.HeaderText = "Tải xuống";
+        devicesGridDownload.MinimumWidth = 82;
+        devicesGridDownload.Name = "devicesGridDownload";
+        devicesGridDownload.ReadOnly = true;
+        // 
+        // devicesGridUpload
+        // 
+        dataGridViewCellStyle2.ForeColor = Color.FromArgb(16, 124, 65);
+        devicesGridUpload.DefaultCellStyle = dataGridViewCellStyle2;
+        devicesGridUpload.FillWeight = 11F;
+        devicesGridUpload.HeaderText = "Tải lên";
+        devicesGridUpload.MinimumWidth = 82;
+        devicesGridUpload.Name = "devicesGridUpload";
+        devicesGridUpload.ReadOnly = true;
+        // 
+        // devicesGridPing
+        // 
+        devicesGridPing.FillWeight = 8F;
+        devicesGridPing.HeaderText = "Ping";
+        devicesGridPing.MinimumWidth = 62;
+        devicesGridPing.Name = "devicesGridPing";
+        devicesGridPing.ReadOnly = true;
+        // 
+        // devicesGridConnections
+        // 
+        devicesGridConnections.FillWeight = 9F;
+        devicesGridConnections.HeaderText = "TCP/UDP";
+        devicesGridConnections.MinimumWidth = 72;
+        devicesGridConnections.Name = "devicesGridConnections";
+        devicesGridConnections.ReadOnly = true;
+        // 
+        // devicesGridSeen
+        // 
+        devicesGridSeen.FillWeight = 9F;
+        devicesGridSeen.HeaderText = "Lần cuối";
+        devicesGridSeen.MinimumWidth = 72;
+        devicesGridSeen.Name = "devicesGridSeen";
+        devicesGridSeen.ReadOnly = true;
+        // 
+        // detailsLayout
+        // 
+        detailsLayout.ColumnCount = 2;
+        detailsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 61F));
+        detailsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 39F));
+        detailsLayout.Controls.Add(selectedGroup, 0, 0);
+        detailsLayout.Controls.Add(overviewPlotGroup, 1, 0);
+        detailsLayout.Dock = DockStyle.Fill;
+        detailsLayout.Location = new Point(0, 451);
+        detailsLayout.Margin = new Padding(0);
+        detailsLayout.Name = "detailsLayout";
+        detailsLayout.RowCount = 1;
+        detailsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        detailsLayout.Size = new Size(1229, 386);
+        detailsLayout.TabIndex = 3;
+        // 
+        // selectedGroup
+        // 
+        selectedGroup.Controls.Add(selectedLayout);
+        selectedGroup.Dock = DockStyle.Fill;
+        selectedGroup.Location = new Point(3, 4);
+        selectedGroup.Margin = new Padding(3, 4, 3, 4);
+        selectedGroup.Name = "selectedGroup";
+        selectedGroup.Padding = new Padding(9, 5, 9, 9);
+        selectedGroup.Size = new Size(743, 419);
+        selectedGroup.TabIndex = 0;
+        selectedGroup.TabStop = false;
+        selectedGroup.Text = "Kết nối TCP/UDP của Client đang chọn";
+        // 
+        // selectedLayout
+        // 
+        selectedLayout.ColumnCount = 1;
+        selectedLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        selectedLayout.Controls.Add(selectedTools, 0, 0);
+        selectedLayout.Controls.Add(_connectionsGrid, 0, 1);
+        selectedLayout.Controls.Add(_detailInfo, 0, 2);
+        selectedLayout.Dock = DockStyle.Fill;
+        selectedLayout.Location = new Point(9, 25);
+        selectedLayout.Margin = new Padding(0);
+        selectedLayout.Name = "selectedLayout";
+        selectedLayout.RowCount = 3;
+        selectedLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 51F));
+        selectedLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        selectedLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 35F));
+        selectedLayout.Size = new Size(725, 385);
+        selectedLayout.TabIndex = 0;
+        // 
+        // selectedTools
+        // 
+        selectedTools.Controls.Add(_lblSelectedInfo);
+        selectedTools.Controls.Add(_selectedCsv);
+        selectedTools.Dock = DockStyle.Fill;
+        selectedTools.Location = new Point(0, 0);
+        selectedTools.Margin = new Padding(0);
+        selectedTools.Name = "selectedTools";
+        selectedTools.Size = new Size(725, 51);
+        selectedTools.TabIndex = 0;
+        // 
         // _lblSelectedInfo
-        //
-        _lblSelectedInfo.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _lblSelectedInfo.Location = new Point(10, 161);
-        _lblSelectedInfo.Name = "_lblSelectedInfo";
-        _lblSelectedInfo.Size = new Size(992, 26);
-        _lblSelectedInfo.TabIndex = 7;
+        // 
+        _lblSelectedInfo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _lblSelectedInfo.AutoEllipsis = true;
-        _lblSelectedInfo.Text = "Chọn một Client để xem kết nối và biểu đồ.";
+        _lblSelectedInfo.Location = new Point(3, 7);
+        _lblSelectedInfo.Name = "_lblSelectedInfo";
+        _lblSelectedInfo.Size = new Size(520, 35);
+        _lblSelectedInfo.TabIndex = 0;
+        _lblSelectedInfo.Text = "Chưa chọn Client.";
         _lblSelectedInfo.TextAlign = ContentAlignment.MiddleLeft;
         _lblSelectedInfo.UseMnemonic = false;
-        //
-        // _clientDetails
-        //
-        _clientDetails.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _clientDetails.Location = new Point(0, 0);
-        _clientDetails.Name = "_clientDetails";
-        _clientDetails.Size = new Size(1012, 266);
-        _clientDetails.TabIndex = 0;
-        _clientDetails.SelectedIndex = 0;
-        _clientDetails.Controls.Add(_connectionTab);
-        _clientDetails.Controls.Add(_networkTab);
-        //
-        // _connectionTab
-        //
-        _connectionTab.Location = new Point(4, 24);
-        _connectionTab.Name = "_connectionTab";
-        _connectionTab.Size = new Size(1004, 238);
-        _connectionTab.TabIndex = 0;
-        _connectionTab.Text = "Kết nối TCP/UDP toàn máy";
-        _connectionTab.UseVisualStyleBackColor = true;
-        _connectionTab.Controls.Add(_connectionSearchLabel);
-        _connectionTab.Controls.Add(_connectionFilter);
-        _connectionTab.Controls.Add(_connectionProtocol);
-        _connectionTab.Controls.Add(_connectionState);
-        _connectionTab.Controls.Add(_clearConnection);
-        _connectionTab.Controls.Add(_exportConnections);
-        _connectionTab.Controls.Add(_connectionsGrid);
-        _connectionTab.Controls.Add(_connectionCount);
-        //
-        // _connectionSearchLabel
-        //
-        _connectionSearchLabel.Location = new Point(8, 10);
-        _connectionSearchLabel.Name = "_connectionSearchLabel";
-        _connectionSearchLabel.Size = new Size(32, 23);
-        _connectionSearchLabel.TabIndex = 0;
-        _connectionSearchLabel.AutoEllipsis = true;
-        _connectionSearchLabel.Text = "Tìm";
-        _connectionSearchLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _connectionSearchLabel.UseMnemonic = false;
-        //
-        // _connectionFilter
-        //
-        _connectionFilter.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _connectionFilter.Location = new Point(44, 10);
-        _connectionFilter.Name = "_connectionFilter";
-        _connectionFilter.Size = new Size(413, 23);
-        _connectionFilter.TabIndex = 1;
-        _connectionFilter.MaxLength = 128;
-        _connectionFilter.PlaceholderText = "Tìm tiến trình, PID, IP hoặc cổng";
-        _connectionFilter.AccessibleName = "Tìm tiến trình, PID, IP hoặc cổng";
-        //
-        // _connectionProtocol
-        //
-        _connectionProtocol.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _connectionProtocol.Location = new Point(466, 10);
-        _connectionProtocol.Name = "_connectionProtocol";
-        _connectionProtocol.Size = new Size(105, 23);
-        _connectionProtocol.TabIndex = 2;
-        _connectionProtocol.DropDownStyle = ComboBoxStyle.DropDownList;
-        _connectionProtocol.FormattingEnabled = true;
-        //
-        // _connectionState
-        //
-        _connectionState.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _connectionState.Location = new Point(580, 10);
-        _connectionState.Name = "_connectionState";
-        _connectionState.Size = new Size(157, 23);
-        _connectionState.TabIndex = 3;
-        _connectionState.DropDownStyle = ComboBoxStyle.DropDownList;
-        _connectionState.FormattingEnabled = true;
-        //
-        // _clearConnection
-        //
-        _clearConnection.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _clearConnection.Location = new Point(745, 7);
-        _clearConnection.Name = "_clearConnection";
-        _clearConnection.Size = new Size(78, 28);
-        _clearConnection.TabIndex = 4;
-        _clearConnection.Text = "Xóa lọc";
-        _clearConnection.UseVisualStyleBackColor = true;
-        //
-        // _exportConnections
-        //
-        _exportConnections.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _exportConnections.Location = new Point(835, 7);
-        _exportConnections.Name = "_exportConnections";
-        _exportConnections.Size = new Size(160, 28);
-        _exportConnections.TabIndex = 5;
-        _exportConnections.Text = "CSV đang hiện";
-        _exportConnections.UseVisualStyleBackColor = true;
-        //
-        // _connectionsGrid_process
-        //
-        _connectionsGrid_process.Name = "_connectionsGrid_process";
-        _connectionsGrid_process.HeaderText = "Tiến trình";
-        _connectionsGrid_process.FillWeight = 20F;
-        _connectionsGrid_process.MinimumWidth = 100;
-        _connectionsGrid_process.ReadOnly = true;
-        _connectionsGrid_process.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _connectionsGrid_pid
-        //
-        _connectionsGrid_pid.Name = "_connectionsGrid_pid";
-        _connectionsGrid_pid.HeaderText = "PID";
-        _connectionsGrid_pid.FillWeight = 8F;
-        _connectionsGrid_pid.MinimumWidth = 55;
-        _connectionsGrid_pid.ReadOnly = true;
-        _connectionsGrid_pid.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _connectionsGrid_protocol
-        //
-        _connectionsGrid_protocol.Name = "_connectionsGrid_protocol";
-        _connectionsGrid_protocol.HeaderText = "Giao thức";
-        _connectionsGrid_protocol.FillWeight = 11F;
-        _connectionsGrid_protocol.MinimumWidth = 75;
-        _connectionsGrid_protocol.ReadOnly = true;
-        _connectionsGrid_protocol.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _connectionsGrid_local
-        //
-        _connectionsGrid_local.Name = "_connectionsGrid_local";
-        _connectionsGrid_local.HeaderText = "IP và cổng cục bộ";
-        _connectionsGrid_local.FillWeight = 23F;
-        _connectionsGrid_local.MinimumWidth = 117;
-        _connectionsGrid_local.ReadOnly = true;
-        _connectionsGrid_local.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _connectionsGrid_remote
-        //
-        _connectionsGrid_remote.Name = "_connectionsGrid_remote";
-        _connectionsGrid_remote.HeaderText = "IP và cổng đích";
-        _connectionsGrid_remote.FillWeight = 23F;
-        _connectionsGrid_remote.MinimumWidth = 117;
-        _connectionsGrid_remote.ReadOnly = true;
-        _connectionsGrid_remote.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _connectionsGrid_state
-        //
-        _connectionsGrid_state.Name = "_connectionsGrid_state";
-        _connectionsGrid_state.HeaderText = "Trạng thái";
-        _connectionsGrid_state.FillWeight = 15F;
-        _connectionsGrid_state.MinimumWidth = 100;
-        _connectionsGrid_state.ReadOnly = true;
-        _connectionsGrid_state.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
+        // 
+        // _selectedCsv
+        // 
+        _selectedCsv.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        _selectedCsv.Enabled = false;
+        _selectedCsv.Location = new Point(534, 4);
+        _selectedCsv.Margin = new Padding(3, 4, 3, 4);
+        _selectedCsv.Name = "_selectedCsv";
+        _selectedCsv.Size = new Size(186, 39);
+        _selectedCsv.TabIndex = 1;
+        _selectedCsv.Text = "CSV Client đang chọn";
+        _selectedCsv.UseVisualStyleBackColor = true;
+        _selectedCsv.Click += SelectedCsv_Click;
+        // 
         // _connectionsGrid
-        //
-        _connectionsGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _connectionsGrid.Location = new Point(8, 42);
-        _connectionsGrid.Name = "_connectionsGrid";
-        _connectionsGrid.Size = new Size(987, 158);
-        _connectionsGrid.TabIndex = 6;
-        _connectionsGrid.VirtualMode = true;
+        // 
         _connectionsGrid.AllowUserToAddRows = false;
         _connectionsGrid.AllowUserToDeleteRows = false;
         _connectionsGrid.AllowUserToResizeRows = false;
         _connectionsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         _connectionsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        _connectionsGrid.Columns.AddRange(new DataGridViewColumn[] { connectionsGridProcess, connectionsGridPid, connectionsGridProtocol, connectionsGridLocal, connectionsGridRemote, connectionsGridState });
+        _connectionsGrid.Dock = DockStyle.Fill;
+        _connectionsGrid.Location = new Point(3, 55);
+        _connectionsGrid.Margin = new Padding(3, 0, 3, 0);
         _connectionsGrid.MultiSelect = false;
+        _connectionsGrid.Name = "_connectionsGrid";
         _connectionsGrid.ReadOnly = true;
         _connectionsGrid.RowHeadersVisible = false;
+        _connectionsGrid.RowHeadersWidth = 51;
         _connectionsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _connectionsGrid.Columns.AddRange(new DataGridViewColumn[] { _connectionsGrid_process, _connectionsGrid_pid, _connectionsGrid_protocol, _connectionsGrid_local, _connectionsGrid_remote, _connectionsGrid_state });
-        //
-        // _connectionCount
-        //
-        _connectionCount.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _connectionCount.Location = new Point(8, 202);
-        _connectionCount.Name = "_connectionCount";
-        _connectionCount.Size = new Size(987, 32);
-        _connectionCount.TabIndex = 7;
-        _connectionCount.AutoEllipsis = true;
-        _connectionCount.Text = "Chưa có dữ liệu kết nối.";
-        _connectionCount.TextAlign = ContentAlignment.MiddleLeft;
-        _connectionCount.UseMnemonic = false;
-        //
-        // _networkTab
-        //
-        _networkTab.Location = new Point(4, 24);
-        _networkTab.Name = "_networkTab";
-        _networkTab.Size = new Size(1004, 238);
-        _networkTab.TabIndex = 1;
-        _networkTab.Text = "Chi tiết mạng và băng thông";
-        _networkTab.UseVisualStyleBackColor = true;
-        _networkTab.Controls.Add(_detailSplit);
-        //
-        // _detailSplit
-        //
-        _detailSplit.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _detailSplit.Location = new Point(6, 6);
-        _detailSplit.Name = "_detailSplit";
-        _detailSplit.Size = new Size(992, 226);
-        _detailSplit.TabIndex = 0;
-        _detailSplit.SplitterDistance = 528;
-        _detailSplit.Panel1MinSize = 215;
-        _detailSplit.Panel2MinSize = 215;
-        _detailSplit.Panel1.Controls.Add(_networkGrid);
-        _detailSplit.Panel2.Controls.Add(_chartGroup);
-        //
-        // _networkGrid_metric
-        //
-        _networkGrid_metric.Name = "_networkGrid_metric";
-        _networkGrid_metric.HeaderText = "Thông tin";
-        _networkGrid_metric.FillWeight = 39F;
-        _networkGrid_metric.MinimumWidth = 122;
-        _networkGrid_metric.ReadOnly = true;
-        _networkGrid_metric.SortMode = DataGridViewColumnSortMode.NotSortable;
-        //
-        // _networkGrid_value
-        //
-        _networkGrid_value.Name = "_networkGrid_value";
-        _networkGrid_value.HeaderText = "Giá trị";
-        _networkGrid_value.FillWeight = 61F;
-        _networkGrid_value.MinimumWidth = 95;
-        _networkGrid_value.ReadOnly = true;
-        _networkGrid_value.SortMode = DataGridViewColumnSortMode.NotSortable;
-        //
-        // _networkGrid
-        //
-        _networkGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _networkGrid.Location = new Point(0, 0);
-        _networkGrid.Name = "_networkGrid";
-        _networkGrid.Size = new Size(528, 226);
-        _networkGrid.TabIndex = 0;
-        _networkGrid.VirtualMode = true;
-        _networkGrid.AllowUserToAddRows = false;
-        _networkGrid.AllowUserToDeleteRows = false;
-        _networkGrid.AllowUserToResizeRows = false;
-        _networkGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _networkGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-        _networkGrid.MultiSelect = false;
-        _networkGrid.ReadOnly = true;
-        _networkGrid.RowHeadersVisible = false;
-        _networkGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _networkGrid.Columns.AddRange(new DataGridViewColumn[] { _networkGrid_metric, _networkGrid_value });
-        //
-        // _chartGroup
-        //
-        _chartGroup.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _chartGroup.Location = new Point(0, 0);
-        _chartGroup.Name = "_chartGroup";
-        _chartGroup.Size = new Size(460, 226);
-        _chartGroup.TabIndex = 0;
-        _chartGroup.TabStop = false;
-        _chartGroup.Text = "Băng thông (60 mẫu gần nhất)";
-        _chartGroup.Controls.Add(_plot);
-        //
+        _connectionsGrid.Size = new Size(719, 291);
+        _connectionsGrid.TabIndex = 1;
+        // 
+        // connectionsGridProcess
+        // 
+        connectionsGridProcess.FillWeight = 22F;
+        connectionsGridProcess.HeaderText = "Tiến trình";
+        connectionsGridProcess.MinimumWidth = 87;
+        connectionsGridProcess.Name = "connectionsGridProcess";
+        connectionsGridProcess.ReadOnly = true;
+        // 
+        // connectionsGridPid
+        // 
+        connectionsGridPid.FillWeight = 10F;
+        connectionsGridPid.HeaderText = "PID";
+        connectionsGridPid.MinimumWidth = 50;
+        connectionsGridPid.Name = "connectionsGridPid";
+        connectionsGridPid.ReadOnly = true;
+        // 
+        // connectionsGridProtocol
+        // 
+        connectionsGridProtocol.FillWeight = 10F;
+        connectionsGridProtocol.HeaderText = "Loại";
+        connectionsGridProtocol.MinimumWidth = 49;
+        connectionsGridProtocol.Name = "connectionsGridProtocol";
+        connectionsGridProtocol.ReadOnly = true;
+        // 
+        // connectionsGridLocal
+        // 
+        connectionsGridLocal.FillWeight = 21F;
+        connectionsGridLocal.HeaderText = "Cục bộ";
+        connectionsGridLocal.MinimumWidth = 105;
+        connectionsGridLocal.Name = "connectionsGridLocal";
+        connectionsGridLocal.ReadOnly = true;
+        // 
+        // connectionsGridRemote
+        // 
+        connectionsGridRemote.FillWeight = 21F;
+        connectionsGridRemote.HeaderText = "Đích";
+        connectionsGridRemote.MinimumWidth = 105;
+        connectionsGridRemote.Name = "connectionsGridRemote";
+        connectionsGridRemote.ReadOnly = true;
+        // 
+        // connectionsGridState
+        // 
+        connectionsGridState.FillWeight = 16F;
+        connectionsGridState.HeaderText = "Trạng thái";
+        connectionsGridState.MinimumWidth = 78;
+        connectionsGridState.Name = "connectionsGridState";
+        connectionsGridState.ReadOnly = true;
+        // 
+        // _detailInfo
+        // 
+        _detailInfo.AutoEllipsis = true;
+        _detailInfo.Dock = DockStyle.Fill;
+        _detailInfo.Location = new Point(3, 350);
+        _detailInfo.Name = "_detailInfo";
+        _detailInfo.Size = new Size(719, 35);
+        _detailInfo.TabIndex = 2;
+        _detailInfo.Text = "Tối đa 300 dòng kết nối mỗi Client.";
+        _detailInfo.TextAlign = ContentAlignment.MiddleLeft;
+        _detailInfo.UseMnemonic = false;
+        // 
+        // overviewPlotGroup
+        // 
+        overviewPlotGroup.Controls.Add(_plot);
+        overviewPlotGroup.Dock = DockStyle.Fill;
+        overviewPlotGroup.Location = new Point(752, 4);
+        overviewPlotGroup.Margin = new Padding(3, 4, 3, 4);
+        overviewPlotGroup.Name = "overviewPlotGroup";
+        overviewPlotGroup.Padding = new Padding(9, 5, 9, 9);
+        overviewPlotGroup.Size = new Size(474, 419);
+        overviewPlotGroup.TabIndex = 1;
+        overviewPlotGroup.TabStop = false;
+        overviewPlotGroup.Text = "Băng thông Client đang chọn · 60 mẫu gần nhất";
+        // 
         // _plot
-        //
-        _plot.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _plot.Location = new Point(8, 21);
+        // 
+        _plot.Dock = DockStyle.Fill;
+        _plot.Location = new Point(9, 25);
+        _plot.Margin = new Padding(3, 4, 3, 4);
         _plot.Name = "_plot";
-        _plot.Size = new Size(444, 197);
+        _plot.Size = new Size(456, 385);
         _plot.TabIndex = 0;
-        //
-        // _hotspotTab
-        //
-        _hotspotTab.Location = new Point(4, 24);
-        _hotspotTab.Name = "_hotspotTab";
-        _hotspotTab.Size = new Size(1032, 566);
-        _hotspotTab.TabIndex = 2;
-        _hotspotTab.Text = "Hotspot";
-        _hotspotTab.UseVisualStyleBackColor = true;
-        _hotspotTab.Controls.Add(_wifiConfig);
-        _hotspotTab.Controls.Add(_wifiDevices);
-        _hotspotTab.Controls.Add(_wifiTraffic);
-        //
-        // _wifiConfig
-        //
-        _wifiConfig.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _wifiConfig.Location = new Point(10, 9);
-        _wifiConfig.Name = "_wifiConfig";
-        _wifiConfig.Size = new Size(1012, 140);
-        _wifiConfig.TabIndex = 0;
-        _wifiConfig.TabStop = false;
-        _wifiConfig.Text = "Điểm phát Wi-Fi của Windows";
-        _wifiConfig.Controls.Add(_wifiStatus);
-        _wifiConfig.Controls.Add(_refreshWifi);
-        _wifiConfig.Controls.Add(_toggleWifi);
-        _wifiConfig.Controls.Add(_ssidLabel);
-        _wifiConfig.Controls.Add(_ssid);
-        _wifiConfig.Controls.Add(_passLabel);
-        _wifiConfig.Controls.Add(_password);
-        _wifiConfig.Controls.Add(_saveWifi);
-        _wifiConfig.Controls.Add(_wifiGuide);
-        //
-        // _wifiStatus
-        //
-        _wifiStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _wifiStatus.Location = new Point(12, 21);
-        _wifiStatus.Name = "_wifiStatus";
-        _wifiStatus.Size = new Size(699, 28);
-        _wifiStatus.TabIndex = 0;
-        _wifiStatus.AutoEllipsis = true;
-        _wifiStatus.Text = "Đang đọc trạng thái…";
-        _wifiStatus.TextAlign = ContentAlignment.MiddleLeft;
-        _wifiStatus.UseMnemonic = false;
-        //
-        // _refreshWifi
-        //
-        _refreshWifi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _refreshWifi.Location = new Point(724, 21);
-        _refreshWifi.Name = "_refreshWifi";
-        _refreshWifi.Size = new Size(134, 28);
-        _refreshWifi.TabIndex = 1;
-        _refreshWifi.Text = "Làm mới";
-        _refreshWifi.UseVisualStyleBackColor = true;
-        //
-        // _toggleWifi
-        //
-        _toggleWifi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _toggleWifi.Location = new Point(866, 21);
-        _toggleWifi.Name = "_toggleWifi";
-        _toggleWifi.Size = new Size(134, 28);
-        _toggleWifi.TabIndex = 2;
-        _toggleWifi.Text = "Bật Hotspot";
-        _toggleWifi.UseVisualStyleBackColor = true;
-        //
-        // _ssidLabel
-        //
-        _ssidLabel.Location = new Point(12, 62);
-        _ssidLabel.Name = "_ssidLabel";
-        _ssidLabel.Size = new Size(83, 23);
-        _ssidLabel.TabIndex = 3;
-        _ssidLabel.AutoEllipsis = true;
-        _ssidLabel.Text = "Tên Wi-Fi";
-        _ssidLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _ssidLabel.UseMnemonic = false;
-        //
-        // _ssid
-        //
-        _ssid.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _ssid.Location = new Point(100, 62);
-        _ssid.Name = "_ssid";
-        _ssid.Size = new Size(376, 23);
-        _ssid.TabIndex = 4;
-        //
-        // _passLabel
-        //
-        _passLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _passLabel.Location = new Point(492, 62);
-        _passLabel.Name = "_passLabel";
-        _passLabel.Size = new Size(78, 23);
-        _passLabel.TabIndex = 5;
-        _passLabel.AutoEllipsis = true;
-        _passLabel.Text = "Mật khẩu";
-        _passLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _passLabel.UseMnemonic = false;
-        //
-        // _password
-        //
-        _password.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _password.Location = new Point(576, 62);
-        _password.Name = "_password";
-        _password.Size = new Size(282, 23);
-        _password.TabIndex = 6;
-        _password.UseSystemPasswordChar = true;
-        _password.MaxLength = 63;
-        _password.PlaceholderText = "8–63 ký tự";
-        //
-        // _saveWifi
-        //
-        _saveWifi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _saveWifi.Location = new Point(866, 59);
-        _saveWifi.Name = "_saveWifi";
-        _saveWifi.Size = new Size(134, 28);
-        _saveWifi.TabIndex = 7;
-        _saveWifi.Text = "Lưu cấu hình";
-        _saveWifi.UseVisualStyleBackColor = true;
-        //
-        // _wifiGuide
-        //
-        _wifiGuide.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _wifiGuide.Location = new Point(12, 95);
-        _wifiGuide.Name = "_wifiGuide";
-        _wifiGuide.Size = new Size(988, 36);
-        _wifiGuide.TabIndex = 8;
-        _wifiGuide.AutoEllipsis = true;
-        _wifiGuide.Text = "Điểm phát chia sẻ kết nối Internet mặc định của Windows. Tắt Hotspot trước khi đổi tên hoặc mật khẩu.";
-        _wifiGuide.TextAlign = ContentAlignment.MiddleLeft;
-        _wifiGuide.UseMnemonic = false;
-        //
-        // _wifiDevices
-        //
-        _wifiDevices.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _wifiDevices.Location = new Point(10, 158);
-        _wifiDevices.Name = "_wifiDevices";
-        _wifiDevices.Size = new Size(1012, 356);
-        _wifiDevices.TabIndex = 1;
-        _wifiDevices.TabStop = false;
-        _wifiDevices.Text = "Thiết bị Wi-Fi trong phiên";
-        _wifiDevices.Controls.Add(_wifiSearchLabel);
-        _wifiDevices.Controls.Add(_wifiFilter);
-        _wifiDevices.Controls.Add(_wifiMode);
-        _wifiDevices.Controls.Add(_clearWifi);
-        _wifiDevices.Controls.Add(_wifiCount);
-        _wifiDevices.Controls.Add(_wifiGrid);
-        _wifiDevices.Controls.Add(_wifiNotice);
-        //
-        // _wifiSearchLabel
-        //
-        _wifiSearchLabel.Location = new Point(10, 23);
-        _wifiSearchLabel.Name = "_wifiSearchLabel";
-        _wifiSearchLabel.Size = new Size(32, 23);
-        _wifiSearchLabel.TabIndex = 0;
-        _wifiSearchLabel.AutoEllipsis = true;
-        _wifiSearchLabel.Text = "Tìm";
-        _wifiSearchLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _wifiSearchLabel.UseMnemonic = false;
-        //
-        // _wifiFilter
-        //
-        _wifiFilter.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _wifiFilter.Location = new Point(46, 23);
-        _wifiFilter.Name = "_wifiFilter";
-        _wifiFilter.Size = new Size(512, 23);
-        _wifiFilter.TabIndex = 1;
-        _wifiFilter.MaxLength = 128;
-        _wifiFilter.PlaceholderText = "Tìm tên thiết bị, IP hoặc MAC";
-        _wifiFilter.AccessibleName = "Tìm tên thiết bị, IP hoặc MAC";
-        //
-        // _wifiMode
-        //
-        _wifiMode.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _wifiMode.Location = new Point(568, 23);
-        _wifiMode.Name = "_wifiMode";
-        _wifiMode.Size = new Size(165, 23);
-        _wifiMode.TabIndex = 2;
-        _wifiMode.DropDownStyle = ComboBoxStyle.DropDownList;
-        _wifiMode.FormattingEnabled = true;
-        //
-        // _clearWifi
-        //
-        _clearWifi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _clearWifi.Location = new Point(743, 20);
-        _clearWifi.Name = "_clearWifi";
-        _clearWifi.Size = new Size(80, 28);
-        _clearWifi.TabIndex = 3;
-        _clearWifi.Text = "Xóa lọc";
-        _clearWifi.UseVisualStyleBackColor = true;
-        //
-        // _wifiCount
-        //
-        _wifiCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _wifiCount.Location = new Point(835, 23);
-        _wifiCount.Name = "_wifiCount";
-        _wifiCount.Size = new Size(167, 23);
-        _wifiCount.TabIndex = 4;
-        _wifiCount.AutoEllipsis = true;
-        _wifiCount.Text = "0/0 thiết bị";
-        _wifiCount.TextAlign = ContentAlignment.MiddleLeft;
-        _wifiCount.UseMnemonic = false;
-        //
-        // _wifiGrid_name
-        //
-        _wifiGrid_name.Name = "_wifiGrid_name";
-        _wifiGrid_name.HeaderText = "Tên thiết bị";
-        _wifiGrid_name.FillWeight = 16F;
-        _wifiGrid_name.MinimumWidth = 55;
-        _wifiGrid_name.ReadOnly = true;
-        _wifiGrid_name.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _wifiGrid_ip
-        //
-        _wifiGrid_ip.Name = "_wifiGrid_ip";
-        _wifiGrid_ip.HeaderText = "Địa chỉ IP";
-        _wifiGrid_ip.FillWeight = 13F;
-        _wifiGrid_ip.MinimumWidth = 92;
-        _wifiGrid_ip.ReadOnly = true;
-        _wifiGrid_ip.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _wifiGrid_mac
-        //
-        _wifiGrid_mac.Name = "_wifiGrid_mac";
-        _wifiGrid_mac.HeaderText = "Địa chỉ MAC";
-        _wifiGrid_mac.FillWeight = 17F;
-        _wifiGrid_mac.MinimumWidth = 122;
-        _wifiGrid_mac.ReadOnly = true;
-        _wifiGrid_mac.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _wifiGrid_status
-        //
-        _wifiGrid_status.Name = "_wifiGrid_status";
-        _wifiGrid_status.HeaderText = "Trạng thái";
-        _wifiGrid_status.FillWeight = 13F;
-        _wifiGrid_status.MinimumWidth = 79;
-        _wifiGrid_status.ReadOnly = true;
-        _wifiGrid_status.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _wifiGrid_first
-        //
-        _wifiGrid_first.Name = "_wifiGrid_first";
-        _wifiGrid_first.HeaderText = "Phát hiện";
-        _wifiGrid_first.FillWeight = 10F;
-        _wifiGrid_first.MinimumWidth = 75;
-        _wifiGrid_first.ReadOnly = true;
-        _wifiGrid_first.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _wifiGrid_last
-        //
-        _wifiGrid_last.Name = "_wifiGrid_last";
-        _wifiGrid_last.HeaderText = "Lần cuối";
-        _wifiGrid_last.FillWeight = 10F;
-        _wifiGrid_last.MinimumWidth = 75;
-        _wifiGrid_last.ReadOnly = true;
-        _wifiGrid_last.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _wifiGrid_duration
-        //
-        _wifiGrid_duration.Name = "_wifiGrid_duration";
-        _wifiGrid_duration.HeaderText = "Theo dõi";
-        _wifiGrid_duration.FillWeight = 10F;
-        _wifiGrid_duration.MinimumWidth = 77;
-        _wifiGrid_duration.ReadOnly = true;
-        _wifiGrid_duration.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _wifiGrid_client
-        //
-        _wifiGrid_client.Name = "_wifiGrid_client";
-        _wifiGrid_client.HeaderText = "Client";
-        _wifiGrid_client.FillWeight = 11F;
-        _wifiGrid_client.MinimumWidth = 72;
-        _wifiGrid_client.ReadOnly = true;
-        _wifiGrid_client.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _wifiGrid
-        //
-        _wifiGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _wifiGrid.Location = new Point(10, 55);
-        _wifiGrid.Name = "_wifiGrid";
-        _wifiGrid.Size = new Size(992, 259);
-        _wifiGrid.TabIndex = 5;
-        _wifiGrid.VirtualMode = true;
-        _wifiGrid.AllowUserToAddRows = false;
-        _wifiGrid.AllowUserToDeleteRows = false;
-        _wifiGrid.AllowUserToResizeRows = false;
-        _wifiGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _wifiGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-        _wifiGrid.MultiSelect = false;
-        _wifiGrid.ReadOnly = true;
-        _wifiGrid.RowHeadersVisible = false;
-        _wifiGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _wifiGrid.Columns.AddRange(new DataGridViewColumn[] { _wifiGrid_name, _wifiGrid_ip, _wifiGrid_mac, _wifiGrid_status, _wifiGrid_first, _wifiGrid_last, _wifiGrid_duration, _wifiGrid_client });
-        //
-        // _wifiNotice
-        //
-        _wifiNotice.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _wifiNotice.Location = new Point(10, 318);
-        _wifiNotice.Name = "_wifiNotice";
-        _wifiNotice.Size = new Size(992, 30);
-        _wifiNotice.TabIndex = 6;
-        _wifiNotice.AutoEllipsis = true;
-        _wifiNotice.Text = "Chưa có thiết bị đang kết nối.";
-        _wifiNotice.TextAlign = ContentAlignment.MiddleLeft;
-        _wifiNotice.UseMnemonic = false;
-        //
-        // _wifiTraffic
-        //
-        _wifiTraffic.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _wifiTraffic.Location = new Point(12, 520);
-        _wifiTraffic.Name = "_wifiTraffic";
-        _wifiTraffic.Size = new Size(1008, 34);
-        _wifiTraffic.TabIndex = 2;
-        _wifiTraffic.AutoEllipsis = true;
-        _wifiTraffic.Text = "Đang chờ dữ liệu từ card phát Wi-Fi.";
-        _wifiTraffic.TextAlign = ContentAlignment.MiddleLeft;
-        _wifiTraffic.UseMnemonic = false;
-        //
-        // _statsTab
-        //
-        _statsTab.Location = new Point(4, 24);
-        _statsTab.Name = "_statsTab";
-        _statsTab.Size = new Size(1032, 566);
-        _statsTab.TabIndex = 3;
-        _statsTab.Text = "Thống kê";
-        _statsTab.UseVisualStyleBackColor = true;
-        _statsTab.Controls.Add(_statsHeading);
-        _statsTab.Controls.Add(_statsClient);
-        _statsTab.Controls.Add(_lblStatsClient);
-        _statsTab.Controls.Add(_statsSplit);
-        //
-        // _statsHeading
-        //
-        _statsHeading.Location = new Point(12, 12);
-        _statsHeading.Name = "_statsHeading";
-        _statsHeading.Size = new Size(54, 23);
-        _statsHeading.TabIndex = 0;
-        _statsHeading.AutoEllipsis = true;
-        _statsHeading.Text = "Client";
-        _statsHeading.TextAlign = ContentAlignment.MiddleLeft;
-        _statsHeading.UseMnemonic = false;
-        //
-        // _statsClient
-        //
-        _statsClient.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _statsClient.Location = new Point(73, 12);
-        _statsClient.Name = "_statsClient";
-        _statsClient.Size = new Size(421, 23);
-        _statsClient.TabIndex = 1;
-        _statsClient.DropDownStyle = ComboBoxStyle.DropDownList;
-        _statsClient.FormattingEnabled = true;
-        //
-        // _lblStatsClient
-        //
-        _lblStatsClient.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _lblStatsClient.Location = new Point(510, 10);
-        _lblStatsClient.Name = "_lblStatsClient";
-        _lblStatsClient.Size = new Size(512, 28);
-        _lblStatsClient.TabIndex = 2;
-        _lblStatsClient.AutoEllipsis = true;
-        _lblStatsClient.Text = "Chưa có dữ liệu thống kê.";
-        _lblStatsClient.TextAlign = ContentAlignment.MiddleLeft;
-        _lblStatsClient.UseMnemonic = false;
-        //
-        // _statsSplit
-        //
-        _statsSplit.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _statsSplit.Location = new Point(10, 48);
-        _statsSplit.Name = "_statsSplit";
-        _statsSplit.Size = new Size(1012, 507);
-        _statsSplit.TabIndex = 3;
-        _statsSplit.SplitterDistance = 406;
-        _statsSplit.Panel1MinSize = 235;
-        _statsSplit.Panel2MinSize = 235;
-        _statsSplit.Panel1.Controls.Add(_statsGroup);
-        _statsSplit.Panel2.Controls.Add(_chartSplit);
-        //
-        // _statsGroup
-        //
-        _statsGroup.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _statsGroup.Location = new Point(0, 0);
-        _statsGroup.Name = "_statsGroup";
-        _statsGroup.Size = new Size(406, 507);
-        _statsGroup.TabIndex = 0;
-        _statsGroup.TabStop = false;
-        _statsGroup.Text = "Thống kê trong phiên";
-        _statsGroup.Controls.Add(_statsGrid);
-        //
-        // _statsGrid_metric
-        //
-        _statsGrid_metric.Name = "_statsGrid_metric";
-        _statsGrid_metric.HeaderText = "Chỉ số";
-        _statsGrid_metric.FillWeight = 61F;
-        _statsGrid_metric.MinimumWidth = 140;
-        _statsGrid_metric.ReadOnly = true;
-        _statsGrid_metric.SortMode = DataGridViewColumnSortMode.NotSortable;
-        //
-        // _statsGrid_value
-        //
-        _statsGrid_value.Name = "_statsGrid_value";
-        _statsGrid_value.HeaderText = "Giá trị";
-        _statsGrid_value.FillWeight = 39F;
-        _statsGrid_value.MinimumWidth = 94;
-        _statsGrid_value.ReadOnly = true;
-        _statsGrid_value.SortMode = DataGridViewColumnSortMode.NotSortable;
-        //
-        // _statsGrid
-        //
-        _statsGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _statsGrid.Location = new Point(10, 21);
-        _statsGrid.Name = "_statsGrid";
-        _statsGrid.Size = new Size(386, 476);
-        _statsGrid.TabIndex = 0;
-        _statsGrid.VirtualMode = true;
-        _statsGrid.AllowUserToAddRows = false;
-        _statsGrid.AllowUserToDeleteRows = false;
-        _statsGrid.AllowUserToResizeRows = false;
-        _statsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _statsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-        _statsGrid.MultiSelect = false;
-        _statsGrid.ReadOnly = true;
-        _statsGrid.RowHeadersVisible = false;
-        _statsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _statsGrid.Columns.AddRange(new DataGridViewColumn[] { _statsGrid_metric, _statsGrid_value });
-        //
-        // _chartSplit
-        //
-        _chartSplit.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _chartSplit.Orientation = Orientation.Horizontal;
-        _chartSplit.Location = new Point(0, 0);
-        _chartSplit.Name = "_chartSplit";
-        _chartSplit.Size = new Size(602, 507);
-        _chartSplit.TabIndex = 0;
-        _chartSplit.SplitterDistance = 252;
-        _chartSplit.Panel1MinSize = 112;
-        _chartSplit.Panel2MinSize = 112;
-        _chartSplit.Panel1.Controls.Add(_bandwidthHistory);
-        _chartSplit.Panel2.Controls.Add(_pingHistory);
-        //
-        // _bandwidthHistory
-        //
-        _bandwidthHistory.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _bandwidthHistory.Location = new Point(0, 0);
-        _bandwidthHistory.Name = "_bandwidthHistory";
-        _bandwidthHistory.Size = new Size(602, 252);
-        _bandwidthHistory.TabIndex = 0;
-        _bandwidthHistory.TabStop = false;
-        _bandwidthHistory.Text = "Băng thông";
-        _bandwidthHistory.Controls.Add(_statsBandwidthPlot);
-        //
-        // _statsBandwidthPlot
-        //
-        _statsBandwidthPlot.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _statsBandwidthPlot.Location = new Point(8, 21);
-        _statsBandwidthPlot.Name = "_statsBandwidthPlot";
-        _statsBandwidthPlot.Size = new Size(586, 223);
-        _statsBandwidthPlot.TabIndex = 0;
-        //
-        // _pingHistory
-        //
-        _pingHistory.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _pingHistory.Location = new Point(0, 0);
-        _pingHistory.Name = "_pingHistory";
-        _pingHistory.Size = new Size(602, 251);
-        _pingHistory.TabIndex = 0;
-        _pingHistory.TabStop = false;
-        _pingHistory.Text = "Ping";
-        _pingHistory.Controls.Add(_statsPingPlot);
-        //
-        // _statsPingPlot
-        //
-        _statsPingPlot.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _statsPingPlot.Location = new Point(8, 21);
-        _statsPingPlot.Name = "_statsPingPlot";
-        _statsPingPlot.Size = new Size(586, 222);
-        _statsPingPlot.TabIndex = 0;
-        //
-        // _scanTab
-        //
-        _scanTab.Location = new Point(4, 24);
-        _scanTab.Name = "_scanTab";
-        _scanTab.Size = new Size(1032, 566);
-        _scanTab.TabIndex = 4;
-        _scanTab.Text = "Quét cổng";
-        _scanTab.UseVisualStyleBackColor = true;
-        _scanTab.Controls.Add(_scanOptions);
-        _scanTab.Controls.Add(_scanResults);
-        _scanTab.Controls.Add(_scanProgress);
-        _scanTab.Controls.Add(_lblScanStatus);
-        //
-        // _scanOptions
-        //
-        _scanOptions.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _scanOptions.Location = new Point(10, 9);
-        _scanOptions.Name = "_scanOptions";
-        _scanOptions.Size = new Size(1012, 136);
-        _scanOptions.TabIndex = 0;
-        _scanOptions.TabStop = false;
-        _scanOptions.Text = "Thiết bị và phạm vi cổng TCP";
-        _scanOptions.Controls.Add(_targetHeading);
-        _scanOptions.Controls.Add(_cmbScanDevice);
-        _scanOptions.Controls.Add(_reloadScan);
-        _scanOptions.Controls.Add(_from);
-        _scanOptions.Controls.Add(_numStartPort);
-        _scanOptions.Controls.Add(_to);
-        _scanOptions.Controls.Add(_numEndPort);
-        _scanOptions.Controls.Add(_timeout);
-        _scanOptions.Controls.Add(_numTimeout);
-        _scanOptions.Controls.Add(_btnStartScan);
-        _scanOptions.Controls.Add(_btnStopScan);
-        _scanOptions.Controls.Add(_lblScanTarget);
-        //
-        // _targetHeading
-        //
-        _targetHeading.Location = new Point(12, 25);
-        _targetHeading.Name = "_targetHeading";
-        _targetHeading.Size = new Size(68, 23);
-        _targetHeading.TabIndex = 0;
-        _targetHeading.AutoEllipsis = true;
-        _targetHeading.Text = "Thiết bị";
-        _targetHeading.TextAlign = ContentAlignment.MiddleLeft;
-        _targetHeading.UseMnemonic = false;
-        //
-        // _cmbScanDevice
-        //
-        _cmbScanDevice.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _cmbScanDevice.Location = new Point(88, 25);
-        _cmbScanDevice.Name = "_cmbScanDevice";
-        _cmbScanDevice.Size = new Size(737, 23);
-        _cmbScanDevice.TabIndex = 1;
-        _cmbScanDevice.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cmbScanDevice.FormattingEnabled = true;
-        //
-        // _reloadScan
-        //
-        _reloadScan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _reloadScan.Location = new Point(835, 22);
-        _reloadScan.Name = "_reloadScan";
-        _reloadScan.Size = new Size(165, 28);
-        _reloadScan.TabIndex = 2;
-        _reloadScan.Text = "Làm mới thiết bị";
-        _reloadScan.UseVisualStyleBackColor = true;
-        //
-        // _from
-        //
-        _from.Location = new Point(12, 62);
-        _from.Name = "_from";
-        _from.Size = new Size(69, 23);
-        _from.TabIndex = 3;
-        _from.AutoEllipsis = true;
-        _from.Text = "Từ cổng";
-        _from.TextAlign = ContentAlignment.MiddleLeft;
-        _from.UseMnemonic = false;
-        //
-        // _numStartPort
-        //
-        _numStartPort.Location = new Point(88, 62);
-        _numStartPort.Name = "_numStartPort";
-        _numStartPort.Size = new Size(86, 23);
-        _numStartPort.TabIndex = 4;
-        _numStartPort.Maximum = new decimal(new int[] { 65535, 0, 0, 0 });
-        _numStartPort.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-        _numStartPort.Value = new decimal(new int[] { 1, 0, 0, 0 });
-        //
-        // _to
-        //
-        _to.Location = new Point(192, 62);
-        _to.Name = "_to";
-        _to.Size = new Size(77, 23);
-        _to.TabIndex = 5;
-        _to.AutoEllipsis = true;
-        _to.Text = "Đến cổng";
-        _to.TextAlign = ContentAlignment.MiddleLeft;
-        _to.UseMnemonic = false;
-        //
-        // _numEndPort
-        //
-        _numEndPort.Location = new Point(275, 62);
-        _numEndPort.Name = "_numEndPort";
-        _numEndPort.Size = new Size(86, 23);
-        _numEndPort.TabIndex = 6;
-        _numEndPort.Maximum = new decimal(new int[] { 65535, 0, 0, 0 });
-        _numEndPort.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-        _numEndPort.Value = new decimal(new int[] { 10000, 0, 0, 0 });
-        //
-        // _timeout
-        //
-        _timeout.Location = new Point(380, 62);
-        _timeout.Name = "_timeout";
-        _timeout.Size = new Size(72, 23);
-        _timeout.TabIndex = 7;
-        _timeout.AutoEllipsis = true;
-        _timeout.Text = "Chờ (ms)";
-        _timeout.TextAlign = ContentAlignment.MiddleLeft;
-        _timeout.UseMnemonic = false;
-        //
-        // _numTimeout
-        //
-        _numTimeout.Location = new Point(458, 62);
-        _numTimeout.Name = "_numTimeout";
-        _numTimeout.Size = new Size(86, 23);
-        _numTimeout.TabIndex = 8;
-        _numTimeout.Maximum = new decimal(new int[] { 5000, 0, 0, 0 });
-        _numTimeout.Minimum = new decimal(new int[] { 50, 0, 0, 0 });
-        _numTimeout.Value = new decimal(new int[] { 500, 0, 0, 0 });
-        //
-        // _btnStartScan
-        //
-        _btnStartScan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _btnStartScan.Location = new Point(784, 59);
-        _btnStartScan.Name = "_btnStartScan";
-        _btnStartScan.Size = new Size(104, 28);
-        _btnStartScan.TabIndex = 9;
-        _btnStartScan.Text = "Bắt đầu";
-        _btnStartScan.UseVisualStyleBackColor = true;
-        //
-        // _btnStopScan
-        //
-        _btnStopScan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _btnStopScan.Location = new Point(896, 59);
-        _btnStopScan.Name = "_btnStopScan";
-        _btnStopScan.Size = new Size(104, 28);
-        _btnStopScan.TabIndex = 10;
-        _btnStopScan.Text = "Dừng";
-        _btnStopScan.UseVisualStyleBackColor = true;
-        //
-        // _lblScanTarget
-        //
-        _lblScanTarget.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _lblScanTarget.Location = new Point(12, 94);
-        _lblScanTarget.Name = "_lblScanTarget";
-        _lblScanTarget.Size = new Size(988, 32);
-        _lblScanTarget.TabIndex = 11;
-        _lblScanTarget.AutoEllipsis = true;
-        _lblScanTarget.Text = "Chọn thiết bị đã xác thực hoặc máy này.";
-        _lblScanTarget.TextAlign = ContentAlignment.MiddleLeft;
-        _lblScanTarget.UseMnemonic = false;
-        //
-        // _scanResults
-        //
-        _scanResults.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _scanResults.Location = new Point(10, 154);
-        _scanResults.Name = "_scanResults";
-        _scanResults.Size = new Size(1012, 339);
-        _scanResults.TabIndex = 1;
-        _scanResults.TabStop = false;
-        _scanResults.Text = "Kết quả quét";
-        _scanResults.Controls.Add(_scanSearchLabel);
-        _scanResults.Controls.Add(_txtScanFilter);
-        _scanResults.Controls.Add(_cmbScanStatus);
-        _scanResults.Controls.Add(_clearScan);
-        _scanResults.Controls.Add(_scanCount);
-        _scanResults.Controls.Add(_exportScan);
-        _scanResults.Controls.Add(_exportAllScan);
-        _scanResults.Controls.Add(_scanGrid);
-        //
-        // _scanSearchLabel
-        //
-        _scanSearchLabel.Location = new Point(10, 26);
-        _scanSearchLabel.Name = "_scanSearchLabel";
-        _scanSearchLabel.Size = new Size(32, 23);
-        _scanSearchLabel.TabIndex = 0;
-        _scanSearchLabel.AutoEllipsis = true;
-        _scanSearchLabel.Text = "Tìm";
-        _scanSearchLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _scanSearchLabel.UseMnemonic = false;
-        //
-        // _txtScanFilter
-        //
-        _txtScanFilter.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _txtScanFilter.Location = new Point(46, 26);
-        _txtScanFilter.Name = "_txtScanFilter";
-        _txtScanFilter.Size = new Size(357, 23);
-        _txtScanFilter.TabIndex = 1;
-        _txtScanFilter.MaxLength = 128;
-        _txtScanFilter.PlaceholderText = "Tìm cổng, dịch vụ hoặc thiết bị";
-        //
-        // _cmbScanStatus
-        //
-        _cmbScanStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _cmbScanStatus.Location = new Point(412, 26);
-        _cmbScanStatus.Name = "_cmbScanStatus";
-        _cmbScanStatus.Size = new Size(124, 23);
-        _cmbScanStatus.TabIndex = 2;
-        _cmbScanStatus.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cmbScanStatus.FormattingEnabled = true;
-        //
-        // _clearScan
-        //
-        _clearScan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _clearScan.Location = new Point(545, 23);
-        _clearScan.Name = "_clearScan";
-        _clearScan.Size = new Size(80, 28);
-        _clearScan.TabIndex = 3;
-        _clearScan.Text = "Xóa lọc";
-        _clearScan.UseVisualStyleBackColor = true;
-        //
-        // _scanCount
-        //
-        _scanCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _scanCount.Location = new Point(633, 26);
-        _scanCount.Name = "_scanCount";
-        _scanCount.Size = new Size(112, 23);
-        _scanCount.TabIndex = 4;
-        _scanCount.AutoEllipsis = true;
-        _scanCount.Text = "0/0 cổng";
-        _scanCount.TextAlign = ContentAlignment.MiddleLeft;
-        _scanCount.UseMnemonic = false;
-        //
-        // _exportScan
-        //
-        _exportScan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _exportScan.Location = new Point(752, 23);
-        _exportScan.Name = "_exportScan";
-        _exportScan.Size = new Size(127, 28);
-        _exportScan.TabIndex = 5;
-        _exportScan.Text = "CSV đang hiện";
-        _exportScan.UseVisualStyleBackColor = true;
-        //
-        // _exportAllScan
-        //
-        _exportAllScan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _exportAllScan.Location = new Point(887, 23);
-        _exportAllScan.Name = "_exportAllScan";
-        _exportAllScan.Size = new Size(115, 28);
-        _exportAllScan.TabIndex = 6;
-        _exportAllScan.Text = "CSV tất cả";
-        _exportAllScan.UseVisualStyleBackColor = true;
-        //
-        // _scanGrid_target
-        //
-        _scanGrid_target.Name = "_scanGrid_target";
-        _scanGrid_target.HeaderText = "Thiết bị";
-        _scanGrid_target.FillWeight = 26F;
-        _scanGrid_target.MinimumWidth = 55;
-        _scanGrid_target.ReadOnly = true;
-        _scanGrid_target.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _scanGrid_port
-        //
-        _scanGrid_port.Name = "_scanGrid_port";
-        _scanGrid_port.HeaderText = "Cổng TCP";
-        _scanGrid_port.FillWeight = 14F;
-        _scanGrid_port.MinimumWidth = 55;
-        _scanGrid_port.ReadOnly = true;
-        _scanGrid_port.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _scanGrid_service
-        //
-        _scanGrid_service.Name = "_scanGrid_service";
-        _scanGrid_service.HeaderText = "Dịch vụ";
-        _scanGrid_service.FillWeight = 25F;
-        _scanGrid_service.MinimumWidth = 55;
-        _scanGrid_service.ReadOnly = true;
-        _scanGrid_service.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _scanGrid_status
-        //
-        _scanGrid_status.Name = "_scanGrid_status";
-        _scanGrid_status.HeaderText = "Trạng thái";
-        _scanGrid_status.FillWeight = 20F;
-        _scanGrid_status.MinimumWidth = 55;
-        _scanGrid_status.ReadOnly = true;
-        _scanGrid_status.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _scanGrid_latency
-        //
-        _scanGrid_latency.Name = "_scanGrid_latency";
-        _scanGrid_latency.HeaderText = "Độ trễ (ms)";
-        _scanGrid_latency.FillWeight = 15F;
-        _scanGrid_latency.MinimumWidth = 55;
-        _scanGrid_latency.ReadOnly = true;
-        _scanGrid_latency.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _scanGrid
-        //
-        _scanGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _scanGrid.Location = new Point(10, 61);
-        _scanGrid.Name = "_scanGrid";
-        _scanGrid.Size = new Size(992, 268);
-        _scanGrid.TabIndex = 7;
-        _scanGrid.VirtualMode = true;
-        _scanGrid.AllowUserToAddRows = false;
-        _scanGrid.AllowUserToDeleteRows = false;
-        _scanGrid.AllowUserToResizeRows = false;
-        _scanGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _scanGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-        _scanGrid.MultiSelect = false;
-        _scanGrid.ReadOnly = true;
-        _scanGrid.RowHeadersVisible = false;
-        _scanGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _scanGrid.Columns.AddRange(new DataGridViewColumn[] { _scanGrid_target, _scanGrid_port, _scanGrid_service, _scanGrid_status, _scanGrid_latency });
-        //
-        // _scanProgress
-        //
-        _scanProgress.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _scanProgress.Location = new Point(10, 502);
-        _scanProgress.Name = "_scanProgress";
-        _scanProgress.Size = new Size(1012, 16);
-        _scanProgress.TabIndex = 2;
-        //
-        // _lblScanStatus
-        //
-        _lblScanStatus.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _lblScanStatus.Location = new Point(12, 522);
-        _lblScanStatus.Name = "_lblScanStatus";
-        _lblScanStatus.Size = new Size(1008, 34);
-        _lblScanStatus.TabIndex = 3;
-        _lblScanStatus.AutoEllipsis = true;
-        _lblScanStatus.Text = "Sẵn sàng";
-        _lblScanStatus.TextAlign = ContentAlignment.MiddleLeft;
-        _lblScanStatus.UseMnemonic = false;
-        //
-        // _securityTab
-        //
-        _securityTab.Location = new Point(4, 24);
-        _securityTab.Name = "_securityTab";
-        _securityTab.Size = new Size(1032, 566);
-        _securityTab.TabIndex = 5;
-        _securityTab.Text = "Bảo mật";
-        _securityTab.UseVisualStyleBackColor = true;
-        _securityTab.Controls.Add(_pairing);
-        _securityTab.Controls.Add(_securityEndpoint);
-        _securityTab.Controls.Add(_securitySplit);
-        //
-        // _pairing
-        //
-        _pairing.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _pairing.Location = new Point(10, 9);
-        _pairing.Name = "_pairing";
-        _pairing.Size = new Size(1012, 156);
-        _pairing.TabIndex = 0;
-        _pairing.TabStop = false;
-        _pairing.Text = "Ghép nối bằng chứng chỉ SHA-256";
-        _pairing.Controls.Add(_pinHeading);
-        _pairing.Controls.Add(_serverPin);
-        _pairing.Controls.Add(_copyPin);
-        _pairing.Controls.Add(_peerLabel);
-        _pairing.Controls.Add(_peerName);
-        _pairing.Controls.Add(_pinHelp);
-        _pairing.Controls.Add(_peerPinLabel);
-        _pairing.Controls.Add(_peerPin);
-        _pairing.Controls.Add(_approve);
-        _pairing.Controls.Add(_securityStatus);
-        //
-        // _pinHeading
-        //
-        _pinHeading.Location = new Point(12, 23);
-        _pinHeading.Name = "_pinHeading";
-        _pinHeading.Size = new Size(114, 23);
-        _pinHeading.TabIndex = 0;
-        _pinHeading.AutoEllipsis = true;
-        _pinHeading.Text = "Mã máy chủ";
-        _pinHeading.TextAlign = ContentAlignment.MiddleLeft;
-        _pinHeading.UseMnemonic = false;
-        //
-        // _serverPin
-        //
-        _serverPin.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _serverPin.Location = new Point(137, 23);
-        _serverPin.Name = "_serverPin";
-        _serverPin.Size = new Size(725, 23);
-        _serverPin.TabIndex = 1;
-        _serverPin.ReadOnly = true;
-        //
-        // _copyPin
-        //
-        _copyPin.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _copyPin.Location = new Point(872, 20);
-        _copyPin.Name = "_copyPin";
-        _copyPin.Size = new Size(128, 28);
-        _copyPin.TabIndex = 2;
-        _copyPin.Text = "Sao chép";
-        _copyPin.UseVisualStyleBackColor = true;
-        //
-        // _peerLabel
-        //
-        _peerLabel.Location = new Point(12, 56);
-        _peerLabel.Name = "_peerLabel";
-        _peerLabel.Size = new Size(114, 23);
-        _peerLabel.TabIndex = 3;
-        _peerLabel.AutoEllipsis = true;
-        _peerLabel.Text = "Tên quản lý";
-        _peerLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _peerLabel.UseMnemonic = false;
-        //
-        // _peerName
-        //
-        _peerName.Location = new Point(137, 56);
-        _peerName.Name = "_peerName";
-        _peerName.Size = new Size(283, 23);
-        _peerName.TabIndex = 4;
-        _peerName.MaxLength = 48;
-        //
-        // _pinHelp
-        //
-        _pinHelp.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _pinHelp.Location = new Point(435, 50);
-        _pinHelp.Name = "_pinHelp";
-        _pinHelp.Size = new Size(566, 35);
-        _pinHelp.TabIndex = 5;
-        _pinHelp.AutoEllipsis = true;
-        _pinHelp.Text = "Đối chiếu mã trực tiếp trên máy Client trước khi phê duyệt.";
-        _pinHelp.TextAlign = ContentAlignment.MiddleLeft;
-        _pinHelp.UseMnemonic = false;
-        //
-        // _peerPinLabel
-        //
-        _peerPinLabel.Location = new Point(12, 89);
-        _peerPinLabel.Name = "_peerPinLabel";
-        _peerPinLabel.Size = new Size(114, 23);
-        _peerPinLabel.TabIndex = 6;
-        _peerPinLabel.AutoEllipsis = true;
-        _peerPinLabel.Text = "Mã Client";
-        _peerPinLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _peerPinLabel.UseMnemonic = false;
-        //
-        // _peerPin
-        //
-        _peerPin.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _peerPin.Location = new Point(137, 89);
-        _peerPin.Name = "_peerPin";
-        _peerPin.Size = new Size(725, 23);
-        _peerPin.TabIndex = 7;
-        _peerPin.PlaceholderText = "Dán mã thiết bị từ màn hình kết nối Client";
-        //
-        // _approve
-        //
-        _approve.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _approve.Location = new Point(872, 86);
-        _approve.Name = "_approve";
-        _approve.Size = new Size(128, 28);
-        _approve.TabIndex = 8;
-        _approve.Text = "Phê duyệt";
-        _approve.UseVisualStyleBackColor = true;
-        //
-        // _securityStatus
-        //
-        _securityStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _securityStatus.Location = new Point(12, 118);
-        _securityStatus.Name = "_securityStatus";
-        _securityStatus.Size = new Size(988, 32);
-        _securityStatus.TabIndex = 9;
-        _securityStatus.AutoEllipsis = true;
-        _securityStatus.Text = "Chỉ chia sẻ mã máy chủ qua kênh tin cậy.";
-        _securityStatus.TextAlign = ContentAlignment.MiddleLeft;
-        _securityStatus.UseMnemonic = false;
-        //
-        // _securityEndpoint
-        //
-        _securityEndpoint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _securityEndpoint.Location = new Point(12, 169);
-        _securityEndpoint.Name = "_securityEndpoint";
-        _securityEndpoint.Size = new Size(1008, 33);
-        _securityEndpoint.TabIndex = 1;
-        _securityEndpoint.AutoEllipsis = true;
-        _securityEndpoint.Text = "Server chưa chạy.";
-        _securityEndpoint.TextAlign = ContentAlignment.MiddleLeft;
-        _securityEndpoint.UseMnemonic = false;
-        //
-        // _securitySplit
-        //
-        _securitySplit.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _securitySplit.Location = new Point(10, 205);
-        _securitySplit.Name = "_securitySplit";
-        _securitySplit.Size = new Size(1012, 350);
-        _securitySplit.TabIndex = 2;
-        _securitySplit.SplitterDistance = 536;
-        _securitySplit.Panel1MinSize = 325;
-        _securitySplit.Panel2MinSize = 325;
-        _securitySplit.Panel1.Controls.Add(_trustedGroup);
-        _securitySplit.Panel2.Controls.Add(_auditGroup);
-        //
-        // _trustedGroup
-        //
-        _trustedGroup.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _trustedGroup.Location = new Point(0, 0);
-        _trustedGroup.Name = "_trustedGroup";
-        _trustedGroup.Size = new Size(536, 350);
-        _trustedGroup.TabIndex = 0;
-        _trustedGroup.TabStop = false;
-        _trustedGroup.Text = "Thiết bị được phép";
-        _trustedGroup.Controls.Add(_trustSearchLabel);
-        _trustedGroup.Controls.Add(_trustFilter);
-        _trustedGroup.Controls.Add(_trustMode);
-        _trustedGroup.Controls.Add(_clearTrust);
-        _trustedGroup.Controls.Add(_trustGrid);
-        _trustedGroup.Controls.Add(_trustCount);
-        _trustedGroup.Controls.Add(_revoke);
-        //
-        // _trustSearchLabel
-        //
-        _trustSearchLabel.Location = new Point(10, 24);
-        _trustSearchLabel.Name = "_trustSearchLabel";
-        _trustSearchLabel.Size = new Size(32, 23);
-        _trustSearchLabel.TabIndex = 0;
-        _trustSearchLabel.AutoEllipsis = true;
-        _trustSearchLabel.Text = "Tìm";
-        _trustSearchLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _trustSearchLabel.UseMnemonic = false;
-        //
-        // _trustFilter
-        //
-        _trustFilter.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _trustFilter.Location = new Point(46, 24);
-        _trustFilter.Name = "_trustFilter";
-        _trustFilter.Size = new Size(268, 23);
-        _trustFilter.TabIndex = 1;
-        _trustFilter.MaxLength = 128;
-        _trustFilter.PlaceholderText = "Tìm tên hoặc mã SHA-256";
-        _trustFilter.AccessibleName = "Tìm tên hoặc mã SHA-256";
-        //
-        // _trustMode
-        //
-        _trustMode.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _trustMode.Location = new Point(323, 24);
-        _trustMode.Name = "_trustMode";
-        _trustMode.Size = new Size(114, 23);
-        _trustMode.TabIndex = 2;
-        _trustMode.DropDownStyle = ComboBoxStyle.DropDownList;
-        _trustMode.FormattingEnabled = true;
-        //
-        // _clearTrust
-        //
-        _clearTrust.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _clearTrust.Location = new Point(446, 21);
-        _clearTrust.Name = "_clearTrust";
-        _clearTrust.Size = new Size(80, 28);
-        _clearTrust.TabIndex = 3;
-        _clearTrust.Text = "Xóa lọc";
-        _clearTrust.UseVisualStyleBackColor = true;
-        //
-        // _trustGrid_label
-        //
-        _trustGrid_label.Name = "_trustGrid_label";
-        _trustGrid_label.HeaderText = "Tên quản lý";
-        _trustGrid_label.FillWeight = 24F;
-        _trustGrid_label.MinimumWidth = 82;
-        _trustGrid_label.ReadOnly = true;
-        _trustGrid_label.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _trustGrid_status
-        //
-        _trustGrid_status.Name = "_trustGrid_status";
-        _trustGrid_status.HeaderText = "Trạng thái";
-        _trustGrid_status.FillWeight = 22F;
-        _trustGrid_status.MinimumWidth = 79;
-        _trustGrid_status.ReadOnly = true;
-        _trustGrid_status.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _trustGrid_approved
-        //
-        _trustGrid_approved.Name = "_trustGrid_approved";
-        _trustGrid_approved.HeaderText = "Ngày duyệt";
-        _trustGrid_approved.FillWeight = 23F;
-        _trustGrid_approved.MinimumWidth = 86;
-        _trustGrid_approved.ReadOnly = true;
-        _trustGrid_approved.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _trustGrid_pin
-        //
-        _trustGrid_pin.Name = "_trustGrid_pin";
-        _trustGrid_pin.HeaderText = "Mã SHA-256";
-        _trustGrid_pin.FillWeight = 31F;
-        _trustGrid_pin.MinimumWidth = 100;
-        _trustGrid_pin.ReadOnly = true;
-        _trustGrid_pin.SortMode = DataGridViewColumnSortMode.Programmatic;
-        //
-        // _trustGrid
-        //
-        _trustGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _trustGrid.Location = new Point(10, 57);
-        _trustGrid.Name = "_trustGrid";
-        _trustGrid.Size = new Size(516, 246);
-        _trustGrid.TabIndex = 4;
-        _trustGrid.VirtualMode = true;
-        _trustGrid.AllowUserToAddRows = false;
-        _trustGrid.AllowUserToDeleteRows = false;
-        _trustGrid.AllowUserToResizeRows = false;
-        _trustGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _trustGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-        _trustGrid.MultiSelect = false;
-        _trustGrid.ReadOnly = true;
-        _trustGrid.RowHeadersVisible = false;
-        _trustGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _trustGrid.Columns.AddRange(new DataGridViewColumn[] { _trustGrid_label, _trustGrid_status, _trustGrid_approved, _trustGrid_pin });
-        //
-        // _trustCount
-        //
-        _trustCount.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _trustCount.Location = new Point(10, 311);
-        _trustCount.Name = "_trustCount";
-        _trustCount.Size = new Size(319, 23);
-        _trustCount.TabIndex = 5;
-        _trustCount.AutoEllipsis = true;
-        _trustCount.Text = "0/0 thiết bị";
-        _trustCount.TextAlign = ContentAlignment.MiddleLeft;
-        _trustCount.UseMnemonic = false;
-        //
-        // _revoke
-        //
-        _revoke.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        _revoke.Location = new Point(338, 309);
-        _revoke.Name = "_revoke";
-        _revoke.Size = new Size(188, 28);
-        _revoke.TabIndex = 6;
-        _revoke.Text = "Thu hồi quyền truy cập";
-        _revoke.UseVisualStyleBackColor = true;
-        //
-        // _auditGroup
-        //
-        _auditGroup.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _auditGroup.Location = new Point(0, 0);
-        _auditGroup.Name = "_auditGroup";
-        _auditGroup.Size = new Size(472, 350);
-        _auditGroup.TabIndex = 0;
-        _auditGroup.TabStop = false;
-        _auditGroup.Text = "Nhật ký trong phiên";
-        _auditGroup.Controls.Add(_auditSearchLabel);
-        _auditGroup.Controls.Add(_auditFilter);
-        _auditGroup.Controls.Add(_auditMode);
-        _auditGroup.Controls.Add(_clearAudit);
-        _auditGroup.Controls.Add(_audit);
-        _auditGroup.Controls.Add(_auditCount);
-        //
-        // _auditSearchLabel
-        //
-        _auditSearchLabel.Location = new Point(10, 24);
-        _auditSearchLabel.Name = "_auditSearchLabel";
-        _auditSearchLabel.Size = new Size(32, 23);
-        _auditSearchLabel.TabIndex = 0;
-        _auditSearchLabel.AutoEllipsis = true;
-        _auditSearchLabel.Text = "Tìm";
-        _auditSearchLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _auditSearchLabel.UseMnemonic = false;
-        //
-        // _auditFilter
-        //
-        _auditFilter.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _auditFilter.Location = new Point(46, 24);
-        _auditFilter.Name = "_auditFilter";
-        _auditFilter.Size = new Size(184, 23);
-        _auditFilter.TabIndex = 1;
-        _auditFilter.MaxLength = 128;
-        _auditFilter.PlaceholderText = "Tìm giờ, tên, IP hoặc sự kiện";
-        _auditFilter.AccessibleName = "Tìm giờ, tên, IP hoặc sự kiện";
-        //
-        // _auditMode
-        //
-        _auditMode.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _auditMode.Location = new Point(239, 24);
-        _auditMode.Name = "_auditMode";
-        _auditMode.Size = new Size(134, 23);
-        _auditMode.TabIndex = 2;
-        _auditMode.DropDownStyle = ComboBoxStyle.DropDownList;
-        _auditMode.FormattingEnabled = true;
-        //
-        // _clearAudit
-        //
-        _clearAudit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        _clearAudit.Location = new Point(382, 21);
-        _clearAudit.Name = "_clearAudit";
-        _clearAudit.Size = new Size(80, 28);
-        _clearAudit.TabIndex = 3;
-        _clearAudit.Text = "Xóa lọc";
-        _clearAudit.UseVisualStyleBackColor = true;
-        //
-        // _audit
-        //
-        _audit.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _audit.Location = new Point(10, 57);
-        _audit.Name = "_audit";
-        _audit.Size = new Size(452, 246);
-        _audit.TabIndex = 4;
-        _audit.HorizontalScrollbar = true;
-        _audit.IntegralHeight = false;
-        //
-        // _auditCount
-        //
-        _auditCount.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _auditCount.Location = new Point(10, 311);
-        _auditCount.Name = "_auditCount";
-        _auditCount.Size = new Size(452, 23);
-        _auditCount.TabIndex = 5;
-        _auditCount.AutoEllipsis = true;
-        _auditCount.Text = "0/0 sự kiện";
-        _auditCount.TextAlign = ContentAlignment.MiddleLeft;
-        _auditCount.UseMnemonic = false;
-        //
+        // 
+        // statisticsPage
+        // 
+        statisticsPage.Controls.Add(statisticsLayout);
+        statisticsPage.Location = new Point(4, 29);
+        statisticsPage.Margin = new Padding(3, 4, 3, 4);
+        statisticsPage.Name = "statisticsPage";
+        statisticsPage.Padding = new Padding(7, 8, 7, 8);
+        statisticsPage.Size = new Size(1243, 853);
+        statisticsPage.TabIndex = 1;
+        statisticsPage.Text = "Thống kê";
+        statisticsPage.UseVisualStyleBackColor = true;
+        // 
+        // statisticsLayout
+        // 
+        statisticsLayout.ColumnCount = 1;
+        statisticsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        statisticsLayout.Controls.Add(statisticsTools, 0, 0);
+        statisticsLayout.Controls.Add(_stats, 0, 1);
+        statisticsLayout.Dock = DockStyle.Fill;
+        statisticsLayout.Location = new Point(7, 8);
+        statisticsLayout.Margin = new Padding(0);
+        statisticsLayout.Name = "statisticsLayout";
+        statisticsLayout.RowCount = 2;
+        statisticsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 53F));
+        statisticsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        statisticsLayout.Size = new Size(1229, 837);
+        statisticsLayout.TabIndex = 0;
+        // 
+        // statisticsTools
+        // 
+        statisticsTools.Controls.Add(statsClientLabel);
+        statisticsTools.Controls.Add(_statsClients);
+        statisticsTools.Controls.Add(statsAdapterLabel);
+        statisticsTools.Controls.Add(_statsAdapter);
+        statisticsTools.Dock = DockStyle.Fill;
+        statisticsTools.Location = new Point(0, 0);
+        statisticsTools.Margin = new Padding(0);
+        statisticsTools.Name = "statisticsTools";
+        statisticsTools.Size = new Size(1229, 53);
+        statisticsTools.TabIndex = 0;
+        // 
+        // statsClientLabel
+        // 
+        statsClientLabel.AutoEllipsis = true;
+        statsClientLabel.Location = new Point(7, 8);
+        statsClientLabel.Name = "statsClientLabel";
+        statsClientLabel.Size = new Size(91, 32);
+        statsClientLabel.TabIndex = 0;
+        statsClientLabel.Text = "Thiết bị";
+        statsClientLabel.TextAlign = ContentAlignment.MiddleLeft;
+        statsClientLabel.UseMnemonic = false;
+        // 
+        // _statsClients
+        // 
+        _statsClients.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _statsClients.DropDownStyle = ComboBoxStyle.DropDownList;
+        _statsClients.FormattingEnabled = true;
+        _statsClients.Location = new Point(105, 9);
+        _statsClients.Margin = new Padding(3, 4, 3, 4);
+        _statsClients.Name = "_statsClients";
+        _statsClients.Size = new Size(516, 28);
+        _statsClients.TabIndex = 1;
+        _statsClients.SelectedIndexChanged += StatsClient_Changed;
+        //
+        // statsAdapterLabel
+        //
+        statsAdapterLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        statsAdapterLabel.Location = new Point(642, 8);
+        statsAdapterLabel.Name = "statsAdapterLabel";
+        statsAdapterLabel.Size = new Size(97, 32);
+        statsAdapterLabel.TabIndex = 2;
+        statsAdapterLabel.Text = "Card mạng";
+        statsAdapterLabel.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // _statsAdapter
+        //
+        _statsAdapter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        _statsAdapter.DropDownStyle = ComboBoxStyle.DropDownList;
+        _statsAdapter.FormattingEnabled = true;
+        _statsAdapter.Location = new Point(746, 9);
+        _statsAdapter.Margin = new Padding(3, 4, 3, 4);
+        _statsAdapter.Name = "_statsAdapter";
+        _statsAdapter.Size = new Size(468, 28);
+        _statsAdapter.TabIndex = 3;
+        _statsAdapter.SelectionChangeCommitted += StatsAdapter_Changed;
+        // 
+        // _stats
+        // 
+        _stats.Dock = DockStyle.Fill;
+        _stats.Location = new Point(3, 58);
+        _stats.Margin = new Padding(3, 5, 3, 5);
+        _stats.Name = "_stats";
+        _stats.Size = new Size(1223, 774);
+        _stats.TabIndex = 1;
+        // 
+        // activityPage
+        // 
+        activityPage.Controls.Add(activityLayout);
+        activityPage.Location = new Point(4, 29);
+        activityPage.Margin = new Padding(3, 4, 3, 4);
+        activityPage.Name = "activityPage";
+        activityPage.Padding = new Padding(7, 8, 7, 8);
+        activityPage.Size = new Size(1243, 853);
+        activityPage.TabIndex = 2;
+        activityPage.Text = "Tiến trình & cổng";
+        activityPage.UseVisualStyleBackColor = true;
+        // 
+        // activityLayout
+        // 
+        activityLayout.ColumnCount = 1;
+        activityLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        activityLayout.Controls.Add(activityTools, 0, 0);
+        activityLayout.Controls.Add(_activity, 0, 1);
+        activityLayout.Dock = DockStyle.Fill;
+        activityLayout.Location = new Point(7, 8);
+        activityLayout.Margin = new Padding(0);
+        activityLayout.Name = "activityLayout";
+        activityLayout.RowCount = 2;
+        activityLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 53F));
+        activityLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        activityLayout.Size = new Size(1229, 837);
+        activityLayout.TabIndex = 0;
+        // 
+        // activityTools
+        // 
+        activityTools.Controls.Add(activityDeviceLabel);
+        activityTools.Controls.Add(_activityDevice);
+        activityTools.Controls.Add(refreshActivity);
+        activityTools.Dock = DockStyle.Fill;
+        activityTools.Location = new Point(0, 0);
+        activityTools.Margin = new Padding(0);
+        activityTools.Name = "activityTools";
+        activityTools.Size = new Size(1229, 53);
+        activityTools.TabIndex = 0;
+        // 
+        // activityDeviceLabel
+        // 
+        activityDeviceLabel.AutoEllipsis = true;
+        activityDeviceLabel.Location = new Point(7, 8);
+        activityDeviceLabel.Name = "activityDeviceLabel";
+        activityDeviceLabel.Size = new Size(91, 32);
+        activityDeviceLabel.TabIndex = 0;
+        activityDeviceLabel.Text = "Thiết bị";
+        activityDeviceLabel.TextAlign = ContentAlignment.MiddleLeft;
+        activityDeviceLabel.UseMnemonic = false;
+        // 
+        // _activityDevice
+        // 
+        _activityDevice.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _activityDevice.DropDownStyle = ComboBoxStyle.DropDownList;
+        _activityDevice.FormattingEnabled = true;
+        _activityDevice.Location = new Point(105, 9);
+        _activityDevice.Margin = new Padding(3, 4, 3, 4);
+        _activityDevice.Name = "_activityDevice";
+        _activityDevice.Size = new Size(504, 28);
+        _activityDevice.TabIndex = 1;
+        _activityDevice.SelectedIndexChanged += ActivityDevice_Changed;
+        // 
+        // refreshActivity
+        // 
+        refreshActivity.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        refreshActivity.Location = new Point(1076, 4);
+        refreshActivity.Margin = new Padding(3, 4, 3, 4);
+        refreshActivity.Name = "refreshActivity";
+        refreshActivity.Size = new Size(142, 40);
+        refreshActivity.TabIndex = 2;
+        refreshActivity.Text = "Làm mới";
+        refreshActivity.UseVisualStyleBackColor = true;
+        refreshActivity.Click += RefreshActivity_Click;
+        // 
+        // _activity
+        // 
+        _activity.Dock = DockStyle.Fill;
+        _activity.Location = new Point(3, 58);
+        _activity.Margin = new Padding(3, 5, 3, 5);
+        _activity.Name = "_activity";
+        _activity.Size = new Size(1223, 774);
+        _activity.TabIndex = 1;
+        _activity.Load += _activity_Load;
+        // 
         // _lblServerStatus
-        //
-        _lblServerStatus.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        _lblServerStatus.Location = new Point(10, 611);
-        _lblServerStatus.Name = "_lblServerStatus";
-        _lblServerStatus.Size = new Size(1040, 23);
-        _lblServerStatus.TabIndex = 1;
+        // 
         _lblServerStatus.AutoEllipsis = true;
-        _lblServerStatus.Text = "Server chưa chạy.";
+        _lblServerStatus.Dock = DockStyle.Fill;
+        _lblServerStatus.Location = new Point(3, 894);
+        _lblServerStatus.Name = "_lblServerStatus";
+        _lblServerStatus.Size = new Size(1251, 37);
+        _lblServerStatus.TabIndex = 1;
+        _lblServerStatus.Text = "Chưa khởi động máy chủ.";
         _lblServerStatus.TextAlign = ContentAlignment.MiddleLeft;
         _lblServerStatus.UseMnemonic = false;
-        _lblServerStatus.BorderStyle = BorderStyle.Fixed3D;
-        //
+        // 
         // ServerForm
-        //
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1060, 642);
-        Controls.Add(_tabs);
-        Controls.Add(_lblServerStatus);
-        MinimumSize = new Size(895, 556);
+        // 
+        AutoScaleDimensions = new SizeF(8F, 20F);
+        AutoScaleMode = AutoScaleMode.Font;
+        ClientSize = new Size(1271, 947);
+        Controls.Add(frame);
+        Margin = new Padding(3, 4, 3, 4);
+        MinimumSize = new Size(1003, 744);
         Name = "ServerForm";
+        Padding = new Padding(7, 8, 7, 8);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Network Monitor - Server";
-        _auditGroup.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_trustGrid).EndInit();
-        _trustedGroup.ResumeLayout(false);
-        _securitySplit.Panel2.ResumeLayout(false);
-        _securitySplit.Panel1.ResumeLayout(false);
-        _securitySplit.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_securitySplit).EndInit();
-        _pairing.ResumeLayout(false);
-        _securityTab.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_scanGrid).EndInit();
-        _scanResults.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_numTimeout).EndInit();
-        ((System.ComponentModel.ISupportInitialize)_numEndPort).EndInit();
-        ((System.ComponentModel.ISupportInitialize)_numStartPort).EndInit();
-        _scanOptions.ResumeLayout(false);
-        _scanTab.ResumeLayout(false);
-        _pingHistory.ResumeLayout(false);
-        _bandwidthHistory.ResumeLayout(false);
-        _chartSplit.Panel2.ResumeLayout(false);
-        _chartSplit.Panel1.ResumeLayout(false);
-        _chartSplit.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_chartSplit).EndInit();
-        ((System.ComponentModel.ISupportInitialize)_statsGrid).EndInit();
-        _statsGroup.ResumeLayout(false);
-        _statsSplit.Panel2.ResumeLayout(false);
-        _statsSplit.Panel1.ResumeLayout(false);
-        _statsSplit.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_statsSplit).EndInit();
-        _statsTab.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_wifiGrid).EndInit();
-        _wifiDevices.ResumeLayout(false);
-        _wifiConfig.ResumeLayout(false);
-        _hotspotTab.ResumeLayout(false);
-        _chartGroup.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_networkGrid).EndInit();
-        _detailSplit.Panel2.ResumeLayout(false);
-        _detailSplit.Panel1.ResumeLayout(false);
-        _detailSplit.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_detailSplit).EndInit();
-        _networkTab.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_connectionsGrid).EndInit();
-        _connectionTab.ResumeLayout(false);
-        _clientDetails.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_devicesGrid).EndInit();
-        _devicesGroup.ResumeLayout(false);
-        _clientSplit.Panel2.ResumeLayout(false);
-        _clientSplit.Panel1.ResumeLayout(false);
-        _clientSplit.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_clientSplit).EndInit();
-        ((System.ComponentModel.ISupportInitialize)_port).EndInit();
-        _networkSettings.ResumeLayout(false);
-        _clientTab.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_overviewGrid).EndInit();
-        _deviceList.ResumeLayout(false);
-        _summary.ResumeLayout(false);
-        _overviewTab.ResumeLayout(false);
+        frame.ResumeLayout(false);
         _tabs.ResumeLayout(false);
+        overviewPage.ResumeLayout(false);
+        overviewLayout.ResumeLayout(false);
+        serverGroup.ResumeLayout(false);
+        serverTotals.ResumeLayout(false);
+        overviewGroup.ResumeLayout(false);
+        clientTotals.ResumeLayout(false);
+        metric0.ResumeLayout(false);
+        metric1.ResumeLayout(false);
+        metric2.ResumeLayout(false);
+        metric3.ResumeLayout(false);
+        devicesGroup.ResumeLayout(false);
+        devicesLayout.ResumeLayout(false);
+        deviceTools.ResumeLayout(false);
+        deviceTools.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)_devicesGrid).EndInit();
+        detailsLayout.ResumeLayout(false);
+        selectedGroup.ResumeLayout(false);
+        selectedLayout.ResumeLayout(false);
+        selectedTools.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)_connectionsGrid).EndInit();
+        overviewPlotGroup.ResumeLayout(false);
+        statisticsPage.ResumeLayout(false);
+        statisticsLayout.ResumeLayout(false);
+        statisticsTools.ResumeLayout(false);
+        activityPage.ResumeLayout(false);
+        activityLayout.ResumeLayout(false);
+        activityTools.ResumeLayout(false);
         ResumeLayout(false);
-        PerformLayout();
     }
 
     #endregion
 
+    private TableLayoutPanel frame;
     private TabControl _tabs;
-    private TabPage _overviewTab;
-    private GroupBox _summary;
-    private Label _lblDeviceCountCaption;
+    private TabPage overviewPage;
+    private TabPage statisticsPage;
+    private TabPage activityPage;
+    private TableLayoutPanel overviewLayout;
+    private GroupBox serverGroup;
+    private TableLayoutPanel serverTotals;
+    private Label _serverInfo;
+    private Button _serverStatsButton;
+    private Label serverDownloadLabel;
+    private Label serverUploadLabel;
+    private Label serverPingLabel;
+    private Label serverTcpLabel;
+    private Label _serverDownload;
+    private Label _serverUpload;
+    private Label _serverPing;
+    private Label _serverTcp;
+    private Label _serverDownloaded;
+    private Label _serverUploaded;
+    private Label _serverGateway;
+    private Label serverTcpScope;
+    private GroupBox overviewGroup;
+    private TableLayoutPanel clientTotals;
+    private TableLayoutPanel metric0;
+    private Label caption0;
     private Label _lblDeviceCount;
-    private Label _lblTotalConnectionsCaption;
-    private Label _lblTotalConnections;
-    private Label _lblTotalDownloadCaption;
+    private TableLayoutPanel metric1;
+    private Label caption1;
     private Label _lblTotalDownload;
-    private Label _lblTotalUploadCaption;
+    private TableLayoutPanel metric2;
+    private Label caption2;
     private Label _lblTotalUpload;
-    private GroupBox _deviceList;
-    private Label _overviewSearchLabel;
-    private TextBox _overviewFilter;
-    private ComboBox _overviewMode;
-    private Button _clearOverview;
-    private Label _overviewCount;
-    private DataGridViewTextBoxColumn _overviewGrid_name;
-    private DataGridViewTextBoxColumn _overviewGrid_ip;
-    private DataGridViewTextBoxColumn _overviewGrid_mode;
-    private DataGridViewTextBoxColumn _overviewGrid_verified;
-    private DataGridViewTextBoxColumn _overviewGrid_down;
-    private DataGridViewTextBoxColumn _overviewGrid_up;
-    private DataGridViewTextBoxColumn _overviewGrid_since;
-    private DataGridView _overviewGrid;
-    private Label _overviewNote;
-    private Button _refreshOverview;
-    private Button _openClients;
-    private Button _openWifi;
-    private Button _exportOverview;
-    private TabPage _clientTab;
-    private GroupBox _networkSettings;
-    private Label _bindLabel;
-    private ComboBox _bind;
-    private Button _reloadIps;
-    private Label _portLabel;
-    private NumericUpDown _port;
-    private Label _allowedLabel;
-    private TextBox _allowed;
-    private Button _start;
-    private SplitContainer _clientSplit;
-    private GroupBox _devicesGroup;
-    private Label _deviceSearchLabel;
-    private TextBox _deviceFilter;
-    private Button _clearDevice;
-    private Label _deviceCount;
-    private Button _exportAllConnections;
+    private TableLayoutPanel metric3;
+    private Label caption3;
+    private Label _lblTotalConnections;
+    private GroupBox devicesGroup;
+    private TableLayoutPanel devicesLayout;
+    private Panel deviceTools;
+    private Label findDeviceLabel;
+    private TextBox _clientSearch;
+    private Button clearClients;
+    private Button refreshClients;
+    private Button _allCsv;
     private Button _disconnect;
-    private DataGridViewTextBoxColumn _devicesGrid_machine;
-    private DataGridViewTextBoxColumn _devicesGrid_user;
-    private DataGridViewTextBoxColumn _devicesGrid_ip;
-    private DataGridViewTextBoxColumn _devicesGrid_adapter;
-    private DataGridViewTextBoxColumn _devicesGrid_download;
-    private DataGridViewTextBoxColumn _devicesGrid_upload;
-    private DataGridViewTextBoxColumn _devicesGrid_connections;
-    private DataGridViewTextBoxColumn _devicesGrid_ping;
-    private DataGridViewTextBoxColumn _devicesGrid_seen;
+    private DataGridViewTextBoxColumn devicesGridMachine;
+    private DataGridViewTextBoxColumn devicesGridUser;
+    private DataGridViewTextBoxColumn devicesGridIp;
+    private DataGridViewTextBoxColumn devicesGridAdapter;
+    private DataGridViewTextBoxColumn devicesGridDownload;
+    private DataGridViewTextBoxColumn devicesGridUpload;
+    private DataGridViewTextBoxColumn devicesGridPing;
+    private DataGridViewTextBoxColumn devicesGridConnections;
+    private DataGridViewTextBoxColumn devicesGridSeen;
     private DataGridView _devicesGrid;
+    private TableLayoutPanel detailsLayout;
+    private GroupBox selectedGroup;
+    private TableLayoutPanel selectedLayout;
+    private Panel selectedTools;
     private Label _lblSelectedInfo;
-    private TabControl _clientDetails;
-    private TabPage _connectionTab;
-    private Label _connectionSearchLabel;
-    private TextBox _connectionFilter;
-    private ComboBox _connectionProtocol;
-    private ComboBox _connectionState;
-    private Button _clearConnection;
-    private Button _exportConnections;
-    private DataGridViewTextBoxColumn _connectionsGrid_process;
-    private DataGridViewTextBoxColumn _connectionsGrid_pid;
-    private DataGridViewTextBoxColumn _connectionsGrid_protocol;
-    private DataGridViewTextBoxColumn _connectionsGrid_local;
-    private DataGridViewTextBoxColumn _connectionsGrid_remote;
-    private DataGridViewTextBoxColumn _connectionsGrid_state;
+    private Button _selectedCsv;
+    private DataGridViewTextBoxColumn connectionsGridProcess;
+    private DataGridViewTextBoxColumn connectionsGridPid;
+    private DataGridViewTextBoxColumn connectionsGridProtocol;
+    private DataGridViewTextBoxColumn connectionsGridLocal;
+    private DataGridViewTextBoxColumn connectionsGridRemote;
+    private DataGridViewTextBoxColumn connectionsGridState;
     private DataGridView _connectionsGrid;
-    private Label _connectionCount;
-    private TabPage _networkTab;
-    private SplitContainer _detailSplit;
-    private DataGridViewTextBoxColumn _networkGrid_metric;
-    private DataGridViewTextBoxColumn _networkGrid_value;
-    private DataGridView _networkGrid;
-    private GroupBox _chartGroup;
+    private Label _detailInfo;
+    private GroupBox overviewPlotGroup;
     private ScottPlot.WinForms.FormsPlot _plot;
-    private TabPage _hotspotTab;
-    private GroupBox _wifiConfig;
-    private Label _wifiStatus;
-    private Button _refreshWifi;
-    private Button _toggleWifi;
-    private Label _ssidLabel;
-    private TextBox _ssid;
-    private Label _passLabel;
-    private TextBox _password;
-    private Button _saveWifi;
-    private Label _wifiGuide;
-    private GroupBox _wifiDevices;
-    private Label _wifiSearchLabel;
-    private TextBox _wifiFilter;
-    private ComboBox _wifiMode;
-    private Button _clearWifi;
-    private Label _wifiCount;
-    private DataGridViewTextBoxColumn _wifiGrid_name;
-    private DataGridViewTextBoxColumn _wifiGrid_ip;
-    private DataGridViewTextBoxColumn _wifiGrid_mac;
-    private DataGridViewTextBoxColumn _wifiGrid_status;
-    private DataGridViewTextBoxColumn _wifiGrid_first;
-    private DataGridViewTextBoxColumn _wifiGrid_last;
-    private DataGridViewTextBoxColumn _wifiGrid_duration;
-    private DataGridViewTextBoxColumn _wifiGrid_client;
-    private DataGridView _wifiGrid;
-    private Label _wifiNotice;
-    private Label _wifiTraffic;
-    private TabPage _statsTab;
-    private Label _statsHeading;
-    private ComboBox _statsClient;
-    private Label _lblStatsClient;
-    private SplitContainer _statsSplit;
-    private GroupBox _statsGroup;
-    private DataGridViewTextBoxColumn _statsGrid_metric;
-    private DataGridViewTextBoxColumn _statsGrid_value;
-    private DataGridView _statsGrid;
-    private SplitContainer _chartSplit;
-    private GroupBox _bandwidthHistory;
-    private ScottPlot.WinForms.FormsPlot _statsBandwidthPlot;
-    private GroupBox _pingHistory;
-    private ScottPlot.WinForms.FormsPlot _statsPingPlot;
-    private TabPage _scanTab;
-    private GroupBox _scanOptions;
-    private Label _targetHeading;
-    private ComboBox _cmbScanDevice;
-    private Button _reloadScan;
-    private Label _from;
-    private NumericUpDown _numStartPort;
-    private Label _to;
-    private NumericUpDown _numEndPort;
-    private Label _timeout;
-    private NumericUpDown _numTimeout;
-    private Button _btnStartScan;
-    private Button _btnStopScan;
-    private Label _lblScanTarget;
-    private GroupBox _scanResults;
-    private Label _scanSearchLabel;
-    private TextBox _txtScanFilter;
-    private ComboBox _cmbScanStatus;
-    private Button _clearScan;
-    private Label _scanCount;
-    private Button _exportScan;
-    private Button _exportAllScan;
-    private DataGridViewTextBoxColumn _scanGrid_target;
-    private DataGridViewTextBoxColumn _scanGrid_port;
-    private DataGridViewTextBoxColumn _scanGrid_service;
-    private DataGridViewTextBoxColumn _scanGrid_status;
-    private DataGridViewTextBoxColumn _scanGrid_latency;
-    private DataGridView _scanGrid;
-    private ProgressBar _scanProgress;
-    private Label _lblScanStatus;
-    private TabPage _securityTab;
-    private GroupBox _pairing;
-    private Label _pinHeading;
-    private TextBox _serverPin;
-    private Button _copyPin;
-    private Label _peerLabel;
-    private TextBox _peerName;
-    private Label _pinHelp;
-    private Label _peerPinLabel;
-    private TextBox _peerPin;
-    private Button _approve;
-    private Label _securityStatus;
-    private Label _securityEndpoint;
-    private SplitContainer _securitySplit;
-    private GroupBox _trustedGroup;
-    private Label _trustSearchLabel;
-    private TextBox _trustFilter;
-    private ComboBox _trustMode;
-    private Button _clearTrust;
-    private DataGridViewTextBoxColumn _trustGrid_label;
-    private DataGridViewTextBoxColumn _trustGrid_status;
-    private DataGridViewTextBoxColumn _trustGrid_approved;
-    private DataGridViewTextBoxColumn _trustGrid_pin;
-    private DataGridView _trustGrid;
-    private Label _trustCount;
-    private Button _revoke;
-    private GroupBox _auditGroup;
-    private Label _auditSearchLabel;
-    private TextBox _auditFilter;
-    private ComboBox _auditMode;
-    private Button _clearAudit;
-    private ListBox _audit;
-    private Label _auditCount;
+    private TableLayoutPanel statisticsLayout;
+    private Panel statisticsTools;
+    private Label statsClientLabel;
+    private ComboBox _statsClients;
+    private Label statsAdapterLabel;
+    private ComboBox _statsAdapter;
+    private StatisticsView _stats;
+    private TableLayoutPanel activityLayout;
+    private Panel activityTools;
+    private Label activityDeviceLabel;
+    private ComboBox _activityDevice;
+    private Button refreshActivity;
+    private ActivityView _activity;
     private Label _lblServerStatus;
 }

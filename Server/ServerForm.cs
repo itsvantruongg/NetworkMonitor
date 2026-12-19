@@ -1,737 +1,402 @@
-using System.Net;
-
 namespace NetworkMonitor;
 
-/// <summary>Giao diện Server: quản lý Client, thống kê, xem kết nối và quét port máy được chọn.</summary>
-public partial class ServerForm : Form
+public sealed partial class ServerForm : Form
 {
     private readonly NetworkServer _server = new();
-    private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 1000 };
-    private string _activeScanTargetName = "localhost";
-    private string _activeScanTargetAddress = "127.0.0.1";
-    private string? _scanDeviceListSignature;
-    private bool _scanDeviceUserSelected;
-    private readonly Dictionary<string, Queue<(double Down, double Up)>> _history = new();
-    private readonly Dictionary<string, StatisticsService> _statisticsByClient = new();
-    private readonly Dictionary<string, DateTime> _lastTelemetryTimestamps = new();
-    private readonly Dictionary<string, DateTime> _lastPingTimestamps = new();
-    private readonly object _historyLock = new();
-    private ClientSnapshot? _selectedClient;
-    private CancellationTokenSource? _scanCts;
-    private readonly List<PortScanItem> _lastScanResults = new();
+    private readonly ServerStatistics _localStats = new();
+    private readonly System.Windows.Forms.Timer _timer;
+    private readonly Dictionary<string, ClientHistory> _history = new();
+    private IReadOnlyList<ClientSnapshot> _clients = [];
     private bool _refreshing;
     private bool _closing;
-    private bool _readyToClose;
-    private readonly MonitorTable _overview, _devices, _connections, _network, _wireless, _stats, _scan, _trusted;
-    private IReadOnlyList<ClientSnapshot> _clients = Array.Empty<ClientSnapshot>();
-    private Guid? _preferredSession;
-    private ClientTelemetry? _shownSample;
+    private bool _started;
+    private int _activityTicks;
+    private const string LocalName = "Máy chủ (máy này)";
 
     public ServerForm()
     {
         InitializeComponent();
-        _overview = new(_overviewGrid);
-        _devices = new(_devicesGrid);
-        _connections = new(_connectionsGrid);
-        _network = new(_networkGrid);
-        _wireless = new(_wifiGrid);
-        _stats = new(_statsGrid);
-        _scan = new(_scanGrid);
-        _trusted = new(_trustGrid);
-        ConfigureFilters();
-        _refreshOverview.Click += (_, _) =>
-        {
-            if (_watchWifi) WifiAction(WifiCommand.Read);
-            RefreshDashboard();
-        };
-        _exportOverview.Click += (_, _) => ExportOverview();
-        _openClients.Click += (_, _) => _tabs.SelectedTab = _clientTab;
-        _openWifi.Click += (_, _) => _tabs.SelectedTab = _hotspotTab;
-        _bind.SelectedIndexChanged += (_, _) => SelectSource();
-        _reloadIps.Click += (_, _) => ReloadEndpoints();
-        _start.Click += async (_, _) => await ToggleServerAsync();
-        _disconnect.Click += async (_, _) => await DisconnectSelectedClientAsync();
-        _exportConnections.Click += (_, _) => ExportSelectedConnections();
-        _exportAllConnections.Click += (_, _) => ExportAllClientConnections();
-        _exportScan.Click += (_, _) => ExportPortResults(false);
-        _exportAllScan.Click += (_, _) => ExportPortResults(true);
-        _reloadScan.Click += (_, _) => RefreshScanDeviceChoices(forceRefresh: true);
-        _cmbScanDevice.SelectionChangeCommitted += (_, _) =>
-        {
-            _scanDeviceUserSelected = true;
-            UpdateScanTargetLabel();
-        };
-        _btnStartScan.Click += async (_, _) => await StartPortScanAsync();
-        _btnStopScan.Click += (_, _) => RequestStopPortScan();
-        _approve.Click += (_, _) => AuthorizeClient();
-        _revoke.Click += async (_, _) => await RevokeClientAsync();
-        _copyPin.Click += (_, _) =>
-        {
-            try { Clipboard.SetText(_serverPin.Text); _securityStatus.Text = "Đã sao chép mã máy chủ."; }
-            catch (System.Runtime.InteropServices.ExternalException) { _serverPin.SelectAll(); _serverPin.Focus(); }
-        };
-        _refreshWifi.Click += (_, _) => WifiAction(WifiCommand.Read);
-        _toggleWifi.Click += (_, _) => WifiAction(_wifi?.On == true ? WifiCommand.Disable : WifiCommand.Enable);
-        _saveWifi.Click += (_, _) => WifiAction(WifiCommand.Configure);
-        _tabs.SelectedIndexChanged += (_, _) =>
-        {
-            if (_refreshTimer.Enabled && _tabs.SelectedTab == _hotspotTab) WifiAction(WifiCommand.Read);
-            RefreshDashboard();
-        };
-        _btnStopScan.Enabled = false;
-        _refreshTimer.Tick += (_, _) =>
-        {
-            if (++_ticks % 4 == 0)
-            {
-                CheckEndpoint();
-                if (_watchWifi) WifiAction(WifiCommand.Read);
-            }
-            RefreshDashboard();
-        };
-        Shown += (_, _) =>
-        {
-            if (Width > Screen.FromControl(this).WorkingArea.Width || Height > Screen.FromControl(this).WorkingArea.Height)
-                WindowState = FormWindowState.Maximized;
-            ConfigureChart();
-            LoadSecurity();
-            UpdateWifiControls();
-            RefreshDashboard();
-            _refreshTimer.Start();
-        };
+        // Designer có thể bỏ khởi tạo container khi không có component trên khay thiết kế.
+        components ??= new System.ComponentModel.Container();
+        _timer = new System.Windows.Forms.Timer(components) { Interval = 1000 };
+        _timer.Tick += Timer_Tick;
+        overviewLayout.SizeChanged += OverviewLayout_SizeChanged;
         FormClosing += Form_Closing;
+        Disposed += (_, _) => _localStats.Dispose();
     }
 
-    private void ConfigureChart()
+    private void OverviewLayout_SizeChanged(object? sender, EventArgs e)
     {
-        _plot.Plot.Clear();
-        _plot.Plot.ShowLegend(ScottPlot.Alignment.UpperRight);
-        _plot.Plot.XLabel("Thời gian (giây)");
-        _plot.Plot.YLabel("KB/s");
-        _plot.Plot.Axes.SetLimits(0, 60, 0, 100);
-        _plot.Refresh();
+        // Dock.Fill không tự thêm thanh cuộn khi nội dung cao hơn tab.
+        // MinimumSize trong Designer đã được WinForms co giãn theo DPI.
+        overviewPage.AutoScrollMinSize = new Size(0, overviewLayout.MinimumSize.Height + overviewPage.Padding.Vertical);
     }
 
-    private void RefreshDashboard() => UpdateDashboard(_server.GetClients());
-
-    internal void UpdateDashboard(IReadOnlyList<ClientSnapshot> clients)
+    protected override void OnShown(EventArgs e)
     {
-        if (_refreshing || IsDisposed || _closing) return;
-        _refreshing = true;
+        base.OnShown(e);
+        if (DesignMode) return;
+        _activity.Start(LocalName);
         try
         {
-            foreach (var old in _clients)
-            {
-                // Không cộng số đo của hai card hoặc hai phiên khác nhau vào cùng biểu đồ.
-                var current = clients.FirstOrDefault(c => c.SessionId == old.SessionId);
-                if (current != null && current.Telemetry?.AdapterName == old.Telemetry?.AdapterName
-                    && current.Telemetry?.MacAddress == old.Telemetry?.MacAddress) continue;
-                _history.Remove(old.ClientId);
-                _statisticsByClient.Remove(old.ClientId);
-                _lastTelemetryTimestamps.Remove(old.ClientId);
-                _lastPingTimestamps.Remove(old.ClientId);
-            }
-            _clients = clients;
-            ShowTrust();
-            PumpAudit();
-            RefreshOverview(clients);
-            double totalDown = 0, totalUp = 0;
-            long totalConnections = 0;
-            int measured = 0;
-            foreach (var client in clients)
-            {
-                var t = client.Telemetry;
-                if (t == null) continue;
-                totalDown += t.DownloadBytesPerSecond;
-                totalUp += t.UploadBytesPerSecond;
-                if (t.ConnectionCount is int count) { totalConnections += count; measured++; }
-                if (!_statisticsByClient.TryGetValue(client.ClientId, out var statistics))
-                {
-                    statistics = new StatisticsService();
-                    _statisticsByClient[client.ClientId] = statistics;
-                }
-                var previous = statistics.Bandwidth.LastOrDefault();
-                if (t.TotalDownloadedBytes < previous.TotalDownloadedBytes || t.TotalUploadedBytes < previous.TotalUploadedBytes)
-                {
-                    statistics.Reset();
-                    _history.Remove(client.ClientId);
-                    _lastTelemetryTimestamps.Remove(client.ClientId);
-                    _lastPingTimestamps.Remove(client.ClientId);
-                }
-                bool hasNewSample = !_lastTelemetryTimestamps.TryGetValue(client.ClientId, out var lastTelemetry) || t.Timestamp > lastTelemetry;
-                if (hasNewSample)
-                {
-                    statistics.AddBandwidth(new BandwidthReading(t.Timestamp, t.DownloadBytesPerSecond, t.UploadBytesPerSecond, t.TotalDownloadedBytes, t.TotalUploadedBytes));
-                    _lastTelemetryTimestamps[client.ClientId] = t.Timestamp;
-                    lock (_historyLock)
-                    {
-                        if (!_history.TryGetValue(client.ClientId, out var queue))
-                        {
-                            queue = new Queue<(double Down, double Up)>();
-                            _history[client.ClientId] = queue;
-                        }
-                        queue.Enqueue((t.DownloadBytesPerSecond / 1024.0, t.UploadBytesPerSecond / 1024.0));
-                        while (queue.Count > 60) queue.Dequeue();
-                    }
-                }
-                if (t.PingTimestamp != DateTime.MinValue &&
-                    (!_lastPingTimestamps.TryGetValue(client.ClientId, out var lastPing) || t.PingTimestamp > lastPing))
-                {
-                    statistics.AddPing(t.PingMs);
-                    _lastPingTimestamps[client.ClientId] = t.PingTimestamp;
-                }
-            }
-            _lblTotalDownload.Text = FormatHelper.FormatSpeed(totalDown);
-            _lblTotalUpload.Text = FormatHelper.FormatSpeed(totalUp);
-            _lblTotalConnections.Text = measured == clients.Count ? totalConnections.ToString("N0")
-                : $"{totalConnections:N0} ({measured}/{clients.Count} Client có dữ liệu)";
-            RefreshDevices();
-            RefreshScanDeviceChoices(clients);
+            _server.Start();
+            string ips = string.Join(", ", NetworkInfoService.GetAllAdapters()
+                .Where(a => a.Status == System.Net.NetworkInformation.OperationalStatus.Up
+                    && a.IpAddress is not ("N/A" or "127.0.0.1"))
+                .Select(a => a.IpAddress).Distinct());
+            if (ips.Length == 0) ips = "127.0.0.1 (máy hiện tại)";
+            _lblServerStatus.Text = $"Máy chủ đang chạy · IP {ips} · TCP {NetworkProtocol.TcpPort}";
         }
-        finally { _refreshing = false; }
+        catch (Exception ex)
+        {
+            _lblServerStatus.Text = $"Không thể khởi động máy chủ. {ex.Message}";
+        }
+        _started = true;
+        _localStats.Tick();
+        RefreshDashboard();
+        _timer.Start();
     }
 
-    private void RefreshStatisticsTab()
+    private sealed class ClientHistory(DateTime connectedAt)
     {
-        var rows = new List<MonitorRow>();
-        void Metric(string key, object value) => rows.Add(new(key, key, value));
-        if (_selectedClient == null || !_statisticsByClient.TryGetValue(_selectedClient.ClientId, out var statistics))
-        {
-            _stats.Show(rows);
-            _lblStatsClient.Text = "Chọn Client đang kết nối để xem thống kê.";
-            _statsBandwidthPlot.Plot.Clear();
-            _statsPingPlot.Plot.Clear();
-            _statsBandwidthPlot.Refresh();
-            _statsPingPlot.Refresh();
-            return;
-        }
-        var summary = statistics.GetSummary();
-        var telemetry = _selectedClient.Telemetry;
-        _lblStatsClient.Text = $"Card đo  {telemetry?.AdapterName}    •    IP nội bộ  {telemetry?.LocalIp}";
-        Metric("Khoảng thời gian đo", Duration(summary.Duration));
-        Metric("Số mẫu băng thông", summary.SampleCount);
-        Metric("Tốc độ tải xuống trung bình", FormatHelper.FormatSpeed(summary.DownloadAvg));
-        Metric("Tốc độ tải xuống cao nhất", FormatHelper.FormatSpeed(summary.DownloadMax));
-        Metric("Tốc độ tải lên trung bình", FormatHelper.FormatSpeed(summary.UploadAvg));
-        Metric("Tốc độ tải lên cao nhất", FormatHelper.FormatSpeed(summary.UploadMax));
-        Metric("Tổng dữ liệu tải xuống", FormatHelper.FormatSize(summary.TotalDownloaded));
-        Metric("Tổng dữ liệu tải lên", FormatHelper.FormatSize(summary.TotalUploaded));
-        Metric("Số lần Ping gửi / nhận phản hồi", $"{summary.PingSent} / {summary.PingReceived}");
-        Metric("Tỷ lệ mất gói", summary.PingSent > 0 ? $"{summary.PacketLossPercent:F1}%" : "—");
-        Metric("Ping thấp nhất / trung bình / cao nhất", summary.PingAvg.HasValue ? $"{summary.PingMin} / {summary.PingAvg:F1} / {summary.PingMax} ms" : "-");
-        Metric("Độ dao động độ trễ (Jitter)", summary.Jitter.HasValue ? $"{summary.Jitter:F1} ms" : "-");
-        Metric("Kết nối TCP/UDP hiện tại", telemetry?.ConnectionCount?.ToString() ?? "—");
-        Metric("Cổng TCP LISTEN", telemetry?.ListeningPortCount?.ToString() ?? "—");
-        _stats.Show(rows);
-        _statsBandwidthPlot.Plot.Clear();
-        if (statistics.Bandwidth.Count > 0)
-        {
-            var down = _statsBandwidthPlot.Plot.Add.Signal(statistics.Bandwidth.Select(b => b.DownloadBps / 1024.0).ToArray());
-            down.LegendText = "Tải xuống";
-            down.Color = ScottPlot.Color.FromHex("#0078D7");
-            var up = _statsBandwidthPlot.Plot.Add.Signal(statistics.Bandwidth.Select(b => b.UploadBps / 1024.0).ToArray());
-            up.LegendText = "Tải lên";
-            up.Color = ScottPlot.Color.FromHex("#107C41");
-            _statsBandwidthPlot.Plot.ShowLegend(ScottPlot.Alignment.UpperRight);
-            _statsBandwidthPlot.Plot.XLabel("Mẫu đo");
-            _statsBandwidthPlot.Plot.YLabel("KB/s");
-            _statsBandwidthPlot.Plot.Axes.AutoScale();
-        }
-        _statsBandwidthPlot.Refresh();
-        _statsPingPlot.Plot.Clear();
-        var goodPings = statistics.Pings.Where(p => p >= 0).Select(p => (double)p).ToArray();
-        if (goodPings.Length > 0)
-        {
-            var pingLine = _statsPingPlot.Plot.Add.Signal(goodPings);
-            pingLine.LegendText = "Ping (ms)";
-            _statsPingPlot.Plot.YLabel("ms");
-            _statsPingPlot.Plot.XLabel("Lần ping thành công");
-            _statsPingPlot.Plot.Axes.AutoScale();
-        }
-        _statsPingPlot.Refresh();
-    }
+        public DateTime ConnectedAt { get; } = connectedAt;
+        public StatisticsService Statistics { get; } = new();
+        private DateTime _lastSample, _lastPing;
+        private string? _adapter;
 
-    private void DrawSelectedChart(string? clientId)
-    {
-        double[] down = Array.Empty<double>();
-        double[] up = Array.Empty<double>();
-        if (clientId != null)
+        public void Record(ClientTelemetry? t)
         {
-            lock (_historyLock)
+            if (t == null || t.Timestamp <= _lastSample) return;
+            if (_adapter != t.AdapterName)
             {
-                if (_history.TryGetValue(clientId, out var queue))
-                {
-                    var values = queue.ToArray();
-                    down = values.Select(v => v.Down).ToArray();
-                    up = values.Select(v => v.Up).ToArray();
-                }
+                Statistics.Reset();
+                _lastPing = default;
+                _adapter = t.AdapterName;
+            }
+            Statistics.AddBandwidth(new BandwidthReading(t.Timestamp, t.DownloadBytesPerSecond,
+                t.UploadBytesPerSecond, t.TotalDownloadedBytes, t.TotalUploadedBytes));
+            _lastSample = t.Timestamp;
+            if (t.PingTimestamp > _lastPing)
+            {
+                Statistics.AddPing(t.PingMs);
+                _lastPing = t.PingTimestamp;
             }
         }
-        _plot.Plot.Clear();
-        if (down.Length > 0)
-        {
-            var downPlot = _plot.Plot.Add.Signal(down);
-            downPlot.LegendText = "Tải xuống (KB/s)";
-            downPlot.Color = ScottPlot.Color.FromHex("#0078D7");
-            downPlot.LineWidth = 2;
-            var upPlot = _plot.Plot.Add.Signal(up);
-            upPlot.LegendText = "Tải lên (KB/s)";
-            upPlot.Color = ScottPlot.Color.FromHex("#107C41");
-            upPlot.LineWidth = 2;
-            double max = Math.Max(100, Math.Max(down.Max(), up.Max()) * 1.2);
-            _plot.Plot.Axes.SetLimits(0, Math.Max(60, down.Length), 0, max);
-        }
-        _plot.Plot.ShowLegend(ScottPlot.Alignment.UpperRight);
-        _plot.Plot.XLabel("Mẫu đo");
-        _plot.Plot.YLabel("KB/s");
-        _plot.Refresh();
     }
 
-    private static string FormatEndpoint(string address, int port)
+    private sealed record DeviceChoice(string? Id, string Caption)
     {
-        if (string.IsNullOrWhiteSpace(address)) return "-";
-        if (port <= 0) return address;
-        return address.Contains(':') ? $"[{address}]:{port}" : $"{address}:{port}";
+        public override string ToString() => Caption;
     }
 
-    private async Task DisconnectSelectedClientAsync()
+    private static string? SelectedId(ComboBox combo) => (combo.SelectedItem as DeviceChoice)?.Id;
+    private ClientSnapshot? FindClient(string? id) => _clients.FirstOrDefault(c => c.ClientId == id);
+    private ClientSnapshot? SelectedClient => FindClient(_devicesGrid.CurrentRow?.Tag as string);
+
+    private void Timer_Tick(object? sender, EventArgs e)
     {
-        var client = _selectedClient;
-        if (client == null || _devices.SelectedKey is not Guid id || id != client.SessionId) return;
-        var answer = MessageBox.Show(this,
-            $"Ngắt phiên giám sát của {client.MachineName} ({client.IpAddress})? Máy này vẫn có thể kết nối lại.",
-            "Ngắt phiên Client", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
-        if (answer != DialogResult.Yes) return;
-        await _server.DisconnectAsync(client.ClientId, client.SessionId);
+        _activityTicks++;
+        _localStats.Tick();
         RefreshDashboard();
     }
 
-    private sealed class ScanTargetOption
+    private void RefreshDashboard()
     {
-        public string Name { get; init; } = "";
-        public string Address { get; init; } = "";
-        public string? ClientId { get; init; }
-        public string Key => ClientId ?? "localhost";
-        public override string ToString() => $"{Name} ({Address})";
+        if (!_started || _refreshing || _closing) return;
+        DisplayClients(_server.GetClients());
     }
 
-    private void RefreshScanDeviceChoices(IReadOnlyList<ClientSnapshot>? supplied = null, bool forceRefresh = false)
+    private void DisplayClients(IReadOnlyList<ClientSnapshot> clients)
     {
-        if (_cmbScanDevice.IsDisposed || _scanCts != null) return;
-        var clients = supplied ?? _server.GetClients();
-        var options = new List<ScanTargetOption>
-        {
-            new() { Name = "localhost", Address = "127.0.0.1" }
-        };
-        options.AddRange(clients
-            .Where(c => IPAddress.TryParse(c.IpAddress, out _))
-            .Select(c => new ScanTargetOption
-            {
-                Name = c.MachineName,
-                Address = c.IpAddress,
-                ClientId = c.ClientId
-            }));
-        // Timer làm mới chạy mỗi giây. Chỉ nạp lại ComboBox khi danh sách thật sự đổi,
-        // nếu không dropdown sẽ liên tục đóng và người dùng khó chọn được thiết bị.
-        string signature = string.Join("|", options.Select(o => $"{o.Key}:{o.Name}:{o.Address}"));
-        if (!forceRefresh && string.Equals(signature, _scanDeviceListSignature, StringComparison.Ordinal))
-        {
-            // Trước khi người dùng tự chọn trong tab Quét cổng, đồng bộ mặc định
-            // với máy khách đang được chọn ở tab Tổng quan.
-            if (!_scanDeviceUserSelected && _selectedClient != null)
-            {
-                int preferredIndex = options.FindIndex(o => o.ClientId == _selectedClient.ClientId);
-                if (preferredIndex >= 0 && _cmbScanDevice.SelectedIndex != preferredIndex)
-                    _cmbScanDevice.SelectedIndex = preferredIndex;
-            }
-            UpdateScanTargetLabel();
-            return;
-        }
-        string? selectedKey = (_cmbScanDevice.SelectedItem as ScanTargetOption)?.Key;
-        _scanDeviceListSignature = signature;
-        _cmbScanDevice.BeginUpdate();
+        _refreshing = true;
         try
         {
-            _cmbScanDevice.Items.Clear();
-            foreach (var option in options)
-                _cmbScanDevice.Items.Add(option);
-            int index = selectedKey == null ? -1 : options.FindIndex(o => o.Key == selectedKey);
-            if (!_scanDeviceUserSelected && _selectedClient != null)
-            {
-                int preferredIndex = options.FindIndex(o => o.ClientId == _selectedClient.ClientId);
-                if (preferredIndex >= 0) index = preferredIndex;
-            }
-            if (index < 0 && _selectedClient != null)
-                index = options.FindIndex(o => o.ClientId == _selectedClient.ClientId);
-            _cmbScanDevice.SelectedIndex = index >= 0 ? index : 0;
+            _clients = clients;
+            UpdateHistory(_clients);
+            UpdateTotals();
+            UpdateDeviceRows();
+            var choices = _clients.Select(c => new DeviceChoice(c.ClientId, $"{c.MachineName} ({c.IpAddress})")).ToList();
+            choices.Insert(0, new DeviceChoice(null, LocalName));
+            SetChoices(_statsClients, choices);
+            SetChoices(_activityDevice, choices);
+            _allCsv.Enabled = _clients.Any(c => ActivityData.Reported(c.Telemetry).Count > 0);
         }
-        finally
-        {
-            _cmbScanDevice.EndUpdate();
-        }
-        UpdateScanTargetLabel();
+        finally { _refreshing = false; }
+        UpdateCurrentPage(force: false);
     }
 
-    private void UpdateScanTargetLabel()
+    private void UpdateHistory(IReadOnlyList<ClientSnapshot> clients)
     {
-        if (_cmbScanDevice.SelectedItem is ScanTargetOption target)
-            _lblScanTarget.Text = target.ClientId == null
-                ? $"Thiết bị đích: {target.Name} ({target.Address}) | đọc cổng TCP LISTEN tại máy Server"
-                : $"Thiết bị đích: {target.Name} ({target.Address}) | đọc cổng TCP LISTEN từ Client";
-        else
-            _lblScanTarget.Text = "Chưa có thiết bị được chọn";
+        var ids = clients.Select(c => c.ClientId).ToHashSet();
+        foreach (var id in _history.Keys.Where(k => !ids.Contains(k)).ToArray())
+            _history.Remove(id);
+        foreach (var client in clients)
+        {
+            if (!_history.TryGetValue(client.ClientId, out var history) || history.ConnectedAt != client.ConnectedAt)
+                history = _history[client.ClientId] = new ClientHistory(client.ConnectedAt);
+            history.Record(client.Telemetry);
+        }
     }
 
-    private static string ScanStatus(PortScanItem result) => result.Status switch
+    private void UpdateTotals()
     {
-        PortStatus.Open => "Đang mở",
-        PortStatus.Closed => "Đã đóng",
-        _ => "Bị lọc"
-    };
-
-    private void ApplyScanFilters()
-    {
-        string search = _txtScanFilter.Text.Trim();
-        var rows = new List<MonitorRow>();
-        foreach (var result in _lastScanResults)
-        {
-            string status = ScanStatus(result);
-            if (_cmbScanStatus.SelectedIndex > 0 && status != _cmbScanStatus.Text) continue;
-            if (!Matches(search, result.Port.ToString(), result.Service, _activeScanTargetName, _activeScanTargetAddress)) continue;
-            rows.Add(new(result, _activeScanTargetName, result.Port, result.Service, status,
-                result.LatencyMs >= 0 ? result.LatencyMs.ToString() : "—"));
-        }
-        _scan.Show(rows);
-        _scanCount.Text = $"{rows.Count}/{_lastScanResults.Count} cổng";
-        _exportScan.Enabled = rows.Count > 0;
-        _exportAllScan.Enabled = _lastScanResults.Count > 0;
+        _lblDeviceCount.Text = _clients.Count.ToString();
+        _lblTotalDownload.Text = FormatHelper.FormatSpeed(_clients.Sum(c => c.Telemetry?.DownloadBytesPerSecond ?? 0));
+        _lblTotalUpload.Text = FormatHelper.FormatSpeed(_clients.Sum(c => c.Telemetry?.UploadBytesPerSecond ?? 0));
+        _lblTotalConnections.Text = _clients.Sum(c => ActivityData.Reported(c.Telemetry).Count).ToString("N0");
     }
 
-    private async Task StartPortScanAsync()
+    private static void SetChoices(ComboBox combo, List<DeviceChoice> choices)
     {
-        if (_scanCts != null)
-            return;
-        if (_cmbScanDevice.SelectedItem is not ScanTargetOption target)
-        {
-            MessageBox.Show("Vui lòng chọn thiết bị cần quét.", "Chưa chọn thiết bị", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-        if (!IPAddress.TryParse(target.Address, out var targetIp))
-        {
-            MessageBox.Show("Địa chỉ IP của thiết bị không hợp lệ.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-        int start = (int)_numStartPort.Value;
-        int end = (int)_numEndPort.Value;
-        int timeout = (int)_numTimeout.Value;
-        if (end < start)
-        {
-            MessageBox.Show("Cổng kết thúc phải lớn hơn hoặc bằng cổng bắt đầu.", "Khoảng cổng không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-        bool isLocalTarget = target.ClientId == null;
-        // localhost được đọc trực tiếp từ bảng TCP LISTEN của máy Server.
-        // Máy Client được chọn sẽ gửi danh sách TCP LISTEN thật từ chính máy đó
-        // qua telemetry, tránh bỏ sót cổng chỉ mở nội bộ hoặc bị firewall chặn.
-        ClientSnapshot? selectedClientSnapshot = target.ClientId == null
-            ? null
-            : _server.GetClients().FirstOrDefault(c => c.ClientId == target.ClientId);
-        IReadOnlyList<int>? inventoryPorts;
-        if (isLocalTarget)
-        {
-            inventoryPorts = PortScanner.GetLocalListeningPorts(start, end);
-        }
-        else if (selectedClientSnapshot?.Telemetry?.TcpListeningPorts is { } reportedPorts)
-        {
-            inventoryPorts = reportedPorts
-                .Where(port => port >= start && port <= end)
-                .Distinct()
-                .OrderBy(port => port)
-                .ToArray();
-        }
-        else
-        {
-            inventoryPorts = null;
-        }
-        bool hasDeviceInventory = inventoryPorts != null;
-        // Dò TCP trực tiếp với hàng chục nghìn cổng có thể mất nhiều thời gian.
-        // Khi đã có bảng LISTEN thật từ hệ điều hành/Client thì không cần giới hạn này.
-        if (!isLocalTarget && !hasDeviceInventory)
-        {
-            _lblScanStatus.Text = "Chưa nhận được bảng cổng từ Client. Chờ lần cập nhật tiếp theo.";
-            return;
-        }
-        if (!hasDeviceInventory && end - start > 20000)
-        {
-            MessageBox.Show("Quét TCP trực tiếp giới hạn tối đa 20.001 cổng mỗi lượt. Thiết bị có dữ liệu LISTEN sẽ được liệt kê trực tiếp, không bị giới hạn này.",
-                "Phạm vi quét quá lớn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-        var scanCts = new CancellationTokenSource();
-        _scanCts = scanCts;
-        CancellationToken token = scanCts.Token;
-        _activeScanTargetName = target.Name;
-        _activeScanTargetAddress = target.Address;
-        _lastScanResults.Clear();
-        ApplyScanFilters();
-        _scanProgress.Value = 0;
-        int total = hasDeviceInventory ? inventoryPorts!.Count : end - start + 1;
-        _scanProgress.Maximum = Math.Max(1, total);
-        _btnStartScan.Enabled = false;
-        _btnStopScan.Enabled = true;
-        _reloadScan.Enabled = _cmbScanDevice.Enabled = false;
-        _lblScanStatus.Text = hasDeviceInventory
-            ? isLocalTarget
-                ? $"Đang đọc cổng TCP LISTEN trên máy Server ({target.Address})..."
-                : $"Đang lấy cổng TCP LISTEN thực tế từ Client {target.Name} ({target.Address})..."
-            : $"Không đọc được bảng LISTEN. Đang kiểm tra TCP trực tiếp trên localhost, cổng {start}-{end}...";
-        int completed = 0;
-        var scanResults = new System.Collections.Concurrent.ConcurrentBag<PortScanItem>();
-        IProgress<int> progress = new Progress<int>(value =>
-        {
-            if (IsDisposed || Disposing || !ReferenceEquals(_scanCts, scanCts))
-                return;
-            _scanProgress.Value = Math.Min(_scanProgress.Maximum, value);
-            _lblScanStatus.Text = $"Đã kiểm tra {value}/{total} cổng...";
-        });
+        if (combo.Items.Cast<DeviceChoice>().SequenceEqual(choices)) return;
+        string? id = SelectedId(combo);
+        combo.BeginUpdate();
         try
         {
-            if (hasDeviceInventory)
-            {
-                int current = 0;
-                foreach (int port in inventoryPorts!)
-                {
-                    token.ThrowIfCancellationRequested();
-                    scanResults.Add(new PortScanItem
-                    {
-                        Port = port,
-                        Service = PortScanner.GetServiceName(port, targetIp),
-                        Status = PortStatus.Open,
-                        LatencyMs = -1
-                    });
-                    current++;
-                    Interlocked.Exchange(ref completed, current);
-                    if (current % 10 == 0 || current == total)
-                        progress.Report(current);
-                    if (current % 100 == 0)
-                        await Task.Yield();
-                }
-            }
-            else
-            {
-                await PortScanner.ScanAsync(
-                    targetIp, start, end, timeout, 32,
-                    result => scanResults.Add(result),
-                    token,
-                    current =>
-                    {
-                        Interlocked.Exchange(ref completed, current);
-                        if (current % 10 == 0 || current == total)
-                            progress.Report(Math.Min(current, total));
-                    });
-            }
-            if (!IsDisposed && !Disposing)
-            {
-                _lastScanResults.AddRange(scanResults.OrderBy(r => r.Port));
-                _scanProgress.Value = Math.Min(_scanProgress.Maximum, completed);
-                int openCount = _lastScanResults.Count(r => r.Status == PortStatus.Open);
-                int closedCount = _lastScanResults.Count(r => r.Status == PortStatus.Closed);
-                int filteredCount = _lastScanResults.Count(r => r.Status == PortStatus.Filtered);
-                _lblScanStatus.Text = hasDeviceInventory
-                    ? $"Hoàn tất | Phát hiện {openCount} cổng TCP đang LISTEN trên {target.Name} trong khoảng {start}-{end}."
-                    : $"Hoàn tất {completed}/{total} | Mở: {openCount} | Đóng: {closedCount} | Bị lọc: {filteredCount}.";
-                if (selectedClientSnapshot?.Telemetry?.ListeningPortCount is int count && count > NetworkProtocol.MaxPorts)
-                    _lblScanStatus.Text += $" Chỉ nhận {NetworkProtocol.MaxPorts}/{count} cổng LISTEN.";
-            }
+            combo.Items.Clear();
+            combo.Items.AddRange(choices.ToArray());
+            if (choices.Count > 0) combo.SelectedIndex = Math.Max(0, choices.FindIndex(c => c.Id == id));
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        finally { combo.EndUpdate(); }
+    }
+
+    private void UpdateDeviceRows()
+    {
+        string query = _clientSearch.Text.Trim();
+        var matches = _clients.Where(c => query.Length == 0 || new[] { c.MachineName, c.UserName, c.IpAddress }
+            .Any(value => value?.Contains(query, StringComparison.OrdinalIgnoreCase) == true)).ToList();
+        var ids = matches.Select(c => c.ClientId).ToHashSet();
+        string? keep = _devicesGrid.CurrentRow?.Tag as string;
+        for (int i = _devicesGrid.RowCount - 1; i >= 0; i--)
+            if (_devicesGrid.Rows[i].Tag is not string id || !ids.Contains(id))
+                _devicesGrid.Rows.RemoveAt(i);
+        var rows = _devicesGrid.Rows.Cast<DataGridViewRow>().ToDictionary(row => (string)row.Tag!);
+        foreach (var client in matches)
         {
-            if (!IsDisposed && !Disposing)
+            if (!rows.TryGetValue(client.ClientId, out var row))
             {
-                _lastScanResults.AddRange(scanResults.OrderBy(r => r.Port));
-                _scanProgress.Value = Math.Min(_scanProgress.Maximum, completed);
-                _lblScanStatus.Text = $"Đã dừng quét tại {completed}/{total} cổng. Có thể xuất CSV các kết quả đã thu được.";
+                row = _devicesGrid.Rows[_devicesGrid.Rows.Add()];
+                row.Tag = client.ClientId;
             }
+            var t = client.Telemetry;
+            row.Cells[devicesGridMachine.Index].Value = client.MachineName;
+            row.Cells[devicesGridUser.Index].Value = client.UserName;
+            row.Cells[devicesGridIp.Index].Value = client.IpAddress;
+            row.Cells[devicesGridAdapter.Index].Value = t?.AdapterName ?? "Chờ dữ liệu";
+            row.Cells[devicesGridDownload.Index].Value = t == null ? "—" : FormatHelper.FormatSpeed(t.DownloadBytesPerSecond);
+            row.Cells[devicesGridUpload.Index].Value = t == null ? "—" : FormatHelper.FormatSpeed(t.UploadBytesPerSecond);
+            row.Cells[devicesGridPing.Index].Value = t == null || t.PingTimestamp == default
+                ? "—" : t.PingMs < 0 ? "Hết giờ" : $"{t.PingMs} ms";
+            row.Cells[devicesGridConnections.Index].Value = t == null ? "—" : ActivityData.Reported(t).Count.ToString();
+            row.Cells[devicesGridSeen.Index].Value = client.LastSeen.ToString("HH:mm:ss");
+            if (keep == client.ClientId && _devicesGrid.CurrentRow != row) _devicesGrid.CurrentCell = row.Cells[0];
         }
-        catch (Exception ex)
+        if (_devicesGrid.CurrentRow == null && _devicesGrid.RowCount > 0)
+            _devicesGrid.CurrentCell = _devicesGrid.Rows[0].Cells[0];
+        _disconnect.Enabled = SelectedClient != null;
+    }
+
+    private void UpdateCurrentPage(bool force)
+    {
+        if (_tabs.SelectedTab == overviewPage)
         {
-            if (!IsDisposed && !Disposing)
-            {
-                _lastScanResults.AddRange(scanResults.OrderBy(r => r.Port));
-                _scanProgress.Value = Math.Min(_scanProgress.Maximum, completed);
-                _lblScanStatus.Text = "Quét cổng thất bại.";
-                MessageBox.Show(ex.Message, "Lỗi quét cổng", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            DisplayServerOverview();
+            UpdateSelected();
         }
-        finally
+        else if (_tabs.SelectedTab == statisticsPage)
         {
-            if (ReferenceEquals(_scanCts, scanCts))
-                _scanCts = null;
-            scanCts.Dispose();
-            if (!IsDisposed && !Disposing)
-            {
-                _btnStartScan.Enabled = true;
-                _btnStopScan.Enabled = false;
-                _reloadScan.Enabled = _cmbScanDevice.Enabled = true;
-                ApplyScanFilters();
-            }
+            DisplayStatistics();
+        }
+        else if (_tabs.SelectedTab == activityPage)
+        {
+            bool refresh = force || _activityTicks >= 5;
+            if (refresh) _activityTicks = 0;
+            _activity.SetServerSource(FindClient(SelectedId(_activityDevice)), LocalName, refresh);
         }
     }
 
-    private void RequestStopPortScan()
+    private void DisplayServerOverview()
     {
-        var scanCts = _scanCts;
-        if (scanCts == null || !_btnStopScan.Enabled)
+        var card = _localStats.Current;
+        var history = _localStats.History;
+        _serverInfo.Text = _localStats.Message ??
+            (card == null ? "Đang tìm card mạng…" : $"{card.Name}  ·  IP {card.IpAddress}  ·  {Environment.MachineName}");
+
+        // Dùng lại mẫu của tab Thống kê. Không đọc thêm bộ đếm hoặc gửi thêm ping.
+        BandwidthReading? sample = history.Bandwidth.Count > 0 && _localStats.Message == null
+            ? history.Bandwidth[^1] : null;
+        _serverDownload.Text = sample.HasValue ? FormatHelper.FormatSpeed(sample.Value.DownloadBps) : "—";
+        _serverUpload.Text = sample.HasValue ? FormatHelper.FormatSpeed(sample.Value.UploadBps) : "—";
+        _serverDownloaded.Text = sample.HasValue ? $"Tổng {FormatHelper.FormatSize(sample.Value.TotalDownloadedBytes)}" : "Tổng —";
+        _serverUploaded.Text = sample.HasValue ? $"Tổng {FormatHelper.FormatSize(sample.Value.TotalUploadedBytes)}" : "Tổng —";
+        _serverGateway.Text = card?.Gateway is null or "" or "N/A" ? "—" : card.Gateway;
+        _serverPing.Text = history.Pings.Count == 0 ? "—"
+            : history.Pings[^1] < 0 ? "Hết thời gian" : $"{history.Pings[^1]} ms";
+        _ = _localStats.RefreshConnectionCountAsync();
+        _serverTcp.Text = _localStats.Connections?.ToString("N0") ?? "—";
+    }
+
+    private void ServerStats_Click(object? sender, EventArgs e)
+    {
+        _statsClients.SelectedItem = _statsClients.Items.Cast<DeviceChoice>().FirstOrDefault(c => c.Id == null);
+        _tabs.SelectedTab = statisticsPage;
+    }
+
+    private void DisplayStatistics()
+    {
+        var client = FindClient(SelectedId(_statsClients));
+        _statsAdapter.Enabled = client == null;
+        if (client != null)
+        {
+            var t = client.Telemetry;
+            string name = t == null ? "Chờ Client gửi dữ liệu" : $"{t.AdapterName} ({t.LocalIp})";
+            SetChoices(_statsAdapter, [new DeviceChoice(null, name)]);
+            _stats.Display(_history.GetValueOrDefault(client.ClientId)?.Statistics,
+                ActivityData.Reported(t).Count, t?.Gateway, true);
             return;
-        _btnStopScan.Enabled = false;
-        _lblScanStatus.Text = "Đang dừng quét...";
-        try
-        {
-            scanCts.Cancel();
         }
-        catch (ObjectDisposedException)
-        {
-            // Lượt quét vừa kết thúc; bỏ qua yêu cầu hủy đến muộn.
-        }
-        catch (AggregateException ex)
-        {
-            // Không để exception từ callback hủy socket thoát ra khỏi sự kiện WinForms.
-            System.Diagnostics.Debug.WriteLine(ex);
-        }
-        catch (Exception ex)
-        {
-            // Giữ giao diện hoạt động; lỗi được ghi lại thay vì làm sập Server.
-            System.Diagnostics.Debug.WriteLine(ex);
-        }
-    }
 
-    internal static string[] OverviewRows(DataGridView grid)
-    {
-        var headers = grid.Columns.Cast<DataGridViewColumn>().OrderBy(c => c.DisplayIndex).ToArray();
-        var title = string.Join(",", headers.Select(c => Csv(c.HeaderText)));
-        var rows = grid.Rows.Cast<DataGridViewRow>().Where(row => !row.IsNewRow)
-            .Select(row => string.Join(",", headers.Select(c =>
-                Csv(Convert.ToString(row.Cells[c.Index].Value) ?? string.Empty))));
-        return rows.Prepend(title).ToArray();
-    }
-
-    private void ExportOverview() => SaveCsv("ThietBi", OverviewRows(_overviewGrid));
-
-    private void SaveCsv(string name, string[] lines)
-    {
-        if (lines.Length < 2) return;
-        using var dialog = new SaveFileDialog
+        var current = _localStats.Current;
+        var cards = new List<DeviceChoice>
         {
-            Title = $"Xuất {lines.Length - 1} dòng",
-            Filter = "CSV UTF-8 (*.csv)|*.csv",
-            DefaultExt = "csv",
-            FileName = $"{MakeSafeFilePart(name)}_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
+            new(null, current != null && _localStats.PreferredId == null ? $"Tự động · {current}" : "Tự động")
         };
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
-        try { File.WriteAllLines(dialog.FileName, lines, new System.Text.UTF8Encoding(true)); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            MessageBox.Show(this, ex.Message, "Lỗi xuất CSV", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        cards.AddRange(_localStats.Adapters.Select(a => new DeviceChoice(a.Id, a.ToString())));
+        if (_localStats.PreferredId != null && current == null)
+            cards.Add(new DeviceChoice(_localStats.PreferredId, "Card đã chọn đang ngắt kết nối"));
+        SetChoices(_statsAdapter, cards);
+        _statsAdapter.SelectedIndex = cards.FindIndex(a => a.Id == _localStats.PreferredId);
+        _ = _localStats.RefreshConnectionCountAsync();
+        _stats.Display(_localStats.History, _localStats.Connections, current?.Gateway, false, _localStats.Message);
     }
 
-    private static string CsvLine(params object[] values) =>
-        string.Join(",", values.Select(v => Csv(v.ToString() ?? "")));
-
-    private static string ConnectionHeader => CsvLine("Tên máy", "IP phiên", "Tiến trình", "PID",
-        "Giao thức", "IP:Cổng cục bộ", "IP:Cổng đích", "Trạng thái");
-
-    internal string[] SelectedConnectionRows()
+    private void StatsAdapter_Changed(object? sender, EventArgs e)
     {
-        if (_selectedClient is not { } client) return Array.Empty<string>();
-        return _connections.Rows.Select(row => CsvLine([client.MachineName, client.IpAddress, .. row.Cells]))
-            .Prepend(ConnectionHeader).ToArray();
+        if (!_started || _closing || SelectedId(_statsClients) != null) return;
+        _localStats.SelectAdapter(SelectedId(_statsAdapter));
+        DisplayStatistics();
     }
 
-    private void ExportSelectedConnections()
+    private void UpdateSelected()
     {
-        if (_selectedClient is { } client)
-            SaveCsv($"KetNoi_{client.MachineName}", SelectedConnectionRows());
+        var client = SelectedClient;
+        var t = client?.Telemetry;
+        _disconnect.Enabled = client != null;
+        var connections = ActivityData.Reported(t);
+        _selectedCsv.Enabled = connections.Count > 0;
+        _lblSelectedInfo.Text = client == null ? "Chưa chọn Client." : $"{client.MachineName} ({client.IpAddress})";
+        _detailInfo.Text = t == null ? "Tối đa 300 dòng kết nối mỗi Client."
+            : $"Gateway {t.Gateway} · MAC {t.MacAddress} · {connections.Count}/300 dòng";
+        MonitorTable.Fill(_connectionsGrid, connections.Select(ActivityData.ConnectionCells), ActivityData.ConnectionKey);
+        var samples = client == null ? null : _history.GetValueOrDefault(client.ClientId)?.Statistics.Bandwidth;
+        StatisticsView.DrawBandwidth(_plot, samples?.TakeLast(60) ?? []);
     }
 
-    private void ExportAllClientConnections()
+    private void Device_Changed(object? sender, EventArgs e)
     {
-        // Chụp danh sách trước khi hiển thị hộp thoại. Mỗi bảng đã công bố là bất biến.
-        var clients = _clients.Where(c => c.Telemetry?.Published != null).ToArray();
-        if (clients.Length == 0) return;
-        int limited = clients.Count(c => c.Telemetry!.Published!.Total > c.Telemetry.Connections.Count);
-        using var dialog = new FolderBrowserDialog
-        {
-            UseDescriptionForTitle = true,
-            Description = $"Xuất {clients.Length}/{_clients.Count} Client có bảng kết nối, bỏ qua bộ lọc. "
-                + (limited > 0 ? $"{limited} bảng vượt giới hạn {NetworkProtocol.MaxConnections} dòng." : "Mỗi máy một tệp.")
-        };
+        if (_refreshing || !_started) return;
+        UpdateSelected();
+        if (SelectedClient is { } selected)
+            _statsClients.SelectedItem = _statsClients.Items.Cast<DeviceChoice>().FirstOrDefault(c => c.Id == selected.ClientId);
+    }
+
+    private void StatsClient_Changed(object? sender, EventArgs e)
+    {
+        if (!_refreshing && _started && _tabs.SelectedTab == statisticsPage) UpdateCurrentPage(true);
+    }
+
+    private void ActivityDevice_Changed(object? sender, EventArgs e)
+    {
+        if (!_refreshing && _started && _tabs.SelectedTab == activityPage) UpdateCurrentPage(true);
+    }
+
+    private void Tab_Changed(object? sender, EventArgs e)
+    {
+        if (_started && !_closing) UpdateCurrentPage(true);
+    }
+
+    private void Refresh_Click(object? sender, EventArgs e) => RefreshDashboard();
+    private void Search_Changed(object? sender, EventArgs e)
+    {
+        if (!_started || _refreshing) return;
+        _refreshing = true;
+        try { UpdateDeviceRows(); }
+        finally { _refreshing = false; }
+        Device_Changed(sender, e);
+    }
+    private void ClearClients_Click(object? sender, EventArgs e) => _clientSearch.Clear();
+
+    private void RefreshActivity_Click(object? sender, EventArgs e)
+    {
+        _activityTicks = 5;
+        RefreshDashboard();
+    }
+
+    private async void Disconnect_Click(object? sender, EventArgs e)
+    {
+        var client = SelectedClient;
+        if (client == null) return;
+        if (MessageBox.Show(this,
+            $"Ngắt theo dõi {client.MachineName} ({client.IpAddress})? Client vẫn có thể giám sát cục bộ.",
+            "Xác nhận ngắt theo dõi", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        if (FindClient(client.ClientId)?.ConnectedAt != client.ConnectedAt) return;
+        await _server.DisconnectClientAsync(client.ClientId);
+        if (!_closing) RefreshDashboard();
+    }
+
+    private void SelectedCsv_Click(object? sender, EventArgs e)
+    {
+        if (SelectedClient is { } client)
+            CsvExporter.ExportWithDialog(_connectionsGrid, $"ket-noi-{CsvExporter.FilePart(client.MachineName)}-{CsvExporter.FilePart(client.IpAddress)}.csv");
+    }
+
+    private void AllCsv_Click(object? sender, EventArgs e)
+    {
+        var clients = _clients.Where(c => c.Telemetry?.Connections != null).ToList();
+        if (clients.Count == 0) return;
+        using var dialog = new FolderBrowserDialog { Description = "Chọn thư mục lưu CSV của tất cả Client" };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
             foreach (var client in clients)
             {
-                string safeName = MakeSafeFilePart(client.MachineName);
-                string file = $"{safeName}_{client.IpAddress}_{client.ClientId[..10]}_{DateTime.Now:yyyyMMdd_HHmmss}_connections.csv";
-                using var stream = new FileStream(Path.Combine(dialog.SelectedPath, file), FileMode.CreateNew);
-                using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(true));
-                writer.WriteLine(ConnectionHeader);
-                foreach (var c in client.Telemetry!.Connections)
-                    writer.WriteLine(CsvLine(client.MachineName, client.IpAddress, c.ProcessName, c.ProcessId, c.Protocol,
-                        FormatEndpoint(c.LocalAddress, c.LocalPort), FormatEndpoint(c.RemoteAddress, c.RemotePort), c.State));
+                string name = $"ket-noi-{CsvExporter.FilePart(client.MachineName)}-{CsvExporter.FilePart(client.IpAddress)}";
+                string path = Path.Combine(dialog.SelectedPath, name + ".csv");
+                for (int n = 2; File.Exists(path); n++)
+                    path = Path.Combine(dialog.SelectedPath, $"{name}-{n}.csv");
+                using var writer = new StreamWriter(path, false, System.Text.Encoding.UTF8);
+                writer.WriteLine(CsvExporter.Line("Tên máy", "IP", "Tiến trình", "PID", "Giao thức",
+                    "IP và cổng cục bộ", "IP và cổng đích", "Trạng thái"));
+                foreach (var c in ActivityData.Reported(client.Telemetry))
+                    writer.WriteLine(CsvExporter.Line(client.MachineName, client.IpAddress, c.ProcessName,
+                        c.ProcessId.ToString(), c.Protocol, ActivityData.Endpoint(c.LocalAddress, c.LocalPort),
+                        ActivityData.Endpoint(c.RemoteAddress, c.RemotePort), c.State));
             }
-            MessageBox.Show($"Đã xuất {clients.Length} tệp CSV.", "Xuất CSV", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, $"Đã xuất {clients.Count} file CSV.", "Xuất CSV");
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi xuất CSV", MessageBoxButtons.OK, MessageBoxIcon.Error); }
-    }
-
-    internal string[] PortRows(bool all)
-    {
-        IEnumerable<PortScanItem> results = all ? _lastScanResults : _scan.Rows.Select(row => (PortScanItem)row.Key);
-        var header = CsvLine("Tên thiết bị", "Địa chỉ IP", "Cổng", "Tên dịch vụ", "Trạng thái", "Độ trễ (ms)");
-        return results.Select(result => CsvLine(_activeScanTargetName, _activeScanTargetAddress, result.Port,
-            result.Service, ScanStatus(result), result.LatencyMs >= 0 ? result.LatencyMs.ToString() : ""))
-            .Prepend(header).ToArray();
-    }
-
-    private void ExportPortResults(bool all) =>
-        SaveCsv($"Cong_{_activeScanTargetName}_{_activeScanTargetAddress}", PortRows(all));
-
-    private static string MakeSafeFilePart(string value)
-    {
-        var invalid = Path.GetInvalidFileNameChars();
-        var safe = new string(value.Select(ch => invalid.Contains(ch) ? '_' : ch).ToArray());
-        return string.IsNullOrWhiteSpace(safe) ? "device" : safe;
-    }
-
-    private static string Csv(string value)
-    {
-        // Giữ dữ liệu do Client cung cấp dưới dạng văn bản khi mở CSV.
-        if (value.TrimStart() is [ '=' or '+' or '-' or '@', .. ]) value = "'" + value;
-        return "\"" + value.Replace("\"", "\"\"") + "\"";
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Không thể xuất CSV", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private async void Form_Closing(object? sender, FormClosingEventArgs e)
     {
-        if (_readyToClose) return;
+        if (_closing || !_started) return;
         e.Cancel = true;
-        if (_closing) return;
         _closing = true;
-        Enabled = false;
-        _refreshTimer.Stop();
-        RequestStopPortScan();
-        try
-        {
-            await _server.StopAsync();
-            await _wifiWork;
-            while (_scanCts != null || _switching) await Task.Delay(25);
-        }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+        _timer.Stop();
+        _activity.Stop();
+        try { await _server.DisposeAsync(); }
         finally
         {
-            _identity?.Dispose();
-            _refreshTimer.Dispose();
-            _readyToClose = true;
-            BeginInvoke(new Action(Close));
+            if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(Close));
         }
+    }
+
+    private void _activity_Load(object sender, EventArgs e)
+    {
+
     }
 }

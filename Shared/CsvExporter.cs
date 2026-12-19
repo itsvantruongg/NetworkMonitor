@@ -1,52 +1,49 @@
-using System;
-using System.IO;
-using System.Linq;
 using System.Text;
-using System.Windows.Forms;
 
-namespace NetworkMonitor
+namespace NetworkMonitor;
+
+public static class CsvExporter
 {
-    // Xuat noi dung DataGridView ra file CSV (dung chung cho cac tab).
-    public static class CsvExporter
+    internal static string FilePart(string name)
     {
-        public static void ExportToCsv(DataGridView dgv, string filePath)
+        var invalid = Path.GetInvalidFileNameChars();
+        return new string(name.Take(70).Select(c => invalid.Contains(c) ? '_' : c).ToArray());
+    }
+
+    private static string Quote(string value)
+    {
+        value ??= "";
+        // Tên máy và tiến trình có thể đến từ một Client. Giữ giá trị ở dạng văn bản khi mở trong Excel.
+        string trimmed = value.TrimStart();
+        if (trimmed.Length > 0 && trimmed[0] is '=' or '+' or '-' or '@') value = "'" + value;
+        return "\"" + value.Replace("\"", "\"\"") + "\"";
+    }
+
+    internal static string Line(params string[] values) => string.Join(",", values.Select(Quote));
+
+    private static string Capture(DataGridView grid)
+    {
+        var columns = grid.Columns.Cast<DataGridViewColumn>().Where(c => c.Visible).OrderBy(c => c.DisplayIndex).ToList();
+        var data = new StringBuilder();
+        data.AppendLine(Line(columns.Select(c => c.HeaderText).ToArray()));
+        foreach (DataGridViewRow row in grid.Rows)
+            if (row.Visible && !row.IsNewRow)
+                data.AppendLine(Line(columns.Select(c => row.Cells[c.Index].Value?.ToString() ?? "").ToArray()));
+        return data.ToString();
+    }
+
+    public static void ExportToCsv(DataGridView grid, string path) => File.WriteAllText(path, Capture(grid), Encoding.UTF8);
+
+    public static void ExportWithDialog(DataGridView grid, string defaultFileName)
+    {
+        // Chụp dữ liệu trước khi mở hộp lưu, tránh xuất nhầm Client nếu danh sách tự cập nhật.
+        string data = Capture(grid);
+        using var dialog = new SaveFileDialog { Filter = "CSV UTF-8 (*.csv)|*.csv", FileName = defaultFileName };
+        if (dialog.ShowDialog(grid.FindForm()) != DialogResult.OK) return;
+        try { File.WriteAllText(dialog.FileName, data, Encoding.UTF8); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            var sb = new StringBuilder();
-            var visibleCols = dgv.Columns.Cast<DataGridViewColumn>().Where(c => c.Visible).ToList();
-
-            sb.AppendLine(string.Join(",", visibleCols.Select(c => Quote(c.HeaderText))));
-
-            foreach (DataGridViewRow row in dgv.Rows)
-            {
-                if (row.IsNewRow) continue;
-                sb.AppendLine(string.Join(",", visibleCols.Select(c => Quote(row.Cells[c.Index].Value?.ToString() ?? ""))));
-            }
-
-            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
+            MessageBox.Show(ex.Message, "Không thể xuất CSV", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-
-        // Mo hop thoai luu file roi xuat; bao ket qua bang MessageBox.
-        public static void ExportWithDialog(DataGridView dgv, string defaultFileName)
-        {
-            using var sfd = new SaveFileDialog
-            {
-                Filter = "CSV File (*.csv)|*.csv",
-                FileName = defaultFileName
-            };
-
-            if (sfd.ShowDialog() != DialogResult.OK) return;
-
-            try
-            {
-                ExportToCsv(dgv, sfd.FileName);
-                MessageBox.Show("Xuat file CSV thanh cong!", "Thong bao", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Loi khi xuat file: {ex.Message}", "Loi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private static string Quote(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
     }
 }
